@@ -404,6 +404,22 @@ body.tier-ambient-2 {
   gap: 14px;
   margin-bottom: 18px;
 }
+.card-head-body { flex: 1; min-width: 0; }
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.count-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.12);
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  color: var(--gold-200);
+}
 .card-num {
   font-family: var(--font-display);
   font-size: 22px;
@@ -523,6 +539,11 @@ textarea.secret-masked:focus {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
+}
+.chip-grid.scrollable {
+  max-height: 176px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 .tool-chip {
   display: inline-flex;
@@ -1001,10 +1022,10 @@ textarea.secret-masked:focus {
 }
 .relic-pill.shield { background: rgba(46, 168, 126, 0.16); border-color: rgba(110, 232, 186, 0.42); color: #9cf5d2; }
 .relic-pill.reroll { background: rgba(212, 175, 106, 0.16); border-color: rgba(237, 212, 155, 0.45); color: var(--gold-100); }
-.relic-pill.massager { background: rgba(56, 184, 179, 0.16); border-color: rgba(102, 224, 218, 0.48); color: #9df2ee; animation: massagerPulse 2s ease-in-out infinite; }
-@keyframes massagerPulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(56, 184, 179, 0); }
-  50% { box-shadow: 0 0 14px rgba(56, 184, 179, 0.42); }
+.relic-pill.pact { background: rgba(158, 118, 235, 0.18); border-color: rgba(196, 166, 255, 0.48); color: #e2d1ff; animation: pactGlow 2.4s ease-in-out infinite; }
+@keyframes pactGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(158, 118, 235, 0); }
+  50% { box-shadow: 0 0 14px rgba(158, 118, 235, 0.42); }
 }
 
 .header-right {
@@ -1331,10 +1352,20 @@ textarea.secret-masked:focus {
   border-color: rgba(186, 152, 248, 0.4);
   color: #e5d8ff;
 }
-.cell.type-massager {
-  background: linear-gradient(160deg, #12484b 0%, #092628 100%);
-  border-color: rgba(88, 214, 208, 0.44);
-  color: #c2faf7;
+.cell.type-gamble {
+  background: linear-gradient(160deg, #634214 0%, #321f08 100%);
+  border-color: rgba(248, 202, 106, 0.56);
+  color: #fff0c4;
+}
+.cell.type-mystery {
+  background: linear-gradient(160deg, #3c2266 0%, #1d0f36 100%);
+  border-color: rgba(196, 156, 255, 0.52);
+  color: #eadcff;
+}
+.cell.type-curse {
+  background: linear-gradient(160deg, #14494e 0%, #092428 100%);
+  border-color: rgba(94, 214, 210, 0.48);
+  color: #c8faf7;
 }
 .cell.type-reward {
   background: linear-gradient(160deg, #124b35 0%, #08271b 100%);
@@ -1814,8 +1845,8 @@ textarea.secret-masked:focus {
     inset 0 1px 0 rgba(255, 246, 224, 0.16);
   animation: modalIn 0.34s var(--ease-luxury);
 }
-.modal.wide { width: min(980px, 100%); }
-.modal.dex-modal { width: min(860px, 100%); padding: 26px 26px 28px; }
+.modal.wide { width: min(1040px, 100%); }
+.modal.dex-modal { width: min(880px, 100%); padding: 26px 26px 28px; }
 
 @keyframes modalIn {
   from { opacity: 0; transform: scale(0.92) translateY(20px); }
@@ -1853,6 +1884,9 @@ textarea.secret-masked:focus {
 .tag-interrogate { background: rgba(226, 164, 71, 0.18); border-color: rgba(242, 198, 122, 0.36); color: #ffe3b0; }
 .tag-reward { background: rgba(46, 168, 126, 0.18); border-color: rgba(102, 224, 176, 0.36); color: #a8f5d6; }
 .tag-reverse { background: rgba(212, 175, 106, 0.22); border-color: rgba(242, 212, 142, 0.48); color: var(--gold-100); }
+.tag-gamble { background: rgba(235, 178, 72, 0.2); border-color: rgba(248, 204, 114, 0.48); color: #ffe7b0; }
+.tag-mystery { background: rgba(158, 118, 235, 0.2); border-color: rgba(198, 168, 255, 0.45); color: #e6d8ff; }
+.tag-curse { background: rgba(56, 184, 179, 0.2); border-color: rgba(108, 224, 218, 0.45); color: #c4faf7; }
 .tag-danger { background: rgba(196, 42, 68, 0.22); border-color: rgba(242, 96, 122, 0.44); color: #ffadb9; }
 
 .modal h2 {
@@ -1955,6 +1989,107 @@ textarea.secret-masked:focus {
   align-items: start;
   justify-items: center;
   margin-top: 10px;
+}
+.wheels-row.quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.adapt-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(46, 168, 126, 0.12);
+  border: 1px solid rgba(98, 224, 172, 0.3);
+  color: #a4f0d2;
+  font-size: 12px;
+}
+
+/* ---- 命运密卡 3 选 1 翻牌 ---- */
+.tarot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 8px;
+  perspective: 900px;
+}
+.tarot-card {
+  position: relative;
+  aspect-ratio: 3 / 4.2;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  transition: transform 0.25s var(--ease-luxury), opacity 0.3s ease;
+}
+.tarot-card:hover:not(:disabled) { transform: translateY(-6px); }
+.tarot-card.dimmed { opacity: 0.42; transform: scale(0.95); }
+.tarot-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-luxury);
+}
+.tarot-card.flipped .tarot-inner { transform: rotateY(180deg); }
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border: 1px solid var(--border-gold-strong);
+}
+.tarot-back {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(212, 175, 106, 0.18), transparent 65%),
+    linear-gradient(160deg, #251a36 0%, #110c1b 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), inset 0 0 0 5px rgba(0, 0, 0, 0.25), inset 0 0 0 6px rgba(212, 175, 106, 0.22);
+  color: var(--gold-200);
+  gap: 8px;
+}
+.tarot-roman {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-100);
+}
+.tarot-hint {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ivory-muted);
+}
+.tarot-front {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(237, 212, 155, 0.22), transparent 60%),
+    linear-gradient(165deg, #2b203b 0%, #140f1f 100%);
+  box-shadow: 0 0 28px rgba(212, 175, 106, 0.32);
+  color: var(--ivory);
+  gap: 6px;
+}
+.tarot-front.good { border-color: rgba(102, 224, 176, 0.65); }
+.tarot-front.bad { border-color: rgba(239, 89, 121, 0.65); }
+.tarot-front-ico { width: 30px; height: 30px; color: var(--gold-200); }
+.tarot-front-ico svg { width: 100%; height: 100%; }
+.tarot-front-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.tarot-front-sub {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ivory-dim);
 }
 .wheel-mini-title {
   font-family: var(--font-serif);
@@ -2547,19 +2682,24 @@ body.shake { animation: bodyShake 0.42s ease; }
   .timer-display.counter-num { font-size: 34px; }
 }
 
-/* 手机端三连抽：2 上 + 1 中，三盘同屏免滚动 */
+/* 手机端三连抽(2+1) / 四连抽(2x2) 同屏免滚动 */
 @media (max-width: 720px) {
-  .wheels-row {
+  .wheels-row,
+  .wheels-row.quad {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 8px;
+    gap: 8px 8px;
   }
-  .wheels-row .wheel-box:nth-child(3) {
+  .wheels-row:not(.quad) .wheel-box:nth-child(3) {
     grid-column: 1 / -1;
     justify-self: center;
   }
-  .wheel-mini-title { font-size: 13px; }
-  .wheel-mini-result { min-height: 30px; margin-top: 4px; }
-  .wheel-mini-result .mini-banner { font-size: 12.5px; padding: 3px 10px; }
+  .wheel-mini-title { font-size: 12.5px; }
+  .wheel-mini-result { min-height: 28px; margin-top: 3px; }
+  .wheel-mini-result .mini-banner { font-size: 12px; padding: 3px 10px; }
+  .tarot-grid { gap: 8px; }
+  .tarot-roman { font-size: 22px; }
+  .tarot-front-title { font-size: 13px; }
+  .tarot-front-sub { font-size: 10.5px; }
 }
 
 /* 超小屏手机（如 iPhone SE 375×667）微调 */

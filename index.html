@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="tier-ambient-0">
 
@@ -55,7 +55,7 @@
       <div class="hero-eyebrow">LA PLUME D'OR · ATELIER EDITION</div>
       <h1 class="game-title">金羽秘境</h1>
       <p class="game-title-sub">挠痒痒惩罚飞行棋</p>
-      <p class="subtitle">多维丝绒棋局 · 步步递进 · 精准落终定胜负</p>
+      <p class="subtitle">多维丝绒棋局 · 每轮智能定姿 · 精准落终定胜负</p>
     </header>
 
     <div class="setup-grid">
@@ -85,8 +85,11 @@
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">02</span>
-            <div>
-              <h2>器具陈列</h2>
+            <div class="card-head-body">
+              <div class="card-title-row">
+                <h2>器具陈列</h2>
+                <span id="tool-count-badge" class="count-pill">6 件</span>
+              </div>
               <p class="card-sub">按手边道具自由增删，残忍度决定高层抽中权重</p>
             </div>
           </div>
@@ -105,8 +108,8 @@
               <input type="checkbox" id="input-massager" checked>
               <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
               <span class="toggle-copy">
-                <strong>启用「按摩仪」机制</strong>
-                <span>棋盘将生成「固定 / 取下脚心按摩仪」专属事件格</span>
+                <strong>启用「脚心按摩仪」惩罚</strong>
+                <span>加入器具轮盘；抽中则忽略部位，将按摩仪固定在脚心持续震动指定时长（仅在露脚姿势时出现）</span>
               </span>
             </label>
             <label class="lux-toggle">
@@ -114,35 +117,28 @@
               <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
               <span class="toggle-copy">
                 <strong>启用「打脚心」特别器具</strong>
-                <span>加入工具轮盘；抽中则忽略部位改为打脚心，下数 = 时长分钟 × 2</span>
+                <span>加入器具轮盘；抽中则忽略部位改为打脚心，下数 = 时长分钟 × 2（仅在露脚姿势时出现）</span>
               </span>
             </label>
           </div>
         </section>
 
-        <!-- 03 固定姿势库 -->
+        <!-- 03 姿态典库 -->
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">03</span>
-            <div>
-              <h2>姿态典库</h2>
-              <p class="card-sub">首次进入每层自动抽签定姿，整层保持</p>
+            <div class="card-head-body">
+              <div class="card-title-row">
+                <h2>姿态典库</h2>
+                <span id="posture-count-badge" class="count-pill">26 种</span>
+              </div>
+              <p class="card-sub">每次事件随机抽取姿势，系统自动屏蔽物理不可触及的部位、足部器具与冲突动作</p>
             </div>
           </div>
-          <div id="posture-list" class="chip-grid"></div>
+          <div id="posture-list" class="chip-grid scrollable"></div>
           <div class="add-row">
-            <input type="text" id="input-posture-name" placeholder="新增固定姿势…" maxlength="12" autocomplete="off">
+            <input type="text" id="input-posture-name" placeholder="新增姿势名称…" maxlength="12" autocomplete="off">
             <button id="btn-add-posture" class="btn btn-outline btn-small" type="button">添加</button>
-          </div>
-          <div class="toggle-stack">
-            <label class="lux-toggle">
-              <input type="checkbox" id="input-unique-posture" checked>
-              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              <span class="toggle-copy">
-                <strong>每层姿势不重复</strong>
-                <span>抽过的姿势立即移出轮盘，层数上限随姿势库联动</span>
-              </span>
-            </label>
           </div>
           <p id="posture-note" class="field-note"></p>
         </section>
@@ -153,7 +149,7 @@
             <span class="card-num">04</span>
             <div>
               <h2>秘境层数</h2>
-              <p class="card-sub">层数越多征途越长，难度梯度越从容</p>
+              <p class="card-sub">层数越多征途越长，难度梯度越从容（自由选择 3 ~ 7 层）</p>
             </div>
           </div>
           <div class="slider-box">
@@ -204,24 +200,24 @@
             <span class="card-num">06</span>
             <div>
               <h2>棋局规约速览</h2>
-              <p class="card-sub">展开查阅全部格子机制与胜负细则</p>
+              <p class="card-sub">展开查阅全部棋格机制、智能防冲突规则与胜负细则</p>
             </div>
             <span class="accordion-caret" aria-hidden="true"></span>
           </summary>
           <div class="rules-box">
             <ul>
-              <li>全场仅一枚金羽棋子，由<b>被惩罚者</b>掷骰顺时针环行，落格即触发对应事件；每局格子排布随机重构。</li>
-              <li><b>定姿机制</b>：首次进入每一层（含第一层）自动抽取本层固定姿势，整层保持；开启不重复模式时，层数上限等于姿势数量。</li>
-              <li><b>惩罚格</b>：部位、器具、时长三座轮盘同步裁决；执行中撑不住喊停则加时 3 分钟，休整后继续。</li>
-              <li><b>打脚心</b>（需开启）：任意器具轮盘皆可抽中，抽中后忽略部位改为打脚心，下数 = 时长分钟 × 2（挑战与游戏内容不变，仅切换行刑形式）。</li>
-              <li><b>重抽卡</b>（奖励格获取）：判决落定后可消耗一张，将部位、器具、时长整套重抽。</li>
-              <li><b>游戏格</b>：猜数字 / 24 点 / 脚心写字猜字，在三连抽干扰下迎战；胜则安然通过，败则再受三连抽惩罚。</li>
-              <li><b>按摩仪格</b>（需开启）：触碰「固定」后持续开启，直至踏入「取下」格方可解除。</li>
-              <li><b>挑战格 / 拷问格</b>：挑战成则过关、败则加倍受罚；拷问如实照做可过关，硬挺到底则上刑考验。</li>
-              <li><b>奖励格 / 反杀格</b>：奖励格稀少且随层递增更罕见；反杀格自第二层起现身，被惩罚者反客为主反击协助者。</li>
-              <li><b>传送门</b>（仅末层）：踩中坠回上一层同位，姿势保持不变，重返该层亦不重新抽姿。</li>
-              <li><b>层间入口与终点</b>：中心入口触达即登下一层（不走过头）；唯独末层终点须<b>恰好踩中</b>，走过头原地不动并可自选是否重抽姿势。</li>
-              <li>打开<b>典藏图鉴</b>可完整预览，并即时<b>增删自定义</b>挑战、游戏、拷问与奖励条目。</li>
+              <li>全场仅一枚金羽棋子，由<b>被惩罚者</b>掷骰顺时针环行，落格即触发对应事件；每局棋格布局随机重构。</li>
+              <li><b>每轮随机定姿 · 智能防冲突</b>：不再整层固定同一姿势，而是每次惩罚、挑战或游戏格独立抽取姿势；系统暗中按人体可达性自动适配——如站立/贴墙举手绝不抽脚心与足部器具，趴卧绝不抽肚子，束缚/抱枕绝不匹配需用手完成的挑战，蒙眼绝不匹配需看手机的挑战，戴耳机绝不匹配听题问答。</li>
+              <li><b>惩罚格</b>：<b>姿势、部位、器具、时长</b>四座轮盘同步裁决；执行中撑不住喊停则加时 3 分钟，休整后继续。</li>
+              <li><b>脚心按摩仪 / 打脚心</b>（可在上方自由开关）：仅在露脚姿势下进入器具轮盘；抽中「脚心按摩仪」则忽略部位，固定在脚心持续震动指定时长；抽中「打脚心」则忽略部位改为打脚心，下数 = 时长分钟 × 2。</li>
+              <li><b>重抽卡</b>（奖励格 / 赌徒格 / 密卡格获取）：判决落定后可消耗一张，将整套组合重新抽取。</li>
+              <li><b>挑战格（32 种）/ 游戏格（15 种）/ 拷问格（24 条）</b>：全面覆盖演技失控、精细动作崩溃、脑力博弈与甜蜜拉扯。</li>
+              <li><b>赌徒格</b>：可稳妥接受轻量小罚，或掷骰赌命——4~6 点安全过关并白嫖重抽卡，1~3 点触发加倍升级惩罚！</li>
+              <li><b>密卡格</b>：三张鎏金盲盒密卡现场 3 选 1 翻牌，藏有前进 3 格、护体金盾、重抽密令、轻刑或加码刑罚。</li>
+              <li><b>契约格</b>：签订持续 3 回合的趣味情侣契约（禁语契约、爱称契约、喵语契约、触感变奏、或幸运减半时长）。</li>
+              <li><b>反杀格 / 传送门</b>：第二层起极稀有出现反杀格（反客为主反击协助者）；末层含传送门（坠回上一层同位）。</li>
+              <li><b>层间入口与终点</b>：中心入口触达即登下一层（不走过头）；唯独末层终点须<b>恰好踩中</b>，走过头原地不动。</li>
+              <li>打开<b>典藏图鉴</b>可分类查阅全部内容，并随时<b>增删自定义</b>挑战、游戏、拷问与奖励条目。</li>
             </ul>
           </div>
         </details>
@@ -249,9 +245,9 @@
           </div>
           <dl class="summary-metrics">
             <div><dt>秘境规模</dt><dd id="sum-layers">3 层 · 54 格</dd></div>
-            <div><dt>器具收藏</dt><dd id="sum-tools">6 件</dd></div>
-            <div><dt>姿势典库</dt><dd id="sum-postures">8 种 · 不重复</dd></div>
-            <div><dt>特别模块</dt><dd id="sum-modules">按摩仪</dd></div>
+            <div><dt>器具收藏</dt><dd id="sum-tools">7 件</dd></div>
+            <div><dt>姿态典库</dt><dd id="sum-postures">26 种 · 每轮智能适配</dd></div>
+            <div><dt>特别刑具</dt><dd id="sum-modules">脚心按摩仪</dd></div>
           </dl>
           <p class="summary-whisper">所有偏好自动保存在本地浏览器；愿两位以安全、自愿与默契共度今夜。</p>
         </div>
@@ -287,7 +283,7 @@
 
       <div class="header-center-badges">
         <span id="layer-badge" class="lux-badge badge-layer">1F 温柔层</span>
-        <span id="posture-badge" class="lux-badge badge-posture">姿势 · 待定</span>
+        <span id="posture-badge" class="lux-badge badge-posture">姿态 · 每轮随机</span>
         <div id="header-relics" class="relic-pills" aria-live="polite"></div>
       </div>
 
@@ -313,8 +309,8 @@
     <!-- 移动端精简状态带（桌面端隐藏） -->
     <div class="mobile-status-ribbon">
       <div class="ribbon-posture">
-        <span class="ribbon-label">定姿</span>
-        <strong id="mobile-posture-val">待抽取</strong>
+        <span class="ribbon-label">姿态</span>
+        <strong id="mobile-posture-val">每轮随机</strong>
       </div>
       <div id="mobile-relics" class="ribbon-relics"></div>
     </div>
@@ -348,8 +344,8 @@
       <div class="status-plaque desktop-only">
         <div class="plaque-row">
           <div class="plaque-metric">
-            <span class="plaque-label">本层定姿</span>
-            <strong id="side-posture" class="plaque-val">待抽取</strong>
+            <span class="plaque-label">姿态模式 / 上轮定姿</span>
+            <strong id="side-posture" class="plaque-val">每轮随机</strong>
           </div>
           <div class="plaque-metric right">
             <span class="plaque-label">征途进度</span>
@@ -416,6 +412,6 @@
 <!-- 鎏金庆典花瓣画布 -->
 <canvas id="confetti-canvas"></canvas>
 
-<script src="game.js"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
