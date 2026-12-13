@@ -1,8 +1,8 @@
 "use strict";
 
 /* ==========================================================
- *  挠痒痒惩罚飞行棋
- *  纯前端逻辑：按层生成棋盘 / 骰子 / 姿势轮盘 / 三轮盘同抽 / 计时器 / 音效
+ *  金羽秘境 · 挠痒痒惩罚飞行棋 (La Plume d'Or Edition)
+ *  底层玩法 100% 完整保留 · 高定视觉 / 拟真音效 / 双端自适应交互
  * ========================================================== */
 
 /* ---------------- 工具函数 ---------------- */
@@ -22,7 +22,7 @@ function shuffle(arr) {
 
 function weightedPick(items, weightFn) {
   const weights = items.map(weightFn);
-  let total = weights.reduce((s, w) => s + w, 0);
+  const total = weights.reduce((s, w) => s + w, 0);
   let r = Math.random() * total;
   for (let i = 0; i < items.length; i++) {
     r -= weights[i];
@@ -43,7 +43,73 @@ function fmtMin(min) {
   return Math.floor(min) + "分" + Math.round((min % 1) * 60) + "秒";
 }
 
-/* ---------------- 音效引擎（WebAudio 合成，无需素材文件） ---------------- */
+function haptic(pattern) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (e) {}
+}
+
+/* ---------------- 高定精绘矢量徽章库 ---------------- */
+const SVG_ICONS = {
+  start: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="12 6.5 14 12 12 17.5 10 12 12 6.5" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>`,
+  punish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8C15.5 4.2 10.6 7.8 8.3 13.5L5.2 20.5"/><path d="M18.6 9.2c-2.6 1.4-5.2 2.2-8.2 2.2"/><path d="M15.4 13.8c-2 .8-4 1.1-6.2 1"/><path d="M19.8 4.2c-.4 4.8-3.8 10.5-10.2 12.1L7.3 17.5"/></svg>`,
+  challenge: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5L19.5 4.5 19.5 9.5 9.5 19.5 4.5 19.5 4.5 14.5z" fill="currentColor" fill-opacity=".14"/><path d="M4.5 4.5l15 15"/><path d="M14.5 14.5l5 5"/><path d="M5 14l5 5"/></svg>`,
+  interrogate: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8.5" y1="21" x2="15.5" y2="21"/></svg>`,
+  minigame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 12 12 21 3 12 12 3" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="8.5" cy="12" r="1" fill="currentColor"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/></svg>`,
+  sock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h6v8.2c0 1.4-.6 2.7-1.6 3.6l-3.8 3.3a3.2 3.2 0 0 1-4.5-.3 3.2 3.2 0 0 1 .4-4.5L10 10.5V3z" fill="currentColor" fill-opacity=".16"/><line x1="10" y1="6.5" x2="16" y2="6.5"/></svg>`,
+  massager: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".35"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M4.6 4.6a10.5 10.5 0 0 0 0 14.8"/><path d="M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>`,
+  reward: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 19.5 8.5 16.5 20.5 7.5 20.5 4.5 8.5" fill="currentColor" fill-opacity=".18"/><path d="M4.5 8.5h15"/><path d="M12 3l-2.5 5.5L12 20.5l2.5-12L12 3z"/></svg>`,
+  reverse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 0 1 13.7-5.3L20 7"/><polyline points="20 3 20 7 16 7"/><path d="M20 14a8 8 0 0 1-13.7 5.3L4 17"/><polyline points="4 21 4 17 8 17"/></svg>`,
+  portal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 2.5"/><path d="M12 5a7 7 0 0 1 5.5 11.3"/><path d="M12 19a7 7 0 0 1-5.5-11.3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".4"/></svg>`,
+  stairs: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M6 9l5-5m0 0H7.5M11 4v3.5"/></svg>`,
+  goal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5L5.5 7.5l4.5 4L12 5.5l2 6 4.5-4 2 10z" fill="currentColor" fill-opacity=".24"/><line x1="4" y1="20.5" x2="20" y2="20.5"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8-7.5 9.5C7.7 20 4.5 16.6 4.5 12V6L12 3z" fill="currentColor" fill-opacity=".18"/><path d="M9 12l2 2 4-4"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="20"/><line x1="7" y1="20" x2="17" y2="20"/><line x1="4" y1="7" x2="20" y2="7"/><path d="M4 7l-2 6h4l-2-6zM20 7l-2 6h4l-2-6z"/></svg>`,
+  chrono: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><line x1="9" y1="2" x2="15" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
+  spank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M9 4.5V11M15 4.5V11M18 7.5v5.5a6 6 0 0 1-12 0v-3.5c0-1 .8-1.5 1.5-1.5S9 8.6 9 9.5V11"/></svg>`,
+  chain: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg>`,
+  posture: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M5 17.5c2.2-3 4.4-4.5 7-4.5s4.8 1.5 7 4.5"/><path d="M8 10.5l4 2.5 4-2.5"/></svg>`,
+  dice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".15"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>`,
+  dex: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>`,
+  warn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 22 20 2 20" fill="currentColor" fill-opacity=".14"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>`,
+  trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" fill-opacity=".2"/><path d="M6 6H3v2a3 3 0 0 0 3 3"/><path d="M18 6h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="15" x2="12" y2="19"/><line x1="8" y1="19" x2="16" y2="19"/></svg>`,
+};
+
+const TOKEN_SVG = `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="tkGold" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fff9e6"/>
+      <stop offset="48%" stop-color="#e4be73"/>
+      <stop offset="100%" stop-color="#876121"/>
+    </radialGradient>
+    <radialGradient id="tkCore" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3a192a"/>
+      <stop offset="100%" stop-color="#140911"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="24" r="20" fill="url(#tkGold)" stroke="#fff4d2" stroke-width="1.6"/>
+  <circle cx="24" cy="24" r="15.5" fill="url(#tkCore)" stroke="#f2d593" stroke-width="1" stroke-opacity=".75"/>
+  <path d="M31.5 14.2C26.5 15 21.8 19.6 20 25.5L17.4 33.2L18.8 33.8L21.4 28.4C23.7 28.8 26.2 28.1 28.1 26.3C26.6 25.9 25.6 24.9 25.6 24.9C25.6 24.9 28.6 24.3 30.4 22.1C29.1 21.7 28.3 21.1 28.3 21.1C28.3 21.1 31.2 18.8 31.5 14.2Z" fill="url(#tkGold)"/>
+</svg>`;
+
+const POINTER_SVG = `<svg viewBox="0 0 24 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ptrG" x1="12" y1="0" x2="12" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="55%" stop-color="#d4af6a"/>
+      <stop offset="100%" stop-color="#866122"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 29L3 7.5C2.5 4.2 5.2 1 12 1C18.8 1 21.5 4.2 21 7.5L12 29Z" fill="url(#ptrG)" stroke="#fff7e2" stroke-width="1.1"/>
+  <circle cx="12" cy="8.5" r="2.6" fill="#18121f" stroke="#f5dfa6" stroke-width="1"/>
+</svg>`;
+
+function renderEmblem(icon) {
+  if (icon && SVG_ICONS[icon]) return `<div class="modal-emblem">${SVG_ICONS[icon]}</div>`;
+  return `<div class="modal-emblem">${icon || SVG_ICONS.punish}</div>`;
+}
+
+/* ---------------- 拟真高定声效引擎（WebAudio 温暖原声合成） ---------------- */
 const AudioFX = {
   ctx: null,
   enabled: true,
@@ -55,7 +121,7 @@ const AudioFX = {
     if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
     return this.ctx;
   },
-  tone(freq, dur = 0.12, type = "sine", gain = 0.18, delay = 0) {
+  tone(freq, dur = 0.14, type = "sine", gain = 0.14, delay = 0, endFreq = null) {
     if (!this.enabled) return;
     const ctx = this.ensure();
     if (!ctx) return;
@@ -64,13 +130,15 @@ const AudioFX = {
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + Math.min(0.014, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     osc.connect(g).connect(ctx.destination);
     osc.start(t);
-    osc.stop(t + dur + 0.02);
+    osc.stop(t + dur + 0.03);
   },
-  noise(dur = 0.08, gain = 0.1, delay = 0) {
+  noise(dur = 0.06, gain = 0.08, delay = 0, freq = 1800, q = 2.2) {
     if (!this.enabled) return;
     const ctx = this.ensure();
     if (!ctx) return;
@@ -78,48 +146,151 @@ const AudioFX = {
     const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    }
     const src = ctx.createBufferSource();
     src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(freq, t);
+    filter.Q.setValueAtTime(q, t);
     const g = ctx.createGain();
-    g.gain.value = gain;
-    src.connect(g).connect(ctx.destination);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter).connect(g).connect(ctx.destination);
     src.start(t);
   },
-  tick() { this.tone(880, 0.05, "square", 0.06); },
-  step() { this.tone(520 + rand(120), 0.09, "triangle", 0.15); this.noise(0.04, 0.04); },
-  wheelTick() { this.tone(1200, 0.03, "square", 0.05); },
-  diceRattle() {
-    for (let i = 0; i < 9; i++) this.noise(0.05, 0.09, i * 0.09 + Math.random() * 0.03);
+  tick() {
+    this.tone(760, 0.045, "sine", 0.08, 0, 520);
+    this.noise(0.022, 0.05, 0, 2600, 3.2);
   },
-  diceLand() { this.tone(220, 0.18, "triangle", 0.25); this.noise(0.1, 0.12); },
-  ding() { this.tone(1046, 0.25, "sine", 0.2); this.tone(1568, 0.35, "sine", 0.15, 0.1); },
+  step() {
+    const base = 420 + rand(85);
+    this.tone(base, 0.095, "triangle", 0.14, 0, base * 0.72);
+    this.tone(base * 2.1, 0.05, "sine", 0.045);
+    this.noise(0.035, 0.06, 0, 1450, 2.4);
+    haptic(12);
+  },
+  wheelTick() {
+    const f = 1480 + rand(220);
+    this.noise(0.024, 0.09, 0, f, 4.5);
+    this.tone(680 + rand(90), 0.03, "triangle", 0.055);
+  },
+  diceRattle() {
+    const offsets = [0, 0.08, 0.17, 0.25, 0.34, 0.44, 0.56, 0.69, 0.82];
+    offsets.forEach((d, idx) => {
+      const f = 1200 + rand(700);
+      this.noise(0.042, 0.11 - idx * 0.005, d, f, 2.8);
+      this.tone(320 + rand(190), 0.045, "triangle", 0.07, d, 210);
+    });
+    haptic([16, 40, 14, 45, 18]);
+  },
+  diceLand() {
+    this.tone(175, 0.18, "sine", 0.24, 0, 82);
+    this.tone(540, 0.07, "triangle", 0.09, 0.015, 360);
+    this.noise(0.07, 0.13, 0, 1100, 1.8);
+    haptic(28);
+  },
+  ding() {
+    this.tone(880, 0.42, "sine", 0.14);
+    this.tone(1318.5, 0.5, "sine", 0.11, 0.06);
+    this.tone(1760, 0.55, "sine", 0.06, 0.12);
+    haptic(18);
+  },
   success() {
-    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, "triangle", 0.18, i * 0.11));
+    [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+      this.tone(f, 0.38, "sine", 0.13, i * 0.09);
+      this.tone(f * 2, 0.22, "sine", 0.035, i * 0.09 + 0.02);
+    });
+    haptic([20, 35, 30]);
   },
   fail() {
-    this.tone(220, 0.3, "sawtooth", 0.15);
-    this.tone(155, 0.5, "sawtooth", 0.15, 0.18);
+    this.tone(246.94, 0.34, "triangle", 0.16, 0, 220);
+    this.tone(185, 0.52, "triangle", 0.18, 0.18, 155);
+    this.tone(123.47, 0.55, "sine", 0.14, 0.18);
+    haptic([35, 45, 50]);
   },
   danger() {
-    this.tone(110, 0.6, "sawtooth", 0.2);
-    this.tone(104, 0.7, "sawtooth", 0.2, 0.1);
+    this.tone(98, 0.65, "triangle", 0.24, 0, 68);
+    this.tone(146.83, 0.6, "sine", 0.14, 0.06, 138.59);
+    this.noise(0.18, 0.1, 0, 420, 1.1);
+    haptic([45, 40, 65]);
   },
   fanfare() {
-    const seq = [523, 523, 523, 659, 784, 784, 1046];
-    seq.forEach((f, i) => this.tone(f, 0.28, "triangle", 0.2, i * 0.16));
-    seq.forEach((f, i) => this.tone(f / 2, 0.28, "sine", 0.12, i * 0.16));
+    const seq = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+    seq.forEach((f, i) => {
+      this.tone(f, 0.38, "triangle", 0.14, i * 0.13);
+      this.tone(f / 2, 0.42, "sine", 0.1, i * 0.13);
+    });
+    haptic([25, 35, 25, 35, 60]);
   },
   magic() {
-    [1568, 1318, 1046, 880, 1046, 1318, 1568].forEach((f, i) =>
-      this.tone(f, 0.12, "sine", 0.12, i * 0.06));
+    [783.99, 987.77, 1174.66, 1318.51, 1567.98, 1975.53].forEach((f, i) =>
+      this.tone(f, 0.26, "sine", 0.09, i * 0.055)
+    );
   },
 };
 
-/* ---------------- 游戏内容数据 ---------------- */
+/* ---------------- 氛围鎏金微尘背景 ---------------- */
+function initAmbientCanvas() {
+  const canvas = $("#ambient-canvas");
+  if (!canvas) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const count = w < 640 ? 22 : 38;
+  const motes = Array.from({ length: count }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 0.7 + Math.random() * 1.9,
+    vy: 0.12 + Math.random() * 0.28,
+    vx: (Math.random() - 0.5) * 0.16,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.008 + Math.random() * 0.014,
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const m of motes) {
+      m.phase += m.speed;
+      if (!reduced) {
+        m.y -= m.vy;
+        m.x += m.vx + Math.sin(m.phase) * 0.14;
+        if (m.y < -12) { m.y = h + 12; m.x = Math.random() * w; }
+        if (m.x < -12) m.x = w + 12;
+        if (m.x > w + 12) m.x = -12;
+      }
+      const alpha = 0.14 + 0.34 * (0.5 + 0.5 * Math.sin(m.phase));
+      const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.2);
+      g.addColorStop(0, `rgba(246, 224, 166, ${alpha})`);
+      g.addColorStop(0.5, `rgba(212, 175, 106, ${alpha * 0.4})`);
+      g.addColorStop(1, "rgba(212, 175, 106, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduced) requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ---------------- 游戏内容数据（100% 保留原有数据结构与兼容存档） ---------------- */
 const LS_KEY = "tickle_ludo_settings_v2";
 const LS_KEY_V1 = "tickle_ludo_settings_v1";
-// 内容库版本：升级时对老存档做一次性内容迁移
 const SETTINGS_REV = 4;
 
 const DEFAULT_TOOLS = [
@@ -131,10 +302,8 @@ const DEFAULT_TOOLS = [
   { name: "电动牙刷", cruelty: 3 },
 ];
 
-// 按名称微调抽中概率：手指更常见，羽毛略少
 const NAME_BIAS = { "手指": 1.7, "羽毛": 0.55 };
 
-// 特殊工具：勾选后加入轮盘。抽中则忽略部位，改为打脚心，下数 = 时长(分钟)×2
 const SPANK_TOOL = { name: "打脚心", cruelty: 3, spank: true };
 const SPANK_HITS_PER_MIN = 2;
 const SPANK_FAIL_ADD_HITS = 6;
@@ -147,28 +316,23 @@ const BODY_PARTS = [
   "腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走",
 ];
 
-const CRUELTY_ICON = { 1: "😊", 2: "😈", 3: "💀" };
+const CRUELTY_ICON = { 1: "I·", 2: "II·", 3: "III·" };
+const CRUELTY_NAME = { 1: "温和", 2: "残忍", 3: "极刑" };
 const TIER_NAMES = ["温柔层", "残忍层", "地狱层"];
-const TIER_DECO = ["🌸", "🔥", "💀"];
+const TIER_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
-// 各难度档抽工具时，不同残忍度的权重（越往后越残忍）
 const TOOL_WEIGHTS = [
   { 1: 5, 2: 2, 3: 1 },
   { 1: 3, 2: 3, 3: 2 },
   { 1: 1, 2: 3, 3: 5 },
 ];
 
-// 各难度档时长轮盘（分钟 + 权重）
 const DURATION_WHEELS = [
   [ { v: 1, w: 3 }, { v: 2, w: 3 }, { v: 3, w: 2 }, { v: 4, w: 1 }, { v: 5, w: 1 } ],
   [ { v: 3, w: 3 }, { v: 5, w: 3 }, { v: 8, w: 2 }, { v: 10, w: 2 }, { v: 12, w: 1 } ],
   [ { v: 5, w: 2 }, { v: 8, w: 3 }, { v: 10, w: 3 }, { v: 15, w: 2 }, { v: 20, w: 2 }, { v: 25, w: 1 }, { v: 30, w: 1 } ],
 ];
 
-/**
- * 挑战库。desc 用于挠痒，spankDesc 用于抽中「打脚心」时的同义改写
- * （挑战内容不变，只把挠痒换成打脚心）。{spank} = 打脚心 N 下
- */
 const DEFAULT_CHALLENGES = [
   { name: "忍笑挑战",
     desc: "被{tool}挠{part}{dur}，全程不许笑出声。可以憋、可以扭，但笑出声即失败！",
@@ -247,7 +411,7 @@ const DEFAULT_MINIGAMES = [
 const DEFAULT_ULTIMATE =
   "认输者将被【彻底拘束】（绑好手脚，完全不能反抗），协助者可以使用工具库里的所有工具，挠任何部位、任意时长，直到TA满意为止。求饶无效，认输无效，这一次没有暂停键。";
 
-/* ---------------- 设置 ---------------- */
+/* ---------------- 设置加载与迁移 ---------------- */
 function defaultSettings() {
   return {
     victim: "宝贝",
@@ -274,7 +438,6 @@ let settings = defaultSettings();
 
 function loadSettings() {
   settings = defaultSettings();
-  // 没有存档时按最新版本处理；有存档则以存档里记录的版本为准
   let savedRev = SETTINGS_REV;
   try {
     const raw = localStorage.getItem(LS_KEY);
@@ -285,7 +448,6 @@ function loadSettings() {
         Object.assign(settings, s);
       }
     } else {
-      // 从 v1 存档迁移
       const rawV1 = localStorage.getItem(LS_KEY_V1);
       if (rawV1) {
         savedRev = 0;
@@ -303,7 +465,7 @@ function loadSettings() {
         }
       }
     }
-  } catch (e) { /* 忽略损坏的存档 */ }
+  } catch (e) {}
   if (!Array.isArray(settings.tools) || !settings.tools.length) settings.tools = DEFAULT_TOOLS.map((t) => ({ ...t }));
   if (!Array.isArray(settings.postures) || !settings.postures.length) settings.postures = DEFAULT_POSTURES.slice();
   if (!Array.isArray(settings.challenges)) settings.challenges = DEFAULT_CHALLENGES.map((c) => ({ ...c }));
@@ -314,12 +476,10 @@ function loadSettings() {
   if (typeof settings.uniquePosture !== "boolean") settings.uniquePosture = true;
   settings.layers = Math.min(maxLayersAllowed(), Math.max(MIN_LAYERS, Number(settings.layers) || MIN_LAYERS));
 
-  // 老存档迁移：移除吃东西奖励，补上重抽卡
   if (savedRev < 3) {
     settings.rewards = settings.rewards.filter((r) => !/投喂|零食|吃点/.test(r.text || ""));
     if (!settings.rewards.some((r) => r.reroll)) settings.rewards.push({ ...REROLL_REWARD });
   }
-  // 老存档迁移：内置挑战/游戏更新文案以适配打脚心（自定义条目原样保留）
   if (savedRev < 4) {
     settings.challenges = settings.challenges.map((c) => {
       const def = DEFAULT_CHALLENGES.find((d) => d.name === c.name);
@@ -340,22 +500,54 @@ function saveSettings() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch (e) {}
 }
 
-/* ---------------- 层数 / 姿势数量的相互约束 ---------------- */
+/* ---------------- 层数 / 姿势约束 & 设置厅实时概览 ---------------- */
 const MIN_LAYERS = 3;
 const MAX_LAYERS = 7;
 
-/** 勾选「每层姿势不重复」时，层数不能超过姿势数量 */
 function maxLayersAllowed() {
   if (!settings.uniquePosture) return MAX_LAYERS;
   return Math.max(MIN_LAYERS, Math.min(MAX_LAYERS, settings.postures.length));
 }
 
-/** 姿势最少保留几个：不重复模式下不能少于层数，否则至少留 1 个 */
 function minPosturesAllowed() {
   return settings.uniquePosture ? Math.max(MIN_LAYERS, settings.layers) : 1;
 }
 
-/** 把约束同步到滑条上限、当前层数和两处说明文字 */
+function renderLayersPreview(layers) {
+  const wrap = $("#layers-preview");
+  if (!wrap) return;
+  wrap.style.gridTemplateColumns = `repeat(${layers}, minmax(0, 1fr))`;
+  wrap.innerHTML = "";
+  for (let i = 0; i < layers; i++) {
+    const t = Math.min(2, Math.floor((i * 3) / layers));
+    const el = document.createElement("div");
+    el.className = `tier-pill t${t}`;
+    el.textContent = `${i + 1}F ${TIER_NAMES[t].slice(0, 2)}`;
+    wrap.appendChild(el);
+  }
+}
+
+function updateSetupSummary() {
+  const v = ($("#input-victim")?.value || "").trim() || "宝贝";
+  const m = ($("#input-master")?.value || "").trim() || "主人";
+  const sv = $("#sum-victim");
+  const sm = $("#sum-master");
+  if (sv) sv.textContent = v;
+  if (sm) sm.textContent = m;
+  const sl = $("#sum-layers");
+  if (sl) sl.textContent = `${settings.layers} 层 · ${settings.layers * LAYER_SIZE} 格`;
+  const st = $("#sum-tools");
+  const toolCount = settings.tools.length + ($("#input-spank")?.checked ? 1 : 0);
+  if (st) st.textContent = `${toolCount} 件`;
+  const sp = $("#sum-postures");
+  if (sp) sp.textContent = `${settings.postures.length} 种 · ${settings.uniquePosture ? "不重复" : "可重复"}`;
+  const mod = [];
+  if ($("#input-massager")?.checked) mod.push("按摩仪");
+  if ($("#input-spank")?.checked) mod.push("打脚心");
+  const smod = $("#sum-modules");
+  if (smod) smod.textContent = mod.length ? mod.join(" / ") : "经典纯净模式";
+}
+
 function refreshLimits() {
   const slider = $("#input-layers");
   const max = maxLayersAllowed();
@@ -363,26 +555,28 @@ function refreshLimits() {
   settings.layers = Math.min(max, Math.max(MIN_LAYERS, Number(slider.value) || MIN_LAYERS));
   slider.value = settings.layers;
   $("#layers-value").textContent = `${settings.layers} 层`;
+  renderLayersPreview(settings.layers);
 
   const layersNote = $("#layers-note");
   if (settings.uniquePosture) {
     layersNote.textContent =
-      `已勾选「每层姿势不重复」：层数上限 = 姿势数量（当前 ${settings.postures.length} 个），` +
-      `范围 ${MIN_LAYERS}~${max} 层。想要更多层就先添加姿势，或取消勾选。`;
+      `已开启「每层姿势不重复」：层数上限 = 姿势数量（当前 ${settings.postures.length} 种），` +
+      `可选范围 ${MIN_LAYERS} ~ ${max} 层。欲增层数可先扩充姿势库或关闭不重复。`;
     layersNote.className = "field-note warn";
   } else {
-    layersNote.textContent = `范围 ${MIN_LAYERS}~${MAX_LAYERS} 层。未勾选姿势不重复，姿势可以重复出现。`;
+    layersNote.textContent = `可选范围 ${MIN_LAYERS} ~ ${MAX_LAYERS} 层；当前允许不同楼层重复抽到相同姿势。`;
     layersNote.className = "field-note";
   }
 
   const postureNote = $("#posture-note");
   if (settings.uniquePosture) {
     postureNote.textContent =
-      `不重复模式下姿势数量不能少于层数：当前 ${settings.postures.length} 个 / 至少 ${minPosturesAllowed()} 个。`;
+      `不重复模式下姿势数量不得少于层数：当前 ${settings.postures.length} 种 / 至少需 ${minPosturesAllowed()} 种。`;
   } else {
-    postureNote.textContent = `未勾选时姿势会重复出现，至少保留 1 个即可（当前 ${settings.postures.length} 个）。`;
+    postureNote.textContent = `可重复模式下至少保留 1 种即可（当前 ${settings.postures.length} 种）。`;
   }
   postureNote.className = "field-note";
+  updateSetupSummary();
 }
 
 function renderToolList() {
@@ -391,14 +585,20 @@ function renderToolList() {
   settings.tools.forEach((t, i) => {
     const chip = document.createElement("span");
     chip.className = "tool-chip";
-    chip.innerHTML = `<span class="cruelty">${CRUELTY_ICON[t.cruelty]}</span> ${esc(t.name)}`;
+    chip.innerHTML =
+      `<span class="cruelty-gem lvl-${t.cruelty}" title="${CRUELTY_NAME[t.cruelty]}"></span>` +
+      `<span>${esc(t.name)}</span>` +
+      `<span class="cruelty-tag">${CRUELTY_NAME[t.cruelty]}</span>`;
     const del = document.createElement("button");
+    del.type = "button";
     del.textContent = "✕";
     del.title = "删除";
     del.onclick = () => {
       settings.tools.splice(i, 1);
       saveSettings();
       renderToolList();
+      updateSetupSummary();
+      AudioFX.tick();
     };
     chip.appendChild(del);
     wrap.appendChild(chip);
@@ -411,8 +611,9 @@ function renderPostureList() {
   settings.postures.forEach((p, i) => {
     const chip = document.createElement("span");
     chip.className = "tool-chip";
-    chip.innerHTML = `🧘 ${esc(p)}`;
+    chip.innerHTML = `<span class="posture-dot"></span><span>${esc(p)}</span>`;
     const del = document.createElement("button");
+    del.type = "button";
     del.textContent = "✕";
     del.title = "删除";
     del.onclick = async () => {
@@ -421,12 +622,12 @@ function renderPostureList() {
         AudioFX.fail();
         await showModal(
           cardHTML({
-            icon: "🚫", title: "不能再删了",
+            icon: "warn", title: "不可继续删减",
             desc: settings.uniquePosture
-              ? `已勾选「每层姿势不重复」，姿势数量不能少于层数。<br>当前 ${settings.postures.length} 个姿势 / ${settings.layers} 层。`
-              : "至少要保留 1 个姿势。",
+              ? `已开启「每层姿势不重复」，姿势数量不能少于层数。<br>当前 ${settings.postures.length} 种姿势 / ${settings.layers} 层。`
+              : "姿势典库至少须保留 1 种姿势。",
             sub: settings.uniquePosture
-              ? "想继续删除，请先取消勾选「每层姿势不重复」，或把层数调小。"
+              ? "若需继续删除，请先关闭「每层姿势不重复」，或调低秘境层数。"
               : "",
           }),
           [{ text: "知道了", value: 1 }]
@@ -438,31 +639,31 @@ function renderPostureList() {
       renderPostureList();
       refreshLimits();
       saveSettings();
+      AudioFX.tick();
     };
     chip.appendChild(del);
     wrap.appendChild(chip);
   });
 }
 
-/* ---------------- 棋盘生成（按层生成，进层时才确定内容） ---------------- */
-/* 每层 18 格：局部 0 层起点 | 1-16 内容格（顺时针绕环）| 17 中心入口（末层为终点） */
+/* ---------------- 棋盘生成（100% 保留原逻辑） ---------------- */
 const LAYER_SIZE = 18;
 let TOTAL = 54;
 let GOAL = 53;
 
 const CELL_META = {
-  start:       { icon: "🚩", label: "起点" },
-  punish:      { icon: "🕷️", label: "惩罚" },
-  challenge:   { icon: "⚔️", label: "挑战" },
-  interrogate: { icon: "🎤", label: "拷问" },
-  sock:        { icon: "🧦", label: "袜子" },
-  reward:      { icon: "🎁", label: "奖励" },
-  reverse:     { icon: "🔄", label: "反杀" },
-  portal:      { icon: "🌀", label: "传送" },
-  minigame:    { icon: "🎯", label: "游戏" },
-  massager:    { icon: "📳", label: "按摩仪" },
-  stairs:      { icon: "🪜", label: "入口" },
-  goal:        { icon: "🏁", label: "终点" },
+  start:       { icon: "start",       label: "起点",   swatch: "#8996ab", brief: "本层出发点，安全休整无事件" },
+  punish:      { icon: "punish",      label: "惩罚",   swatch: "#d9456b", brief: "部位、器具、时长三轮盘同步裁决" },
+  challenge:   { icon: "challenge",   label: "挑战",   swatch: "#4f8de3", brief: "三连抽后迎战，成则免罚、败则加倍" },
+  interrogate: { icon: "interrogate", label: "拷问",   swatch: "#e0a548", brief: "如实照做即过关，硬挺则上刑拷问" },
+  sock:        { icon: "sock",        label: "袜子",   swatch: "#9e76eb", brief: "穿脱袜子事件，改变足底防线" },
+  reward:      { icon: "reward",      label: "奖励",   swatch: "#35b889", brief: "休息、前进、护体卡或重抽卡馈赠" },
+  reverse:     { icon: "reverse",     label: "反杀",   swatch: "#f0c869", brief: "极稀有！反客为主，掷骰反击协助者" },
+  portal:      { icon: "portal",      label: "传送",   swatch: "#7782ff", brief: "末层陷阱，坠回上一层同位（姿势不变）" },
+  minigame:    { icon: "minigame",    label: "游戏",   swatch: "#e57a44", brief: "在三连抽干扰下博弈，胜过关、败受罚" },
+  massager:    { icon: "massager",    label: "按摩仪", swatch: "#38b8b3", brief: "脚心按摩仪固定开启或取下解脱" },
+  stairs:      { icon: "stairs",      label: "入口",   swatch: "#e7c888", brief: "中心圣门，触达自动登上下一层" },
+  goal:        { icon: "goal",        label: "终点",   swatch: "#fae29f", brief: "最终王冠，须恰好踩中方算通关" },
 };
 
 let board = [];
@@ -483,7 +684,6 @@ function buildBoard() {
   buildLayerContent(0);
 }
 
-/** 进入某层时生成该层 16 个内容格（按摩仪格依赖当前脚上状态） */
 function buildLayerContent(layer) {
   const tier = tierOf(layer);
   const isFinal = layer === state.layers - 1;
@@ -496,17 +696,15 @@ function buildLayerContent(layer) {
     reward: tier === 0 ? 2 : 1,
     minigame: 1,
   };
-  if (layer >= 1) counts.reverse = 1;            // 反杀从第二层开始才有
-  if (isFinal) counts.portal = 2;                // 传送门只在最后一层
-  if (settings.massager) counts.massager = 1;    // 有按摩仪道具才出现按摩仪格
+  if (layer >= 1) counts.reverse = 1;
+  if (isFinal) counts.portal = 2;
+  if (settings.massager) counts.massager = 1;
 
-  // 对应内容库被删空时，该类型格子不再生成
   if (!settings.challenges.length) delete counts.challenge;
   if (!settings.minigames.length) delete counts.minigame;
   if (!settings.interrogations.length) delete counts.interrogate;
   if (!settings.rewards.length) delete counts.reward;
 
-  // 补齐/裁剪到 16 格（只在仍存在的类型之间补）
   let total = Object.values(counts).reduce((s, n) => s + n, 0);
   const fillPool = ["punish"];
   if (counts.challenge) fillPool.push("challenge");
@@ -518,7 +716,6 @@ function buildLayerContent(layer) {
     else break;
     total--;
   }
-  // 每局小幅扰动，让布局更不可预测
   if (counts.challenge) {
     if (Math.random() < 0.5 && counts.punish > 3) { counts.punish--; counts.challenge++; }
     else if (counts.challenge > 3) { counts.challenge--; counts.punish++; }
@@ -557,21 +754,97 @@ const state = {
   posture: "",
   posturePool: [],
   postureDrawn: [],
+  dexTab: "all",
+  unreadLogs: false,
 };
 
-/* ---------------- 棋盘渲染 ---------------- */
-let tokenEl = null;
+/* ---------------- HUD 统一同步（桌面 + 移动） ---------------- */
+function buildRelicsHtml() {
+  const pills = [];
+  if (state.shield) pills.push(`<span class="relic-pill shield">护体免罚</span>`);
+  if (state.rerollCards > 0) pills.push(`<span class="relic-pill reroll">重抽卡 ×${state.rerollCards}</span>`);
+  if (state.massagerOn) pills.push(`<span class="relic-pill massager">按摩仪运行中</span>`);
+  return pills.join("");
+}
 
-/* 顺时针环形布局（6列×5行的外圈，共 17 个环上格 + 1 个中心入口格） */
+function syncHUD() {
+  const postureText = state.posture || "待抽取";
+  const pb = $("#posture-badge");
+  if (pb) pb.textContent = `定姿 · ${postureText}`;
+  const sp = $("#side-posture");
+  if (sp) sp.textContent = postureText;
+  const mp = $("#mobile-posture-val");
+  if (mp) mp.textContent = postureText;
+
+  const hp = $("#header-players");
+  if (hp) hp.textContent = `${settings.victim} · ${settings.master}`;
+
+  const relicsHtml = buildRelicsHtml();
+  const hr = $("#header-relics");
+  if (hr) hr.innerHTML = relicsHtml;
+  const sr = $("#side-relics");
+  if (sr) sr.innerHTML = relicsHtml;
+  const mr = $("#mobile-relics");
+  if (mr) mr.innerHTML = relicsHtml;
+
+  const pct = GOAL > 0 ? Math.min(100, Math.round((state.pos / GOAL) * 100)) : 0;
+  const pt = $("#side-progress-text");
+  if (pt) pt.textContent = `${state.pos} / ${GOAL}`;
+  const bar = $("#side-progress-bar");
+  if (bar) bar.style.width = `${pct}%`;
+
+  updateRollHint();
+}
+
+function updateRollHint() {
+  const el = $("#roll-hint");
+  if (!el) return;
+  const left = GOAL - state.pos;
+  if (left <= 0) { el.textContent = "已抵终点圣殿"; return; }
+  const extras = [];
+  if (state.shield) extras.push("护体中");
+  if (state.massagerOn) extras.push("按摩仪开启");
+  if (state.rerollCards > 0) extras.push(`重抽卡×${state.rerollCards}`);
+  el.textContent = `距终点还剩 ${left} 格` + (extras.length ? ` · ${extras.join(" · ")}` : "");
+}
+
+/* ---------------- 棋盘渲染（含鎏金轨道路线 + 悬停/轻触探索） ---------------- */
+let tokenEl = null;
+let boardResizeObserver = null;
+
 const RING_COORDS = [
   [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0],
   [5, 1], [5, 2], [5, 3], [5, 4],
   [4, 4], [3, 4], [2, 4], [1, 4], [0, 4],
   [0, 3], [0, 2],
 ];
-const CELL_W = 13.2, CELL_H = 16.5, PAD_X = 2.6, PAD_Y = 3;
+const CELL_W = 13.8, CELL_H = 16.8, PAD_X = 2.4, PAD_Y = 2.8;
 const STEP_X = (100 - PAD_X * 2 - CELL_W) / 5;
 const STEP_Y = (100 - PAD_Y * 2 - CELL_H) / 4;
+
+function cellCenterPct(local) {
+  if (local === 17) return [50, 50];
+  const [c, r] = RING_COORDS[local];
+  return [PAD_X + c * STEP_X + CELL_W / 2, PAD_Y + r * STEP_Y + CELL_H / 2];
+}
+
+function buildTrackSvg() {
+  const pts = [];
+  for (let i = 0; i < 17; i++) pts.push(cellCenterPct(i));
+  const [x16, y16] = pts[16];
+  const [xc, yc] = cellCenterPct(17);
+  let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < pts.length; i++) {
+    d += ` L ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+  }
+  d += ` Q ${(x16 + 14).toFixed(2)} ${y16.toFixed(2)} ${xc.toFixed(2)} ${yc.toFixed(2)}`;
+  return (
+    `<svg class="board-track-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path class="track-base" d="${d}"/>` +
+    `<path class="track-shimmer" d="${d}"/>` +
+    `</svg>`
+  );
+}
 
 function renderTabs() {
   const tabs = $("#layer-tabs");
@@ -580,42 +853,93 @@ function renderTabs() {
     const tab = document.createElement("div");
     tab.className = "layer-tab";
     tab.dataset.layer = i;
-    tab.textContent = `${i + 1}F ${TIER_DECO[tierOf(i)]}`;
+    tab.innerHTML = `<span class="tab-dot"></span><span>${i + 1}F ${TIER_NAMES[tierOf(i)].slice(0, 2)}</span>`;
     tabs.appendChild(tab);
   }
+}
+
+function renderLegend(layer) {
+  const wrap = $("#board-legend");
+  if (!wrap) return;
+  const present = new Set();
+  for (let local = 0; local < LAYER_SIZE; local++) {
+    const cell = board[layer * LAYER_SIZE + local];
+    if (cell) present.add(cell.type);
+  }
+  const order = ["punish", "challenge", "interrogate", "minigame", "sock", "reward", "massager", "reverse", "portal", "stairs", "goal"];
+  wrap.innerHTML = "";
+  order.filter((t) => present.has(t)).forEach((type) => {
+    const meta = CELL_META[type];
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "legend-item";
+    item.dataset.type = type;
+    item.innerHTML = `<span class="legend-swatch" style="background:${meta.swatch}"></span><span>${meta.label}</span>`;
+    item.addEventListener("mouseenter", () => highlightBoardType(type));
+    item.addEventListener("mouseleave", () => highlightBoardType(null));
+    item.addEventListener("click", () => {
+      const active = item.classList.contains("active");
+      wrap.querySelectorAll(".legend-item").forEach((b) => b.classList.remove("active"));
+      if (active) {
+        highlightBoardType(null);
+      } else {
+        item.classList.add("active");
+        highlightBoardType(type);
+        setInspector(`${meta.label}格 · ${meta.brief}`);
+      }
+    });
+    wrap.appendChild(item);
+  });
+}
+
+function highlightBoardType(type) {
+  const boardEl = $("#board");
+  if (!boardEl) return;
+  boardEl.classList.toggle("filter-active", !!type);
+  boardEl.querySelectorAll(".cell").forEach((el) => {
+    el.classList.toggle("legend-match", !!type && el.classList.contains(`type-${type}`));
+  });
+}
+
+function setInspector(text) {
+  const el = $("#tile-inspector-text");
+  if (el) el.textContent = text;
 }
 
 function renderBoard(layer) {
   state.shownLayer = layer;
   const tier = tierOf(layer);
+  document.body.className = `tier-ambient-${tier}`;
+
   const boardEl = $("#board");
-  boardEl.innerHTML = "";
+  boardEl.innerHTML = buildTrackSvg();
   boardEl.className = "board theme-" + tier;
 
   const deco = document.createElement("div");
   deco.className = "center-deco";
   deco.innerHTML =
-    `<span class="deco-icon">${TIER_DECO[tier]}</span>` +
+    `<span class="deco-chapter">CHAPITRE ${TIER_ROMAN[layer] || layer + 1}</span>` +
     `<span class="deco-name">${layerName(layer)}</span>`;
   boardEl.appendChild(deco);
 
   for (let local = 0; local < LAYER_SIZE; local++) {
     const pos = layer * LAYER_SIZE + local;
     const cell = board[pos];
+    const meta = CELL_META[cell.type];
     const el = document.createElement("div");
     el.className = `cell type-${cell.type}`;
     el.dataset.pos = pos;
-    const meta = CELL_META[cell.type];
     el.innerHTML =
-      (local === 17 ? "" : `<span class="cell-num">${local + 1}</span>`) +
-      `<span class="cell-icon">${meta.icon}</span>` +
+      (local === 17 ? "" : `<span class="cell-num">${String(local + 1).padStart(2, "0")}</span>`) +
+      `<span class="cell-icon">${SVG_ICONS[meta.icon] || ""}</span>` +
       `<span class="cell-label">${cell.label || meta.label}</span>`;
+
     if (local === 17) {
       el.classList.add("center-cell");
-      el.style.left = "40.5%";
-      el.style.top = "38%";
-      el.style.width = "19%";
-      el.style.height = "23%";
+      el.style.left = "40%";
+      el.style.top = "37.5%";
+      el.style.width = "20%";
+      el.style.height = "25%";
     } else {
       const [c, r] = RING_COORDS[local];
       el.style.left = PAD_X + c * STEP_X + "%";
@@ -623,33 +947,51 @@ function renderBoard(layer) {
       el.style.width = CELL_W + "%";
       el.style.height = CELL_H + "%";
     }
+
+    const inspectText = `${local === 17 ? "中心" : "#" + String(local + 1).padStart(2, "0")} ${cell.label || meta.label}格 · ${meta.brief}`;
+    el.addEventListener("mouseenter", () => setInspector(inspectText));
+    el.addEventListener("click", () => {
+      setInspector(inspectText);
+      AudioFX.tick();
+    });
     boardEl.appendChild(el);
   }
 
   tokenEl = document.createElement("div");
   tokenEl.className = "token";
-  tokenEl.textContent = "🐹";
+  tokenEl.innerHTML = `<span class="token-aura"></span><span class="token-body">${TOKEN_SVG}</span>`;
   boardEl.appendChild(tokenEl);
 
   document.querySelectorAll(".layer-tab").forEach((tab) => {
-    tab.classList.toggle("active", Number(tab.dataset.layer) === layer);
+    const idx = Number(tab.dataset.layer);
+    tab.classList.toggle("active", idx === layer);
+    tab.classList.toggle("visited", idx < layer || state.postureDrawn.includes(idx));
   });
   $("#layer-badge").textContent = layerName(layer);
+  renderLegend(layer);
 
-  positionToken(false);
+  if (boardResizeObserver) boardResizeObserver.disconnect();
+  if (typeof ResizeObserver !== "undefined") {
+    boardResizeObserver = new ResizeObserver(() => {
+      if (tokenEl) positionToken(false);
+    });
+    boardResizeObserver.observe(boardEl);
+  }
+
+  requestAnimationFrame(() => positionToken(false));
+  syncHUD();
 }
 
 function positionToken(hop = true) {
   const cellEl = document.querySelector(`.cell[data-pos="${state.pos}"]`);
   document.querySelectorAll(".cell.current").forEach((c) => c.classList.remove("current"));
-  if (!cellEl) { tokenEl.style.display = "none"; return; }
+  if (!cellEl || !tokenEl) { if (tokenEl) tokenEl.style.display = "none"; return; }
   tokenEl.style.display = "";
   cellEl.classList.add("current");
-  const boardEl = $("#board");
-  const br = boardEl.getBoundingClientRect();
-  const cr = cellEl.getBoundingClientRect();
-  tokenEl.style.left = cr.left - br.left + cr.width / 2 - tokenEl.offsetWidth / 2 + "px";
-  tokenEl.style.top = cr.top - br.top + cr.height / 2 - tokenEl.offsetHeight / 2 + "px";
+  const local = state.pos % LAYER_SIZE;
+  const [cx, cy] = cellCenterPct(local);
+  tokenEl.style.left = cx + "%";
+  tokenEl.style.top = cy + "%";
   if (hop) {
     tokenEl.classList.remove("hop");
     void tokenEl.offsetWidth;
@@ -659,7 +1001,7 @@ function positionToken(hop = true) {
 
 window.addEventListener("resize", () => { if (tokenEl) positionToken(false); });
 
-/* ---------------- 日志 ---------------- */
+/* ---------------- 日志 & 移动端抽屉 ---------------- */
 function addLog(text, important = false) {
   const log = $("#log");
   const div = document.createElement("div");
@@ -667,37 +1009,59 @@ function addLog(text, important = false) {
   div.textContent = text;
   log.prepend(div);
   while (log.children.length > 60) log.lastChild.remove();
+
+  const ticker = $("#ticker-text");
+  if (ticker) ticker.textContent = text;
+
+  const panel = $("#log-panel");
+  if (panel && !panel.classList.contains("drawer-open")) {
+    state.unreadLogs = true;
+    const dot = $("#log-dot");
+    if (dot) dot.hidden = false;
+  }
+}
+
+function setLogDrawer(open) {
+  const panel = $("#log-panel");
+  const backdrop = $("#log-backdrop");
+  if (!panel || !backdrop) return;
+  panel.classList.toggle("drawer-open", open);
+  backdrop.classList.toggle("open", open);
+  if (open) {
+    state.unreadLogs = false;
+    const dot = $("#log-dot");
+    if (dot) dot.hidden = true;
+  }
 }
 
 /* ---------------- 弹窗系统 ---------------- */
 const overlay = $("#modal-overlay");
 const modalEl = $("#modal");
 
-function closeModal() { overlay.classList.remove("active"); modalEl.classList.remove("wide"); }
+function closeModal() {
+  overlay.classList.remove("active");
+  modalEl.classList.remove("wide", "dex-modal");
+}
 
-/** 自动关闭的提示弹窗（无需点击） */
 function showAutoModal(html, ms = 2200) {
   return new Promise((resolve) => {
-    modalEl.classList.remove("wide");
+    modalEl.classList.remove("wide", "dex-modal");
     modalEl.innerHTML = html;
     overlay.classList.add("active");
     setTimeout(() => { closeModal(); resolve(); }, ms);
   });
 }
 
-/**
- * 显示弹窗并等待用户点按钮。
- * buttons: [{text, cls, value}]，resolve 对应 value
- */
 function showModal(html, buttons) {
   return new Promise((resolve) => {
-    modalEl.classList.remove("wide");
+    modalEl.classList.remove("wide", "dex-modal");
     modalEl.innerHTML = html;
     const wrap = document.createElement("div");
     wrap.className = "modal-buttons";
     buttons.forEach((b) => {
       const btn = document.createElement("button");
-      btn.className = "btn " + (b.cls || "btn-primary");
+      btn.type = "button";
+      btn.className = "btn " + (b.cls || "btn-gold");
       btn.innerHTML = b.text;
       btn.onclick = () => {
         AudioFX.tick();
@@ -713,7 +1077,7 @@ function showModal(html, buttons) {
 
 function cardHTML({ icon, tag, tagCls, title, desc, sub }) {
   return (
-    `<div class="modal-icon">${icon}</div>` +
+    renderEmblem(icon) +
     (tag ? `<span class="modal-tag ${tagCls}">${tag}</span>` : "") +
     `<h2>${title}</h2>` +
     (desc ? `<p class="modal-desc">${desc}</p>` : "") +
@@ -721,153 +1085,283 @@ function cardHTML({ icon, tag, tagCls, title, desc, sub }) {
   );
 }
 
-/* ---------------- 轮盘 ---------------- */
-const WHEEL_COLORS = ["#ff5fa2", "#9d6bff", "#5ecbff", "#51e3a4", "#ffd45e", "#ff8f5e", "#e05eff", "#5effd9"];
+/* ---------------- 蒙特卡洛高定轮盘（HiDPI 视网膜清晰度） ---------------- */
+const WHEEL_ENAMEL = [
+  ["#59182e", "#350d1b"],
+  ["#153d31", "#0b221b"],
+  ["#1a3154", "#0e1b30"],
+  ["#3b1e52", "#211030"],
+  ["#543819", "#2e1e0c"],
+  ["#133f43", "#092326"],
+  ["#4a1d39", "#280e1f"],
+  ["#293b26", "#152114"],
+];
 
-function drawWheel(ctx, items, rotation, highlight = -1) {
-  const size = ctx.canvas.width;
-  const cx = size / 2, cy = size / 2, r = size / 2 - 4;
+function setupHiDPICanvas(canvas, cssSize) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = cssSize + "px";
+  canvas.style.height = cssSize + "px";
+  canvas.width = Math.round(cssSize * dpr);
+  canvas.height = Math.round(cssSize * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, size: cssSize };
+}
+
+function truncateLabel(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let s = text;
+  while (s.length > 2 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+
+function drawWheel(ctx, size, items, rotation, highlight = -1) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const bezelW = Math.max(6, size * 0.04);
+  const outerR = size / 2 - 2;
+  const r = outerR - bezelW;
   const seg = (Math.PI * 2) / items.length;
-  const fontSize = size < 200 ? 11 : size < 260 ? 15 : 16;
-  const textOff = size < 200 ? 10 : 14;
-  const hubR = size < 200 ? 20 : 28;
+  const hubR = Math.max(12, size * 0.095);
+
   ctx.clearRect(0, 0, size, size);
+
+  // 外圈拉丝黄铜表圈
+  const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+  rimGrad.addColorStop(0, "#f5dfa6");
+  rimGrad.addColorStop(0.35, "#b98f44");
+  rimGrad.addColorStop(0.7, "#6e4f1e");
+  rimGrad.addColorStop(1, "#e8c882");
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fillStyle = rimGrad;
+  ctx.fill();
+
+  // 扇区珐琅盘面
   for (let i = 0; i < items.length; i++) {
     const a0 = rotation + i * seg - Math.PI / 2;
+    const a1 = a0 + seg;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, a0, a0 + seg);
+    ctx.arc(cx, cy, r, a0, a1);
     ctx.closePath();
-    ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-    if (highlight >= 0 && i !== highlight) ctx.fillStyle = "#3a3a55";
+
+    if (highlight >= 0 && i !== highlight) {
+      ctx.fillStyle = "#16131f";
+    } else if (highlight === i) {
+      const wg = ctx.createRadialGradient(cx, cy, hubR * 0.6, cx, cy, r);
+      wg.addColorStop(0, "#fae5a8");
+      wg.addColorStop(0.6, "#c99b49");
+      wg.addColorStop(1, "#8c6120");
+      ctx.fillStyle = wg;
+    } else {
+      const [c1, c2] = WHEEL_ENAMEL[i % WHEEL_ENAMEL.length];
+      const sg = ctx.createRadialGradient(cx, cy, hubR, cx, cy, r);
+      sg.addColorStop(0, c1);
+      sg.addColorStop(1, c2);
+      ctx.fillStyle = sg;
+    }
     ctx.fill();
-    ctx.strokeStyle = "rgba(0,0,0,.35)";
-    ctx.lineWidth = 2;
+
+    // 掐丝金线分割
+    ctx.strokeStyle = highlight === i ? "rgba(255, 246, 214, 0.9)" : "rgba(212, 175, 106, 0.36)";
+    ctx.lineWidth = highlight === i ? 1.8 : 1;
     ctx.stroke();
+
+    // 放射铭文（自适应微缩字号，完整显示中文名不裁切）
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(a0 + seg / 2);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#1a1030";
-    ctx.font = `bold ${fontSize}px 'Microsoft YaHei', sans-serif`;
-    if (highlight >= 0 && i !== highlight) ctx.fillStyle = "rgba(255,255,255,.4)";
-    ctx.fillText(items[i].label, r - textOff, fontSize * 0.36);
+    const textInset = size < 175 ? 6 : 9;
+    const maxW = r - hubR - textInset - 4;
+    let fontSize = size < 150 ? 10 : size < 180 ? 11 : size < 230 ? 12.5 : 13.5;
+    const rawLabel = items[i].label;
+    ctx.font = `600 ${fontSize}px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
+    while (fontSize > 8.5 && ctx.measureText(rawLabel).width > maxW) {
+      fontSize -= 0.5;
+      ctx.font = `600 ${fontSize}px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
+    }
+    ctx.fillStyle = highlight === i
+      ? "#191106"
+      : highlight >= 0
+        ? "rgba(245, 238, 226, 0.25)"
+        : "#f6efe2";
+    const label = truncateLabel(ctx, rawLabel, maxW);
+    ctx.fillText(label, r - textInset, fontSize * 0.36);
     ctx.restore();
   }
+
+  // 外圈 24 颗黄铜定位铆钉
+  const studs = 24;
+  const studR = outerR - bezelW * 0.5;
+  for (let k = 0; k < studs; k++) {
+    const ang = rotation + (k * Math.PI * 2) / studs;
+    const sx = cx + Math.cos(ang) * studR;
+    const sy = cy + Math.sin(ang) * studR;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(1.3, size * 0.009), 0, Math.PI * 2);
+    ctx.fillStyle = "#fff4d2";
+    ctx.fill();
+  }
+
+  // 内环细金线装饰
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(245, 222, 168, 0.45)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // 中心黑曜鎏金轴盖
+  const hubGrad = ctx.createRadialGradient(cx - hubR * 0.3, cy - hubR * 0.3, 1, cx, cy, hubR);
+  hubGrad.addColorStop(0, "#2f253c");
+  hubGrad.addColorStop(1, "#0d0a14");
   ctx.beginPath();
   ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
-  ctx.fillStyle = "#241640";
+  ctx.fillStyle = hubGrad;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.3)";
+  ctx.strokeStyle = "#e6c57f";
+  ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = "#ffd45e";
-  ctx.font = `${size < 200 ? 16 : 22}px sans-serif`;
-  ctx.textAlign = "center";
-  ctx.fillText("🎯", cx, cy + (size < 200 ? 6 : 8));
+
+  // 轴心菱形金印
+  const d = hubR * 0.36;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - d);
+  ctx.lineTo(cx + d, cy);
+  ctx.lineTo(cx, cy + d);
+  ctx.lineTo(cx - d, cy);
+  ctx.closePath();
+  ctx.fillStyle = "#f2d896";
+  ctx.fill();
 }
 
-/** 单个大轮盘（用于姿势抽取），自动旋转自动关闭 */
+function kickPointer(ptrEl) {
+  if (!ptrEl) return;
+  ptrEl.classList.add("kick");
+  setTimeout(() => ptrEl.classList.remove("kick"), 65);
+}
+
+/** 单个高定大轮盘（用于姿势抽取） */
 function spinWheel(title, items) {
   return new Promise((resolve) => {
+    const cssSize = Math.max(220, Math.min(296, window.innerWidth - 76));
+    modalEl.classList.remove("wide", "dex-modal");
     modalEl.innerHTML =
+      `<div class="wheel-modal-eyebrow">ROULETTE DU DESTIN</div>` +
       `<h2>${title}</h2>` +
       `<div class="wheel-box">` +
-      `<div class="wheel-pointer">▲</div>` +
-      `<canvas class="wheel-canvas" id="wheel-canvas" width="300" height="300"></canvas>` +
-      `<p class="modal-sub" id="wheel-status">命运的轮盘开始转动……</p>` +
+      `<div class="wheel-stage">` +
+      `<div class="wheel-pointer" id="wheel-ptr">${POINTER_SVG}</div>` +
+      `<canvas class="wheel-canvas" id="wheel-canvas"></canvas>` +
+      `</div>` +
+      `<p class="modal-sub" id="wheel-status">命运轮盘正在转动…</p>` +
       `<div id="wheel-result"></div>` +
       `</div>`;
     overlay.classList.add("active");
 
     const canvas = $("#wheel-canvas");
-    const ctx = canvas.getContext("2d");
+    const ptr = $("#wheel-ptr");
+    const { ctx, size } = setupHiDPICanvas(canvas, cssSize);
     const seg = (Math.PI * 2) / items.length;
     const chosen = weightedPick(items, (it) => it.weight || 1);
 
     const spins = 5 + rand(3);
     const finalRot = spins * Math.PI * 2 - (chosen + 0.5) * seg;
-    const duration = 3600 + rand(800);
+    const duration = 3400 + rand(700);
     const start = performance.now();
     let lastSeg = -1;
 
-    drawWheel(ctx, items, 0);
+    drawWheel(ctx, size, items, 0);
 
     function frame(now) {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 3.2);
       const rot = finalRot * eased;
-      drawWheel(ctx, items, rot);
+      drawWheel(ctx, size, items, rot);
       const pointerSeg = Math.floor((((-rot) % (Math.PI * 2)) + Math.PI * 2) / seg) % items.length;
-      if (pointerSeg !== lastSeg) { AudioFX.wheelTick(); lastSeg = pointerSeg; }
+      if (pointerSeg !== lastSeg) {
+        AudioFX.wheelTick();
+        kickPointer(ptr);
+        lastSeg = pointerSeg;
+      }
       if (t < 1) {
         requestAnimationFrame(frame);
       } else {
-        drawWheel(ctx, items, finalRot, chosen);
+        drawWheel(ctx, size, items, finalRot, chosen);
         AudioFX.ding();
-        $("#wheel-status").textContent = "命运已裁决！";
+        $("#wheel-status").textContent = "命运已落定";
         $("#wheel-result").innerHTML =
-          `<div class="result-banner">🎯 ${esc(items[chosen].label)}</div>`;
-        setTimeout(() => { closeModal(); resolve(items[chosen]); }, 1600);
+          `<div class="result-banner">${esc(items[chosen].label)}</div>`;
+        setTimeout(() => { closeModal(); resolve(items[chosen]); }, 1550);
       }
     }
-    setTimeout(() => requestAnimationFrame(frame), 500);
+    setTimeout(() => requestAnimationFrame(frame), 420);
   });
 }
 
-/**
- * 多个轮盘同时旋转（省时间）。
- * defs: [{ name, items }]，返回各轮盘选中的 item 数组
- */
+/** 三连抽同步轮盘（桌面横向三盘，手机 2+1 同屏零滚动） */
 function spinWheelsMulti(title, defs) {
   return new Promise((resolve) => {
+    modalEl.classList.remove("dex-modal");
     modalEl.classList.add("wide");
-    let html = `<h2>${title}</h2><div class="wheels-row">`;
+    const isMobile = window.innerWidth <= 720;
+    const cssSize = isMobile
+      ? Math.max(122, Math.min(156, Math.floor((window.innerWidth - 68) / 2)))
+      : Math.min(238, Math.floor((Math.min(920, window.innerWidth - 90) - 60) / 3));
+
+    let html = `<div class="wheel-modal-eyebrow">TRIPLE ROULETTE</div><h2>${title}</h2><div class="wheels-row">`;
     defs.forEach((d, i) => {
       html +=
         `<div class="wheel-box small">` +
         `<div class="wheel-mini-title">${esc(d.name)}</div>` +
-        `<div class="wheel-pointer">▲</div>` +
-        `<canvas class="wheel-canvas" id="wheel-c${i}" width="250" height="250"></canvas>` +
+        `<div class="wheel-stage">` +
+        `<div class="wheel-pointer" id="wheel-p${i}">${POINTER_SVG}</div>` +
+        `<canvas class="wheel-canvas" id="wheel-c${i}"></canvas>` +
+        `</div>` +
         `<div class="wheel-mini-result" id="wheel-r${i}"></div>` +
         `</div>`;
     });
-    html += `</div><p class="modal-sub" id="wheel-status">三个轮盘同时转动……</p>`;
+    html += `</div><p class="modal-sub" id="wheel-status">三座轮盘同步转动…</p>`;
     modalEl.innerHTML = html;
     overlay.classList.add("active");
 
     const wheels = defs.map((d, i) => {
-      const ctx = $(`#wheel-c${i}`).getContext("2d");
+      const { ctx, size } = setupHiDPICanvas($(`#wheel-c${i}`), cssSize);
       const chosen = weightedPick(d.items, (it) => it.weight || 1);
       const seg = (Math.PI * 2) / d.items.length;
       const spins = 4 + rand(3);
       return {
-        items: d.items, ctx, chosen, seg,
+        items: d.items, ctx, size, chosen, seg,
+        ptr: $(`#wheel-p${i}`),
         finalRot: spins * Math.PI * 2 - (chosen + 0.5) * seg,
-        duration: 2800 + i * 550 + rand(300),
+        duration: 2700 + i * 520 + rand(280),
         done: false,
+        lastSeg: -1,
       };
     });
 
-    wheels.forEach((w) => drawWheel(w.ctx, w.items, 0));
+    wheels.forEach((w) => drawWheel(w.ctx, w.size, w.items, 0));
     const start = performance.now();
-    let lastSeg = -1;
 
     function frame(now) {
       let allDone = true;
       wheels.forEach((w, i) => {
         const t = Math.min(1, (now - start) / w.duration);
-        const eased = 1 - Math.pow(1 - t, 3);
+        const eased = 1 - Math.pow(1 - t, 3.2);
         const rot = w.finalRot * eased;
         if (t < 1) {
           allDone = false;
-          drawWheel(w.ctx, w.items, rot);
-          if (i === 0) {
-            const pointerSeg = Math.floor((((-rot) % (Math.PI * 2)) + Math.PI * 2) / w.seg) % w.items.length;
-            if (pointerSeg !== lastSeg) { AudioFX.wheelTick(); lastSeg = pointerSeg; }
+          drawWheel(w.ctx, w.size, w.items, rot);
+          const pointerSeg = Math.floor((((-rot) % (Math.PI * 2)) + Math.PI * 2) / w.seg) % w.items.length;
+          if (pointerSeg !== w.lastSeg) {
+            if (i === 0) AudioFX.wheelTick();
+            kickPointer(w.ptr);
+            w.lastSeg = pointerSeg;
           }
         } else if (!w.done) {
           w.done = true;
-          drawWheel(w.ctx, w.items, w.finalRot, w.chosen);
+          drawWheel(w.ctx, w.size, w.items, w.finalRot, w.chosen);
           AudioFX.ding();
           $(`#wheel-r${i}`).innerHTML = `<span class="mini-banner">${esc(w.items[w.chosen].label)}</span>`;
         }
@@ -875,11 +1369,11 @@ function spinWheelsMulti(title, defs) {
       if (!allDone) {
         requestAnimationFrame(frame);
       } else {
-        $("#wheel-status").textContent = "命运已裁决！";
-        setTimeout(() => { closeModal(); resolve(wheels.map((w) => w.items[w.chosen])); }, 1800);
+        $("#wheel-status").textContent = "命运已裁决";
+        setTimeout(() => { closeModal(); resolve(wheels.map((w) => w.items[w.chosen])); }, 1700);
       }
     }
-    setTimeout(() => requestAnimationFrame(frame), 500);
+    setTimeout(() => requestAnimationFrame(frame), 420);
   });
 }
 
@@ -890,23 +1384,18 @@ function toolItems(tier, minCruelty = 1) {
   let pool = all.filter((t) => t.cruelty >= minCruelty);
   if (!pool.length) pool = all.slice();
   return pool.map((t) => ({
-    label: `${CRUELTY_ICON[t.cruelty]}${t.name}`,
+    label: t.name,
     value: t,
     weight: (TOOL_WEIGHTS[tier][t.cruelty] || 1) * (NAME_BIAS[t.name] || 1),
   }));
 }
 
-/** 按倍率缩放基础时长，取整成好读的数值（上限 30 分钟） */
 function scaleMinutes(v, mult) {
   const raw = Math.min(30, v * mult);
   if (raw >= 3) return Math.round(raw);
   return Math.max(0.5, Math.round(raw * 2) / 2);
 }
 
-/**
- * 时长轮盘。倍率直接作用在刻度上，保证轮盘显示的就是最终执行时长；
- * 缩放后重复的刻度会合并权重。
- */
 function durationItems(tier, mult = 1) {
   const merged = new Map();
   DURATION_WHEELS[tier].forEach((d) => {
@@ -922,12 +1411,11 @@ function partItems() {
   return BODY_PARTS.map((p) => ({ label: p, value: p, weight: 1 }));
 }
 
-/** 部位 + 工具 + 时长 三轮盘同抽。抽中「打脚心」则忽略部位，改为按下数行刑 */
 async function spinTriple(tier, { minCruelty = 1, durMult = 1 } = {}) {
-  const [part, tool, dur] = await spinWheelsMulti("🎡 命运三连抽", [
-    { name: "🎯 部位", items: partItems() },
-    { name: "🧤 工具", items: toolItems(tier, minCruelty) },
-    { name: "⏱️ 时长", items: durationItems(tier, durMult) },
+  const [part, tool, dur] = await spinWheelsMulti("命运三连抽", [
+    { name: "部位", items: partItems() },
+    { name: "器具", items: toolItems(tier, minCruelty) },
+    { name: "时长", items: durationItems(tier, durMult) },
   ]);
   const minutes = dur.value;
   const spank = !!tool.value.spank;
@@ -940,29 +1428,23 @@ async function spinTriple(tier, { minCruelty = 1, durMult = 1 } = {}) {
   };
 }
 
-/** 一句话概括本次判决，用于行内文案和日志 */
 function drawSummary(draw) {
-  if (draw.spank) return `👋 打脚心 ${draw.hits} 下`;
+  if (draw.spank) return `打脚心 ${draw.hits} 下`;
   return `${draw.tool.name} 挠 ${draw.part} ${fmtMin(draw.minutes)}`;
 }
 
-/** 判决卡上的行刑描述 */
 function verdictText(draw) {
   if (draw.spank) {
-    return `被 <b>👋 打脚心 ${draw.hits} 下</b>！<br>` +
-      `<span style="font-size:13px;color:var(--text-dim)">（时长轮盘 ${fmtMin(draw.minutes)} × 2，部位轮盘结果作废）</span>`;
+    return `受 <b>打脚心 ${draw.hits} 下</b>！<br>` +
+      `<span style="font-size:12.5px;color:var(--ivory-dim)">（时长轮盘 ${fmtMin(draw.minutes)} × 2，部位轮盘结果作废）</span>`;
   }
-  return `用 <b>${CRUELTY_ICON[draw.tool.cruelty]}${esc(draw.tool.name)}</b> 挠 <b>${esc(draw.part)}</b><br>整整 <b>${fmtMin(draw.minutes)}</b>！`;
+  return `以 <b>${esc(draw.tool.name)}</b>（${CRUELTY_NAME[draw.tool.cruelty]}）挠 <b>${esc(draw.part)}</b><br>共计 <b>${fmtMin(draw.minutes)}</b>！`;
 }
 
-/**
- * 填充挑战文案。抽中打脚心时优先用挑战自带的 spankDesc（内容不变、挠痒换成打脚心），
- * 自定义挑战没有 spankDesc 时退化为自动改写「用X挠Y」。
- */
 function fillChallengeDesc(tpl, draw) {
   const desc = typeof tpl === "string" ? tpl : tpl.desc;
   const spankDesc = typeof tpl === "string" ? "" : tpl.spankDesc;
-  const spankPhrase = `<b>👋 打脚心 ${draw.hits} 下</b>`;
+  const spankPhrase = `<b>打脚心 ${draw.hits} 下</b>`;
 
   if (draw.spank) {
     if (spankDesc) {
@@ -972,9 +1454,9 @@ function fillChallengeDesc(tpl, draw) {
         .replaceAll("{dur}", `<b>${draw.hits} 下</b>`);
     }
     return desc
-      .replace(/\{tool\}(狂?挠)(\{part\}|脚心|腋窝|肚子)/g, "<b>👋 打脚心</b>")
+      .replace(/\{tool\}(狂?挠)(\{part\}|脚心|腋窝|肚子)/g, "<b>打脚心</b>")
       .replaceAll("{spank}", spankPhrase)
-      .replaceAll("{tool}", "<b>👋 巴掌</b>")
+      .replaceAll("{tool}", "<b>巴掌</b>")
       .replaceAll("{part}", "<b>脚心</b>")
       .replaceAll("{hits}", `<b>${draw.hits}</b>`)
       .replaceAll("{dur}", `<b>${draw.hits} 下</b>`);
@@ -987,12 +1469,11 @@ function fillChallengeDesc(tpl, draw) {
     .replaceAll("{hits}", `<b>${fmtMin(draw.minutes)}</b>`);
 }
 
-/** 有重抽卡时，允许把整套判决重抽一次 */
 async function offerReroll(verdictHtml, goText) {
   const buttons = [];
   if (state.rerollCards > 0) {
     buttons.push({
-      text: `🎲 用重抽卡重抽（剩 ${state.rerollCards} 张）`,
+      text: `使用重抽卡（剩 ${state.rerollCards} 张）`,
       cls: "btn-warn", value: "reroll",
     });
   }
@@ -1000,26 +1481,20 @@ async function offerReroll(verdictHtml, goText) {
   return showModal(verdictHtml, buttons);
 }
 
-/**
- * 抽取某层的固定姿势。只在首次进入该层时抽（传送门回头再进不会重抽），
- * force = true 用于终点走过头后玩家主动要求换姿势。
- * 不重复模式下抽过的姿势会从轮盘上消失。
- */
 async function drawPosture(layer, { force = false } = {}) {
   if (!force && state.postureDrawn.includes(layer)) return;
-  if (!settings.postures.length) { state.posture = "自由姿势"; return; }
+  if (!settings.postures.length) { state.posture = "自由姿势"; syncHUD(); return; }
 
   if (!settings.uniquePosture) {
     state.posturePool = settings.postures.slice();
   } else if (!state.posturePool.length) {
-    // 传送门等额外抽取可能提前抽空池子，重新装填时尽量避开当前姿势
     state.posturePool = settings.postures.filter((p) => p !== state.posture);
     if (!state.posturePool.length) state.posturePool = settings.postures.slice();
   }
 
   const items = state.posturePool.map((p) => ({ label: p, value: p, weight: 1 }));
   const it = await spinWheel(
-    force ? "🧘 重新抽取本层姿势" : `🧘 抽取第 ${layer + 1} 层固定姿势`,
+    force ? "重新抽取本层定姿" : `第 ${layer + 1} 层 · 固定姿势抽签`,
     items
   );
   state.posture = it.value;
@@ -1028,15 +1503,33 @@ async function drawPosture(layer, { force = false } = {}) {
     if (idx >= 0) state.posturePool.splice(idx, 1);
   }
   if (!state.postureDrawn.includes(layer)) state.postureDrawn.push(layer);
-  $("#posture-badge").textContent = `🧘 ${it.value}`;
+  syncHUD();
   addLog(
-    (force ? `🧘 重新抽取姿势：${it.value}` : `🧘 第 ${layer + 1} 层姿势：${it.value}`) +
-    `（整层保持${settings.uniquePosture ? "，之后不再出现" : ""}）`,
+    (force ? `重新定姿：${it.value}` : `第 ${layer + 1} 层定姿：${it.value}`) +
+    `（整层保持${settings.uniquePosture ? "，本局不再重复" : ""}）`,
     true
   );
 }
 
-/* ---------------- 计时器 ---------------- */
+/* ---------------- 精密圆环计时器 & 计数面板 ---------------- */
+const CHRONO_CIRC = 2 * Math.PI * 82;
+
+function chronoSvgMarkup(id) {
+  return (
+    `<div class="chrono-wrap">` +
+    `<svg class="chrono-svg" viewBox="0 0 184 184" aria-hidden="true">` +
+    `<defs><linearGradient id="chronoGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">` +
+    `<stop offset="0%" stop-color="#faf0d7"/><stop offset="50%" stop-color="#d4af6a"/><stop offset="100%" stop-color="#a67c32"/>` +
+    `</linearGradient></defs>` +
+    `<circle class="chrono-track" cx="92" cy="92" r="82"/>` +
+    `<circle class="chrono-ticks" cx="92" cy="92" r="71"/>` +
+    `<circle class="chrono-arc" id="${id}-arc" cx="92" cy="92" r="82" stroke-dasharray="${CHRONO_CIRC.toFixed(2)}" stroke-dashoffset="0"/>` +
+    `</svg>` +
+    `<div class="timer-display" id="${id}-display"></div>` +
+    `</div>`
+  );
+}
+
 function runTimer(opts) {
   return new Promise((resolve) => {
     const initialSeconds = Math.round(opts.minutes * 60);
@@ -1045,14 +1538,20 @@ function runTimer(opts) {
     let paused = false;
     let failCount = 0;
     let interval = null;
-    let display, bar, status;
+    let display, bar, arc, status;
 
     function render() {
       const m = Math.floor(remaining / 60);
       const s = remaining % 60;
       display.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      display.classList.toggle("warning", remaining <= 10 && !paused);
-      bar.style.width = (remaining / total) * 100 + "%";
+      const urgent = remaining <= 10 && !paused;
+      display.classList.toggle("warning", urgent);
+      const ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+      bar.style.width = ratio * 100 + "%";
+      if (arc) {
+        arc.style.strokeDashoffset = (CHRONO_CIRC * (1 - ratio)).toFixed(2);
+        arc.classList.toggle("urgent", urgent);
+      }
     }
 
     function stop(result) {
@@ -1077,41 +1576,43 @@ function runTimer(opts) {
       }, 1000);
     }
 
-    // 计时器界面可能被"确认认输"弹窗覆盖，因此做成可重建
     function buildUI() {
+      modalEl.classList.remove("wide", "dex-modal");
       modalEl.innerHTML =
-        `<div class="modal-icon">⏱️</div>` +
+        renderEmblem("chrono") +
         `<h2>${opts.title}</h2>` +
         `<p class="modal-desc">${opts.desc}</p>` +
-        `<div class="timer-display" id="timer-display"></div>` +
+        chronoSvgMarkup("timer") +
         `<div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar" style="width:100%"></div></div>` +
-        `<p class="timer-status" id="timer-status">${paused ? "休息中……准备好点「继续」" : "进行中……坚持住！"}</p>` +
+        `<p class="timer-status" id="timer-status">${paused ? "休整中… 准备好后点击「继续」" : "计时进行中… 保持定姿坚持住"}</p>` +
         `<div class="modal-buttons" id="timer-buttons"></div>`;
       overlay.classList.add("active");
 
       display = $("#timer-display");
       bar = $("#timer-bar");
+      arc = $("#timer-arc");
       status = $("#timer-status");
       const btns = $("#timer-buttons");
 
       if (opts.failAddsMinutes) {
         const failBtn = document.createElement("button");
+        failBtn.type = "button";
         failBtn.className = "btn btn-warn";
-        const normalText = `😫 撑不住了（+${opts.failAddsMinutes}分钟并休息）`;
-        failBtn.textContent = paused ? "▶️ 休息好了，继续" : normalText;
+        const normalText = `撑不住了（+${opts.failAddsMinutes} 分钟并休整）`;
+        failBtn.textContent = paused ? "休整完毕，继续" : normalText;
         failBtn.onclick = () => {
           if (paused) {
             paused = false;
             failBtn.textContent = normalText;
-            status.textContent = "继续挠！加油坚持！";
+            status.textContent = "继续行刑！保持定姿坚持住";
             AudioFX.tick();
           } else {
             failCount++;
             remaining += opts.failAddsMinutes * 60;
             total += opts.failAddsMinutes * 60;
             paused = true;
-            failBtn.textContent = "▶️ 休息好了，继续";
-            status.textContent = `已加时 ${opts.failAddsMinutes} 分钟！休息一下，准备好点「继续」`;
+            failBtn.textContent = "休整完毕，继续";
+            status.textContent = `已加时 ${opts.failAddsMinutes} 分钟；稍作喘息，准备好后点击「继续」`;
             AudioFX.fail();
             render();
           }
@@ -1121,26 +1622,28 @@ function runTimer(opts) {
 
       if (opts.canEarlyFinish) {
         const earlyBtn = document.createElement("button");
+        earlyBtn.type = "button";
         earlyBtn.className = "btn btn-success";
-        earlyBtn.textContent = "✅ 提前完成";
+        earlyBtn.textContent = "提前完成";
         earlyBtn.onclick = () => { AudioFX.ding(); stop("early"); };
         btns.appendChild(earlyBtn);
       }
 
       const giveUpBtn = document.createElement("button");
+      giveUpBtn.type = "button";
       giveUpBtn.className = "btn btn-danger";
-      giveUpBtn.textContent = "🏳️ 认输";
+      giveUpBtn.textContent = "认输";
       giveUpBtn.onclick = async () => {
         clearInterval(interval);
         const sure = await showModal(
           cardHTML({
-            icon: "⚠️", title: "确定认输？",
-            desc: "认输将直接触发终极惩罚，没有回头路！",
-            sub: "终极惩罚的内容是保密的，认输之后才会揭晓……",
+            icon: "warn", title: "确定认输？",
+            desc: "认输将直接触发保密的终极惩罚，没有回头路。",
+            sub: "终极惩罚内容严格保密，确认认输后方可揭晓…",
           }),
           [
-            { text: "我再坚持一下", cls: "btn-success", value: false },
-            { text: "🏳️ 我认输……", cls: "btn-danger", value: true },
+            { text: "再坚持一下", cls: "btn-success", value: false },
+            { text: "我选择认输", cls: "btn-danger", value: true },
           ]
         );
         if (sure) { resolve({ result: "surrender", failCount }); return; }
@@ -1150,18 +1653,20 @@ function runTimer(opts) {
       };
       btns.appendChild(giveUpBtn);
 
-      // 小字工具按钮：跳过读秒 / 重新计时（计时出问题时的补救手段）
       const mini = document.createElement("div");
       mini.className = "timer-mini-row";
       const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
       skipBtn.className = "btn-mini";
-      skipBtn.textContent = "⏭ 跳过读秒";
+      skipBtn.textContent = "跳过读秒";
       skipBtn.title = "直接视为计时结束";
       skipBtn.onclick = () => { AudioFX.ding(); stop("done"); };
       mini.appendChild(skipBtn);
+
       const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
       resetBtn.className = "btn-mini";
-      resetBtn.textContent = "🔄 重新计时";
+      resetBtn.textContent = "重新计时";
       resetBtn.title = "重置回初始时长重新开始";
       resetBtn.onclick = () => {
         remaining = initialSeconds;
@@ -1170,7 +1675,7 @@ function runTimer(opts) {
         AudioFX.tick();
         buildUI();
         render();
-        status.textContent = "已重新计时，重新开始！";
+        status.textContent = "已重置时长，重新开始计时";
       };
       mini.appendChild(resetBtn);
       modalEl.appendChild(mini);
@@ -1182,22 +1687,30 @@ function runTimer(opts) {
   });
 }
 
-/**
- * 计数式行刑（打脚心）：按「记一下」累计，达到目标下数即结束。
- * 返回 { result: 'done'|'early'|'surrender', failCount }
- */
 function runCounter(opts) {
   return new Promise((resolve) => {
     const initialTarget = opts.count;
     let target = initialTarget;
     let hit = 0;
     let failCount = 0;
-    let display, bar, status;
+    let display, bar, arc, status;
 
-    function render() {
+    function render(pop = false) {
       display.textContent = `${hit} / ${target}`;
-      display.classList.toggle("warning", target - hit <= 3);
-      bar.style.width = Math.min(100, (hit / target) * 100) + "%";
+      display.classList.add("counter-num");
+      const near = target - hit <= 3;
+      display.classList.toggle("warning", near);
+      if (pop) {
+        display.classList.remove("pop");
+        void display.offsetWidth;
+        display.classList.add("pop");
+      }
+      const ratio = target > 0 ? Math.min(1, hit / target) : 0;
+      bar.style.width = ratio * 100 + "%";
+      if (arc) {
+        arc.style.strokeDashoffset = (CHRONO_CIRC * (1 - ratio)).toFixed(2);
+        arc.classList.toggle("urgent", near);
+      }
     }
 
     function finish(result) {
@@ -1206,187 +1719,186 @@ function runCounter(opts) {
     }
 
     function buildUI() {
+      modalEl.classList.remove("wide", "dex-modal");
       modalEl.innerHTML =
-        `<div class="modal-icon">👋</div>` +
+        renderEmblem("spank") +
         `<h2>${opts.title}</h2>` +
         `<p class="modal-desc">${opts.desc}</p>` +
-        `<div class="timer-display" id="counter-display"></div>` +
+        chronoSvgMarkup("counter") +
         `<div class="timer-bar-wrap"><div class="timer-bar" id="counter-bar" style="width:0%"></div></div>` +
-        `<p class="timer-status" id="counter-status">每打一下点一次「记一下」</p>` +
+        `<p class="timer-status" id="counter-status">每落一下轻触「记一下」</p>` +
         `<div class="modal-buttons" id="counter-buttons"></div>`;
       overlay.classList.add("active");
 
       display = $("#counter-display");
       bar = $("#counter-bar");
+      arc = $("#counter-arc");
       status = $("#counter-status");
       const btns = $("#counter-buttons");
 
       const hitBtn = document.createElement("button");
-      hitBtn.className = "btn btn-primary btn-big";
-      hitBtn.textContent = "👋 记一下";
+      hitBtn.type = "button";
+      hitBtn.className = "btn btn-gold btn-big";
+      hitBtn.textContent = "记一下";
       hitBtn.onclick = () => {
         hit++;
         AudioFX.step();
         if (hit >= target) {
-          render();
+          render(true);
           AudioFX.success();
           finish("done");
           return;
         }
-        render();
+        render(true);
       };
       btns.appendChild(hitBtn);
 
       const failBtn = document.createElement("button");
+      failBtn.type = "button";
       failBtn.className = "btn btn-warn";
-      failBtn.textContent = `😫 躲了/缩脚了（+${SPANK_FAIL_ADD_HITS}下）`;
+      failBtn.textContent = `躲闪 / 缩脚（+${SPANK_FAIL_ADD_HITS} 下）`;
       failBtn.onclick = () => {
         failCount++;
         target += SPANK_FAIL_ADD_HITS;
         AudioFX.fail();
-        status.textContent = `已加罚 ${SPANK_FAIL_ADD_HITS} 下！乖乖伸好脚。`;
-        render();
+        status.textContent = `已加罚 ${SPANK_FAIL_ADD_HITS} 下！请乖乖伸稳脚心。`;
+        render(false);
       };
       btns.appendChild(failBtn);
 
       const giveUpBtn = document.createElement("button");
+      giveUpBtn.type = "button";
       giveUpBtn.className = "btn btn-danger";
-      giveUpBtn.textContent = "🏳️ 认输";
+      giveUpBtn.textContent = "认输";
       giveUpBtn.onclick = async () => {
         const sure = await showModal(
           cardHTML({
-            icon: "⚠️", title: "确定认输？",
-            desc: "认输将直接触发终极惩罚，没有回头路！",
-            sub: "终极惩罚的内容是保密的，认输之后才会揭晓……",
+            icon: "warn", title: "确定认输？",
+            desc: "认输将直接触发保密的终极惩罚，没有回头路。",
+            sub: "终极惩罚内容严格保密，确认认输后方可揭晓…",
           }),
           [
-            { text: "我再坚持一下", cls: "btn-success", value: false },
-            { text: "🏳️ 我认输……", cls: "btn-danger", value: true },
+            { text: "再坚持一下", cls: "btn-success", value: false },
+            { text: "我选择认输", cls: "btn-danger", value: true },
           ]
         );
         if (sure) { resolve({ result: "surrender", failCount }); return; }
         buildUI();
-        render();
+        render(false);
       };
       btns.appendChild(giveUpBtn);
 
-      // 小字工具按钮：跳过计数 / 重新计数
       const mini = document.createElement("div");
       mini.className = "timer-mini-row";
       const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
       skipBtn.className = "btn-mini";
-      skipBtn.textContent = "⏭ 跳过计数";
-      skipBtn.title = "直接视为打完";
+      skipBtn.textContent = "跳过计数";
       skipBtn.onclick = () => { AudioFX.ding(); finish("done"); };
       mini.appendChild(skipBtn);
+
       const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
       resetBtn.className = "btn-mini";
-      resetBtn.textContent = "🔄 重新计数";
-      resetBtn.title = "清零，从头开始数";
+      resetBtn.textContent = "重新计数";
       resetBtn.onclick = () => {
         hit = 0;
         target = initialTarget;
         AudioFX.tick();
         buildUI();
-        render();
-        status.textContent = "已清零，重新开始数！";
+        render(false);
+        status.textContent = "已清零，重新开始计数";
       };
       mini.appendChild(resetBtn);
       modalEl.appendChild(mini);
     }
 
     buildUI();
-    render();
+    render(false);
   });
 }
 
-/** 根据判决自动选择倒计时或计数面板 */
 function runPunishment(draw, { title, canEarlyFinish = false }) {
   if (draw.spank) {
     return runCounter({
       title,
-      desc: `👋 打脚心 × ${draw.hits} 下`,
+      desc: `打脚心 × <b>${draw.hits}</b> 下`,
       count: draw.hits,
     });
   }
   return runTimer({
     title,
-    desc: `${esc(draw.tool.name)} × ${esc(draw.part)}`,
+    desc: `<b>${esc(draw.tool.name)}</b> × <b>${esc(draw.part)}</b>`,
     minutes: draw.minutes,
     failAddsMinutes: canEarlyFinish ? 0 : 3,
     canEarlyFinish,
   });
 }
 
-/* ---------------- 各类格子流程 ---------------- */
+/* ---------------- 各类格子事件流（100% 保留原逻辑） ---------------- */
 const TAGS = {
-  punish: ["🕷️ 惩罚格", "tag-punish"],
-  challenge: ["⚔️ 挑战格", "tag-challenge"],
-  interrogate: ["🎤 拷问格", "tag-interrogate"],
-  reward: ["🎁 奖励格", "tag-reward"],
-  reverse: ["🔄 反杀格", "tag-reverse"],
-  minigame: ["🎯 游戏格", "tag-challenge"],
+  punish: ["惩罚格", "tag-punish"],
+  challenge: ["挑战格", "tag-challenge"],
+  interrogate: ["拷问格", "tag-interrogate"],
+  reward: ["奖励格", "tag-reward"],
+  reverse: ["反杀格", "tag-reverse"],
+  minigame: ["游戏格", "tag-challenge"],
 };
 
-/**
- * 惩罚完整流程：预告 → 三轮盘同抽（部位/工具/时长） → 最终判决 → 倒计时
- */
 async function punishFlow({ tier, minCruelty = 1, durMult = 1, prefix = "", victim, master, withPosture = true }) {
   victim = victim || settings.victim;
   master = master || settings.master;
 
   await showAutoModal(
     cardHTML({
-      icon: "🕷️", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
-      title: prefix ? prefix : "惩罚降临！",
+      icon: "punish", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+      title: prefix || "惩罚降临",
       desc: withPosture
-        ? `${esc(victim)}：保持本层姿势【<b>${esc(state.posture)}</b>】，<br>部位、工具、时长三连抽即将开始……`
-        : `${esc(victim)}：部位、工具、时长三连抽即将开始……`,
+        ? `${esc(victim)}：保持本层定姿【<b>${esc(state.posture)}</b>】，<br>部位、器具、时长三连抽即将启幕…`
+        : `${esc(victim)}：部位、器具、时长三连抽即将启幕…`,
     }),
-    2000
+    1850
   );
 
   let draw = await spinTriple(tier, { minCruelty, durMult });
 
-  // 判决出来后，被惩罚者可以用重抽卡把整套组合重抽
   while (true) {
     const verdict = cardHTML({
-      icon: draw.spank ? "👋" : "😈", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
-      title: "最终判决",
-      desc: (withPosture ? `${esc(victim)} 以【<b>${esc(state.posture)}</b>】固定，<br>` : `${esc(victim)} `) +
-        `被 ${esc(master)} ` + verdictText(draw),
+      icon: draw.spank ? "spank" : "punish", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+      title: "最终裁决",
+      desc: (withPosture ? `${esc(victim)} 保持【<b>${esc(state.posture)}</b>】固定，<br>` : `${esc(victim)} `) +
+        `由 ${esc(master)} 执刑：` + verdictText(draw),
       sub: (draw.spank
-        ? `中途躲脚可以加罚 ${SPANK_FAIL_ADD_HITS} 下。`
-        : "中途撑不住可以喊停，但要加时3分钟，休息后继续。") +
-        (state.massagerOn && withPosture ? "<br>📳 脚心上的按摩仪仍在嗡嗡工作中……" : ""),
+        ? `中途躲脚可加罚 ${SPANK_FAIL_ADD_HITS} 下。`
+        : "中途撑不住可喊停休整，但须加时 3 分钟后继续。") +
+        (state.massagerOn && withPosture ? "<br>脚心上的按摩仪仍在持续震动中…" : ""),
     });
-    const choice = await offerReroll(verdict, draw.spank ? "👋 开始行刑" : "⏱️ 开始行刑");
+    const choice = await offerReroll(verdict, draw.spank ? "开始计数行刑" : "开始倒计时行刑");
     if (choice !== "reroll") break;
     state.rerollCards--;
-    updateRollHint();
-    addLog(`🎲 ${victim} 用掉一张重抽卡，重抽判决！`, true);
+    syncHUD();
+    addLog(`${victim} 消耗一张重抽卡，重新裁决！`, true);
     AudioFX.magic();
     draw = await spinTriple(tier, { minCruelty, durMult });
   }
 
-  const { result, failCount } = await runPunishment(draw, { title: "行刑中" });
-
+  const { result, failCount } = await runPunishment(draw, { title: "行刑进行中" });
   if (result === "surrender") { await doSurrender(); return "surrender"; }
 
   const extraNote = draw.spank
-    ? `（共加罚 ${failCount * SPANK_FAIL_ADD_HITS} 下）`
-    : `（共加时 ${failCount * 3} 分钟）`;
+    ? `（累计加罚 ${failCount * SPANK_FAIL_ADD_HITS} 下）`
+    : `（累计加时 ${failCount * 3} 分钟）`;
   await showModal(
     cardHTML({
-      icon: "🎉", title: "刑满释放！",
+      icon: "trophy", title: "刑满释怀",
       desc: failCount > 0
-        ? `虽然中途撑不住了 ${failCount} 次${extraNote}，但${esc(victim)}还是熬过来了！`
-        : `${esc(victim)}一次都没有喊停，太顽强了！`,
+        ? `虽中途暂歇了 ${failCount} 次${extraNote}，但 ${esc(victim)} 终究坚持了下来。`
+        : `${esc(victim)} 全程未曾喊停，意志惊人！`,
     }),
-    [{ text: "继续冒险", value: 1 }]
+    [{ text: "继续征途", value: 1 }]
   );
   addLog(
-    `${draw.spank ? "👋" : "🕷️"} ${victim} 完成惩罚：${drawSummary(draw)}` +
+    `${victim} 完成惩罚：${drawSummary(draw)}` +
     (failCount ? `（${draw.spank ? "加罚" : "喊停"}${failCount}次）` : "")
   );
   return "done";
@@ -1395,48 +1907,50 @@ async function punishFlow({ tier, minCruelty = 1, durMult = 1, prefix = "", vict
 async function handlePunish(cell, tier) {
   if (state.shield) {
     state.shield = false;
+    syncHUD();
     AudioFX.magic();
     await showModal(
       cardHTML({
-        icon: "🛡️", title: "免罚护体卡生效！",
-        desc: "本次惩罚被护体卡挡下，安全通过！",
+        icon: "shield", tag: TAGS.reward[0], tagCls: TAGS.reward[1],
+        title: "免罚护体生效",
+        desc: "本次惩罚已被护体卡完美化解，安然通行。",
       }),
-      [{ text: "好险好险", value: 1 }]
+      [{ text: "从容前行", value: 1 }]
     );
-    addLog("🛡️ 免罚卡抵消了一次惩罚！", true);
+    addLog("免罚护体卡抵消了一次惩罚！", true);
     return;
   }
   AudioFX.danger();
   document.body.classList.add("shake");
-  setTimeout(() => document.body.classList.remove("shake"), 500);
+  setTimeout(() => document.body.classList.remove("shake"), 480);
   await punishFlow({ tier });
 }
 
 async function handleChallenge(cell, tier) {
   await showAutoModal(
     cardHTML({
-      icon: "⚔️", tag: TAGS.challenge[0], tagCls: TAGS.challenge[1],
+      icon: "challenge", tag: TAGS.challenge[0], tagCls: TAGS.challenge[1],
       title: cell.tpl.name,
-      desc: `保持本层姿势【<b>${esc(state.posture)}</b>】，<br>部位、工具、时长三连抽即将开始……`,
-      sub: "挑战成功安全通过；失败则接受惩罚！",
+      desc: `保持本层定姿【<b>${esc(state.posture)}</b>】，<br>部位、器具、时长三连抽即将启幕…`,
+      sub: "挑战成功即可安全通行；失败将触发加倍惩罚。",
     }),
-    2000
+    1850
   );
 
   let draw = await spinTriple(tier, { durMult: 0.6 });
 
   while (true) {
     const verdict = cardHTML({
-      icon: draw.spank ? "👋" : "⚔️", tag: TAGS.challenge[0], tagCls: TAGS.challenge[1],
+      icon: draw.spank ? "spank" : "challenge", tag: TAGS.challenge[0], tagCls: TAGS.challenge[1],
       title: cell.tpl.name,
       desc: fillChallengeDesc(cell.tpl, draw),
-      sub: `姿势保持【${esc(state.posture)}】。结束后由双方共同裁定挑战是否成功。`,
+      sub: `须全程保持【${esc(state.posture)}】。结束后由双方裁定成败。`,
     });
-    const choice = await offerReroll(verdict, draw.spank ? "👋 开始挑战" : "⏱️ 开始挑战");
+    const choice = await offerReroll(verdict, "开始挑战");
     if (choice !== "reroll") break;
     state.rerollCards--;
-    updateRollHint();
-    addLog(`🎲 ${settings.victim} 用掉一张重抽卡，重抽挑战组合！`, true);
+    syncHUD();
+    addLog(`${settings.victim} 消耗一张重抽卡，重抽挑战组合！`, true);
     AudioFX.magic();
     draw = await spinTriple(tier, { durMult: 0.6 });
   }
@@ -1449,49 +1963,51 @@ async function handleChallenge(cell, tier) {
 
   const success = await showModal(
     cardHTML({
-      icon: "⚖️", title: "裁决时刻",
-      desc: `${esc(settings.master)}裁定：${esc(settings.victim)}的挑战成功了吗？`,
+      icon: "scale", title: "裁决时刻",
+      desc: `请 ${esc(settings.master)} 裁定：${esc(settings.victim)} 是否完成了本次挑战？`,
     }),
     [
-      { text: "✅ 挑战成功", cls: "btn-success", value: true },
-      { text: "❌ 挑战失败", cls: "btn-danger", value: false },
+      { text: "挑战成功", cls: "btn-success", value: true },
+      { text: "挑战失败", cls: "btn-danger", value: false },
     ]
   );
 
   if (success) {
     AudioFX.success();
-    addLog(`⚔️ ${settings.victim} 挑战「${cell.tpl.name}」成功！`, true);
+    addLog(`${settings.victim} 挑战「${cell.tpl.name}」成功！`, true);
     await showModal(
       cardHTML({
-        icon: "🏅", title: "挑战成功！",
+        icon: "trophy", tag: TAGS.reward[0], tagCls: TAGS.reward[1],
+        title: "挑战告捷",
         desc: settings.chalReward
           ? esc(settings.chalReward)
-          : "顽强的意志！安全通过本格。",
+          : "定力过人，安全通过本格。",
       }),
-      [{ text: "继续前进", value: 1 }]
+      [{ text: "继续前行", value: 1 }]
     );
   } else {
     AudioFX.fail();
-    addLog(`⚔️ ${settings.victim} 挑战「${cell.tpl.name}」失败！`, true);
+    addLog(`${settings.victim} 挑战「${cell.tpl.name}」落败！`, true);
     if (settings.chalFail) {
-      // 自定义失败惩罚：直接展示，不再抽轮盘
       await showModal(
         cardHTML({
-          icon: "💀", title: "挑战失败……",
+          icon: "warn", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+          title: "挑战落败",
           desc: esc(settings.chalFail),
-          sub: "执行完毕后继续冒险。",
+          sub: "执行完毕后继续征途。",
         }),
-        [{ text: "认命执行", cls: "btn-danger", value: 1 }]
+        [{ text: "领受惩罚", cls: "btn-danger", value: 1 }]
       );
     } else {
       await showModal(
         cardHTML({
-          icon: "💀", title: "挑战失败……",
-          desc: "失败的代价：立刻触发一次<b>更残忍</b>的惩罚（工具至少「残忍」级，时长×1.5）！",
+          icon: "warn", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+          title: "挑战落败",
+          desc: "失利的代价：即刻触发<b>升级惩罚</b>（器具至少「残忍」级，时长 × 1.5）！",
         }),
-        [{ text: "认命吧", cls: "btn-danger", value: 1 }]
+        [{ text: "接受升级惩罚", cls: "btn-danger", value: 1 }]
       );
-      await punishFlow({ tier, minCruelty: 2, durMult: 1.5, prefix: "挑战失败惩罚！" });
+      await punishFlow({ tier, minCruelty: 2, durMult: 1.5, prefix: "挑战失败 · 加倍惩罚" });
     }
   }
 }
@@ -1499,39 +2015,40 @@ async function handleChallenge(cell, tier) {
 async function handleInterrogate(cell, tier) {
   const resist = await showModal(
     cardHTML({
-      icon: "🎤", tag: TAGS.interrogate[0], tagCls: TAGS.interrogate[1],
-      title: "拷问时间",
+      icon: "interrogate", tag: TAGS.interrogate[0], tagCls: TAGS.interrogate[1],
+      title: "密室拷问",
       desc: esc(cell.tpl),
-      sub: "如实照做即可安全通过；硬挺到底就要上刑拷问（挠痒或打脚心由轮盘决定），扛过去也算赢！",
+      sub: "如实照做即可安然过关；若选择硬挺到底，将接受三连抽上刑拷问，扛过全程同样算赢。",
     }),
     [
-      { text: "😳 如实照做（过关）", cls: "btn-success", value: false },
-      { text: "😤 硬挺到底（挨挠）", cls: "btn-danger", value: true },
+      { text: "如实照做（过关）", cls: "btn-success", value: false },
+      { text: "硬挺到底（受刑）", cls: "btn-danger", value: true },
     ]
   );
 
   if (!resist) {
-    addLog(`🎤 ${settings.victim} 在拷问面前选择了……屈服。`);
+    addLog(`${settings.victim} 在拷问面前选择了如实照做。`);
     await showModal(
-      cardHTML({ icon: "😏", title: "招了就好", desc: "很上道。执行完毕后安全通过。" }),
-      [{ text: "羞耻但继续", value: 1 }]
+      cardHTML({ icon: "interrogate", title: "如实招来", desc: "甚是坦诚，照做完毕即可安全通行。" }),
+      [{ text: "继续前行", value: 1 }]
     );
     return;
   }
 
-  addLog(`🎤 ${settings.victim} 选择硬挺，接受上刑拷问！`, true);
+  addLog(`${settings.victim} 选择硬挺到底，接受上刑拷问！`, true);
   await showModal(
     cardHTML({
-      icon: "😈", title: "敬酒不吃吃罚酒",
-      desc: "那就动手撬开你的嘴！扛过整段刑罚就算你赢，中途招供也可以喊停。",
+      icon: "punish", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+      title: "硬骨头考验",
+      desc: "那就用器具撬开你的防线。扛过整段刑罚即算过关，中途亦可招供休战。",
     }),
-    [{ text: "上刑吧", cls: "btn-danger", value: 1 }]
+    [{ text: "上刑开始", cls: "btn-danger", value: 1 }]
   );
-  const r = await punishFlow({ tier, prefix: "拷问上刑！" });
+  const r = await punishFlow({ tier, prefix: "拷问上刑" });
   if (r !== "surrender") {
     await showModal(
-      cardHTML({ icon: "🫡", title: "嘴真硬！", desc: "扛过了拷问，什么都没招。佩服！" }),
-      [{ text: "继续前进", value: 1 }]
+      cardHTML({ icon: "trophy", title: "守口如瓶", desc: "居然硬生生扛过了整段拷问，令人钦佩。" }),
+      [{ text: "继续前行", value: 1 }]
     );
   }
 }
@@ -1543,63 +2060,63 @@ async function handleMinigame(cell, tier) {
 
   await showAutoModal(
     cardHTML({
-      icon: "🎯", tag: TAGS.minigame[0], tagCls: TAGS.minigame[1],
+      icon: "minigame", tag: TAGS.minigame[0], tagCls: TAGS.minigame[1],
       title: cell.tpl.name,
-      desc: `保持本层姿势【<b>${esc(state.posture)}</b>】。<br>先抽出玩游戏时的「干扰」：部位、工具、时长三连抽……`,
-      sub: "边被折腾边玩，赢了继续前进！",
+      desc: `保持本层定姿【<b>${esc(state.posture)}</b>】。<br>先由三连抽决定博弈时的全程「干扰」…`,
+      sub: "边承干扰边作答，胜则过关！",
     }),
-    2000
+    1850
   );
 
   let draw = await spinTriple(tier, { durMult: 0.6 });
 
   while (true) {
     const interference = draw.spank
-      ? `👋 干扰：全程被 <b>打脚心 ${draw.hits} 下</b>，边被打边玩！`
-      : `🪶 干扰：全程被 <b>${CRUELTY_ICON[draw.tool.cruelty]}${esc(draw.tool.name)}</b> 挠 <b>${esc(draw.part)}</b>（共 <b>${fmtMin(draw.minutes)}</b>），边被挠边玩！`;
+      ? `全程干扰：<b>打脚心 ${draw.hits} 下</b>，边受罚边作答！`
+      : `全程干扰：以 <b>${esc(draw.tool.name)}</b> 挠 <b>${esc(draw.part)}</b>（共 <b>${fmtMin(draw.minutes)}</b>），边被挠边博弈！`;
     const verdict = cardHTML({
-      icon: draw.spank ? "👋" : "🎯", tag: TAGS.minigame[0], tagCls: TAGS.minigame[1],
+      icon: draw.spank ? "spank" : "minigame", tag: TAGS.minigame[0], tagCls: TAGS.minigame[1],
       title: cell.tpl.name,
       desc: `${desc}<br><br>${interference}`,
-      sub: "赢了继续飞行棋；输了接受一次完整的三连抽惩罚！",
+      sub: "获胜即安全通过；落败则须接受一次完整的三连抽惩罚。",
     });
-    const choice = await offerReroll(verdict, draw.spank ? "👋 开始游戏" : "⏱️ 开始游戏");
+    const choice = await offerReroll(verdict, "开始博弈");
     if (choice !== "reroll") break;
     state.rerollCards--;
-    updateRollHint();
-    addLog(`🎲 ${settings.victim} 用掉一张重抽卡，重抽游戏干扰组合！`, true);
+    syncHUD();
+    addLog(`${settings.victim} 消耗一张重抽卡，重抽游戏干扰！`, true);
     AudioFX.magic();
     draw = await spinTriple(tier, { durMult: 0.6 });
   }
 
   const { result } = await runPunishment(draw, {
-    title: `游戏进行中：${esc(cell.tpl.name)}`,
+    title: `博弈中：${esc(cell.tpl.name)}`,
     canEarlyFinish: true,
   });
   if (result === "surrender") { await doSurrender(); return; }
 
   const win = await showModal(
     cardHTML({
-      icon: "⚖️", title: "裁决时刻",
-      desc: `${esc(settings.master)}裁定：${esc(settings.victim)}在「${esc(cell.tpl.name)}」中赢了吗？`,
+      icon: "scale", title: "胜负裁定",
+      desc: `请 ${esc(settings.master)} 裁定：${esc(settings.victim)} 在「${esc(cell.tpl.name)}」中是否获胜？`,
     }),
     [
-      { text: "🏆 我赢了", cls: "btn-success", value: true },
-      { text: "💀 我输了", cls: "btn-danger", value: false },
+      { text: "获胜过关", cls: "btn-success", value: true },
+      { text: "遗憾落败", cls: "btn-danger", value: false },
     ]
   );
 
   if (win) {
     AudioFX.success();
-    addLog(`🎯 ${settings.victim} 顶着「${drawSummary(draw)}」的干扰赢下了「${cell.tpl.name}」！`, true);
+    addLog(`${settings.victim} 顶着「${drawSummary(draw)}」干扰赢下了「${cell.tpl.name}」！`, true);
     await showModal(
-      cardHTML({ icon: "🏆", title: "旗开得胜！", desc: "游戏获胜，安全通过本格！" }),
-      [{ text: "继续前进", value: 1 }]
+      cardHTML({ icon: "trophy", tag: TAGS.reward[0], tagCls: TAGS.reward[1], title: "旗开得胜", desc: "博弈获胜，从容通过本格。" }),
+      [{ text: "继续前行", value: 1 }]
     );
   } else {
     AudioFX.fail();
-    addLog(`🎯 ${settings.victim} 在「${cell.tpl.name}」中落败，接受惩罚！`, true);
-    await punishFlow({ tier, prefix: "游戏失败惩罚！" });
+    addLog(`${settings.victim} 在「${cell.tpl.name}」中落败，触发惩罚！`, true);
+    await punishFlow({ tier, prefix: "博弈落败惩罚" });
   }
 }
 
@@ -1608,68 +2125,73 @@ async function handleMassager(cell) {
   if (mode === "on") {
     if (state.massagerOn) {
       await showModal(
-        cardHTML({ icon: "📳", title: "按摩仪已就位", desc: "脚心上已经绑着一个按摩仪了，检查一下电量，继续走！" }),
-        [{ text: "嗡嗡嗡……", value: 1 }]
+        cardHTML({ icon: "massager", title: "按摩仪已在位", desc: "脚心上已固定着按摩仪，确认电量充足后继续前行。" }),
+        [{ text: "继续", value: 1 }]
       );
       return;
     }
     state.massagerOn = true;
+    syncHUD();
     AudioFX.danger();
     await showModal(
       cardHTML({
-        icon: "📳", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
-        title: "按摩仪上脚！",
-        desc: `${esc(settings.master)} 把按摩仪牢牢固定在 ${esc(settings.victim)} 的<b>脚心</b>上并打开开关！`,
-        sub: "在抽到「取下按摩仪」格之前，它会一直嗡嗡作响地陪你走完接下来的路……",
+        icon: "massager", tag: TAGS.punish[0], tagCls: TAGS.punish[1],
+        title: "按摩仪上脚",
+        desc: `${esc(settings.master)} 将按摩仪牢牢固定在 ${esc(settings.victim)} 的<b>脚心</b>并开启开关。`,
+        sub: "在踏入「取下按摩仪」格前，它将全程震动伴随你的征途…",
       }),
-      [{ text: "😖 接受命运", cls: "btn-danger", value: 1 }]
+      [{ text: "领受安排", cls: "btn-danger", value: 1 }]
     );
-    addLog("📳 按摩仪固定在脚心上了！", true);
+    addLog("按摩仪已固定在脚心并开启！", true);
   } else {
     if (!state.massagerOn) {
       await showModal(
-        cardHTML({ icon: "📳", title: "空欢喜一场", desc: "脚上并没有按摩仪，这个格子对你无效。继续走吧！" }),
+        cardHTML({ icon: "massager", title: "并无束缚", desc: "脚上目前未绑定按摩仪，此格无事发生，继续前进。" }),
         [{ text: "继续", value: 1 }]
       );
       return;
     }
     state.massagerOn = false;
+    syncHUD();
     AudioFX.magic();
     await showModal(
       cardHTML({
-        icon: "🕊️", tag: TAGS.reward[0], tagCls: TAGS.reward[1],
-        title: "解脱时刻！",
-        desc: "终于可以取下脚心上的按摩仪了，脚底恢复清净……",
+        icon: "reward", tag: TAGS.reward[0], tagCls: TAGS.reward[1],
+        title: "解除震动",
+        desc: "终于可以取下脚心上的按摩仪，足底重归宁静。",
       }),
-      [{ text: "呼——舒服了", cls: "btn-success", value: 1 }]
+      [{ text: "松一口气", cls: "btn-success", value: 1 }]
     );
-    addLog("🕊️ 按摩仪取下了，脚底重获自由！", true);
+    addLog("按摩仪已取下，足底重获自由！", true);
   }
 }
 
 async function handleSock(cell) {
   await showModal(
-    cardHTML({ icon: "🧦", title: "袜子事件", desc: esc(cell.tpl) }),
-    [{ text: "照做", value: 1 }]
+    cardHTML({ icon: "sock", title: "足底事件", desc: esc(cell.tpl) }),
+    [{ text: "照做继续", value: 1 }]
   );
-  addLog(`🧦 袜子事件：${cell.tpl.replace("🧦 ", "")}`);
+  addLog(`袜子事件：${cell.tpl.replace(/^🧦\s*/, "")}`);
 }
 
 async function handleReward(cell) {
   AudioFX.magic();
   await showModal(
     cardHTML({
-      icon: cell.tpl.icon, tag: TAGS.reward[0], tagCls: TAGS.reward[1],
-      title: "幸运奖励！", desc: esc(cell.tpl.text),
+      icon: cell.tpl.shield ? "shield" : cell.tpl.reroll ? "dice" : "reward",
+      tag: TAGS.reward[0], tagCls: TAGS.reward[1],
+      title: "秘境馈赠",
+      desc: esc(cell.tpl.text),
     }),
-    [{ text: "太好了！", cls: "btn-success", value: 1 }]
+    [{ text: "欣然收下", cls: "btn-success", value: 1 }]
   );
-  addLog(`🎁 奖励：${cell.tpl.text}`, true);
+  addLog(`秘境馈赠：${cell.tpl.text}`, true);
   if (cell.tpl.shield) state.shield = true;
-  if (cell.tpl.reroll) { state.rerollCards++; updateRollHint(); }
+  if (cell.tpl.reroll) state.rerollCards++;
+  syncHUD();
   if (cell.tpl.move) {
     if (layerOf(state.pos) === state.layers - 1 && state.pos + cell.tpl.move > GOAL) {
-      addLog("🦶 前进会越过终点，原地不动。");
+      addLog("额外前进会越过终点，原地不动。");
     } else {
       const entered = await moveSteps(cell.tpl.move);
       if (!entered) await dispatchCell();
@@ -1681,29 +2203,31 @@ async function handleReverse(cell, tier) {
   AudioFX.fanfare();
   await showModal(
     cardHTML({
-      icon: "🔄", tag: TAGS.reverse[0], tagCls: TAGS.reverse[1],
-      title: "反杀时刻！！",
-      desc: `极其稀有的反杀格！<b>${esc(settings.victim)}</b> 反客为主，<br>轮到 <b>${esc(settings.master)}</b> 接受惩罚了！`,
-      sub: "先甩骰子决定反杀次数……",
+      icon: "reverse", tag: TAGS.reverse[0], tagCls: TAGS.reverse[1],
+      title: "攻守逆转",
+      desc: `极为罕见的反杀格！<b>${esc(settings.victim)}</b> 反客为主，<br>现在轮到 <b>${esc(settings.master)}</b> 接受制裁。`,
+      sub: "先掷骰决定反杀轮次…",
     }),
-    [{ text: "🎲 甩骰子", value: 1 }]
+    [{ text: "掷骰定次", value: 1 }]
   );
 
   const roll = 1 + rand(6);
   const times = roll <= 2 ? 1 : roll <= 4 ? 2 : 3;
+  AudioFX.diceLand();
   await showModal(
     cardHTML({
-      icon: "🎲", title: `掷出了 ${roll} 点！`,
-      desc: `反杀 <b>${times}</b> 次！${esc(settings.master)}，准备受刑吧！`,
+      icon: "dice", tag: TAGS.reverse[0], tagCls: TAGS.reverse[1],
+      title: `掷出 ${roll} 点`,
+      desc: `反杀 <b>${times}</b> 轮！${esc(settings.master)}，请就位受刑。`,
     }),
     [{ text: "开始反杀", cls: "btn-danger", value: 1 }]
   );
-  addLog(`🔄 反杀发动！${settings.master} 要被挠 ${times} 次！`, true);
+  addLog(`反杀发动！${settings.master} 将接受 ${times} 轮制裁！`, true);
 
   for (let i = 0; i < times; i++) {
     const r = await punishFlow({
       tier,
-      prefix: `反杀 第 ${i + 1}/${times} 刀！`,
+      prefix: `反杀 · 第 ${i + 1}/${times} 轮`,
       victim: settings.master,
       master: settings.victim,
       withPosture: false,
@@ -1711,7 +2235,7 @@ async function handleReverse(cell, tier) {
     if (r === "surrender") return;
   }
   await showModal(
-    cardHTML({ icon: "😌", title: "反杀结束", desc: "大仇得报，神清气爽。继续冒险！" }),
+    cardHTML({ icon: "trophy", title: "大仇得报", desc: "反杀回合圆满落幕，继续接下来的征途。" }),
     [{ text: "继续", value: 1 }]
   );
 }
@@ -1719,19 +2243,19 @@ async function handleReverse(cell, tier) {
 async function handlePortal() {
   AudioFX.danger();
   document.body.classList.add("shake");
-  setTimeout(() => document.body.classList.remove("shake"), 500);
+  setTimeout(() => document.body.classList.remove("shake"), 480);
   await showModal(
     cardHTML({
-      icon: "🌀", tag: "🌀 传送门", tagCls: "tag-danger",
-      title: "脚下一空……",
-      desc: "地板裂开了！你摔回了<b>上一层</b>的同一位置……",
-      sub: `刚才的努力，白费了呢。（姿势保持不变，仍是【${esc(state.posture)}】）`,
+      icon: "portal", tag: "传送门", tagCls: "tag-danger",
+      title: "星盘坠落",
+      desc: "脚下石砖骤然坍陷，你坠回了<b>上一层</b>的同一坐标…",
+      sub: `本层定姿保持不变，仍为【${esc(state.posture)}】。`,
     }),
-    [{ text: "啊啊啊啊", cls: "btn-danger", value: 1 }]
+    [{ text: "重新攀登", cls: "btn-danger", value: 1 }]
   );
   state.pos -= LAYER_SIZE;
   const backLayer = layerOf(state.pos);
-  addLog(`🌀 踩中传送门！摔回第 ${backLayer + 1} 层（姿势不变）`, true);
+  addLog(`踩中传送门，坠回第 ${backLayer + 1} 层（姿势不变）`, true);
   renderBoard(backLayer);
   await sleep(300);
 }
@@ -1740,13 +2264,14 @@ async function doSurrender() {
   state.over = true;
   AudioFX.danger();
   await showModal(
-    cardHTML({
-      icon: "⛓️", tag: "🏳️ 认输", tagCls: "tag-danger",
-      title: "终 极 惩 罚",
-      desc: esc(settings.ultimate).replaceAll("\n", "<br>"),
-      sub: `${esc(settings.victim)}，你曾经也是个顽强的冒险家，直到你按下了认输键……`,
-    }),
-    [{ text: "🔄 重新开始游戏", value: 1 }]
+    `<div class="final-screen">` +
+    renderEmblem("chain") +
+    `<span class="modal-tag tag-danger">认输 · 密令启封</span>` +
+    `<h2>终 极 惩 罚</h2>` +
+    `<div class="final-plaque crimson">${esc(settings.ultimate).replaceAll("\n", "<br>")}</div>` +
+    `<p class="modal-sub" style="margin-top:12px">${esc(settings.victim)}，你曾一路披荆斩棘，直至按下认输之印…</p>` +
+    `</div>`,
+    [{ text: "开启新的一局", value: 1 }]
   );
   location.reload();
 }
@@ -1758,37 +2283,38 @@ async function doWin() {
   const rewardText = (settings.winReward || "").trim();
   await showModal(
     `<div class="final-screen">` +
-    cardHTML({
-      icon: "🏆", title: "通关成功！！",
-      desc: `<b>${esc(settings.victim)}</b> 穿越了 ${state.layers} 层挠痒地狱，抵达终点！`,
-      sub: rewardText
-        ? `🏆 终极奖励：${esc(rewardText).replaceAll("\n", "<br>")}`
-        : "恭喜通关！（未设置额外终极奖励）",
-    }) + `</div>`,
-    [{ text: "🔄 再来一局", value: 1 }]
+    renderEmblem("goal") +
+    `<span class="modal-tag tag-reverse">加冕通关</span>` +
+    `<h2>登顶秘境之巅</h2>` +
+    `<p class="modal-desc"><b>${esc(settings.victim)}</b> 穿越全部 ${state.layers} 重秘境，精准落临终点王冠！</p>` +
+    (rewardText
+      ? `<div class="final-plaque"><b>通关终极犒赏</b><br>${esc(rewardText).replaceAll("\n", "<br>")}</div>`
+      : `<p class="modal-sub">恭喜通关！（本局未设置额外通关奖励）</p>`) +
+    `</div>`,
+    [{ text: "再赴一局", value: 1 }]
   );
   location.reload();
 }
 
-/* ---------------- 图鉴 ---------------- */
+/* ---------------- 典藏图鉴（分页标签 + 实时增删） ---------------- */
 const DEX_CELLS = [
   ["start", "起点 / 层起点", "每层的出发格，安全无事件。"],
-  ["punish", "惩罚格", "部位、工具、时长三个轮盘同时开抽，以本层固定姿势被挠。中途撑不住喊停 = 加时3分钟，休息后继续。层数越高，残忍工具概率越大、时长越长（最长30分钟）。若开局勾选了「打脚心」并抽中它，则忽略部位改为打脚心，下数 = 时长分钟数×2。持有重抽卡时，判决出来后可以整套重抽。"],
-  ["challenge", "挑战格", "同样三连抽后进行挑战。成功安全通过；失败默认触发加倍惩罚（工具至少「残忍」级、时长×1.5），奖惩均可在开局前自定义。"],
-  ["interrogate", "拷问格", "如实招供/照做即可过关；选择硬挺则接受三连抽上刑拷问（挠痒或打脚心），扛过全程也算赢。"],
-  ["minigame", "游戏格", "猜数字 / 24点 / 脚心写字猜字。开局先三连抽出「干扰」——边被挠（或边被打脚心）边玩游戏。赢了继续飞行棋，输了再接受一次完整的三连抽惩罚。"],
-  ["massager", "按摩仪格", "「固定」：把按摩仪绑上脚心一直嗡嗡作响；「取下」：解脱！只有脚上有按摩仪时取下格才有效。（需在开局前勾选道具）"],
-  ["sock", "袜子格", "脱袜子/穿袜子等小事件，影响接下来脚部的「防御力」。"],
-  ["reward", "奖励格", "休息、喝饮料、前进2格、免罚护体卡、重抽卡等好事，越往后越稀少。重抽卡可以在判决出来后把工具、部位、时长整套重抽。"],
-  ["reverse", "反杀格", "第二层起才会出现！被惩罚者反客为主，甩骰子决定次数（1~3次），反过来挠协助者。"],
-  ["portal", "传送门", "仅最后一层出现。踩中直接摔回上一层的同一位置，姿势保持不变；之后重新爬回来也不会换姿势。"],
-  ["stairs", "层间入口", "位于棋盘中心。碰到就自动进入下一层（不会走过头）。只有<b>首次</b>进入某层才抽该层姿势，回头再进沿用原姿势。"],
-  ["goal", "终点", "只在最后一层出现，必须正好踩中，走过头原地不动（每次走过头都可以选择要不要重新抽姿势）。通关奖励可在初始页自定义，默认无。"],
+  ["punish", "惩罚格", "部位、器具、时长三座轮盘同时裁决，以本层固定姿势执行。中途喊停 = 加时 3 分钟，休整后继续。层数越高，残忍器具权重越高、时长最长可达 30 分钟。启用「打脚心」并抽中时忽略部位，下数 = 时长分钟 × 2。"],
+  ["challenge", "挑战格", "三连抽后进行挑战。成功安全通过；失败默认触发升级惩罚（器具至少「残忍」级、时长 × 1.5），奖惩可在开局前自定义。"],
+  ["interrogate", "拷问格", "如实招供 / 照做即可过关；硬挺到底则接受三连抽上刑拷问，扛过全程同样算赢。"],
+  ["minigame", "游戏格", "猜数字 / 24 点 / 脚心写字猜字。先三连抽决定全程干扰，赢则通过，输则接受完整三连抽惩罚。"],
+  ["massager", "按摩仪格", "「固定」将按摩仪绑上脚心持续运行；「取下」则解除束缚（仅脚上已绑定时生效）。"],
+  ["sock", "袜子格", "穿脱袜子小事件，左右接下来足底的防御力。"],
+  ["reward", "奖励格", "休息、饮品、前进 2 格、免罚护体卡与重抽卡等馈赠，越往高层越稀有。"],
+  ["reverse", "反杀格", "自第二层起现身！被惩罚者反客为主，掷骰决定 1~3 轮反击协助者。"],
+  ["portal", "传送门", "仅末层出现。踩中坠回上一层同位，姿势保持不变，重返亦不重新抽姿。"],
+  ["stairs", "层间入口", "位于棋盘中心圣殿。触达即自动登上下一层（不会走过头），仅首次进层抽姿。"],
+  ["goal", "终点", "仅末层出现，必须恰好踩中；走过头原地不动，且每次均可自选是否重新抽姿。"],
 ];
 
 function dexReplace(s) {
   return esc(s)
-    .replaceAll("{tool}", "〔轮盘工具〕")
+    .replaceAll("{tool}", "〔轮盘器具〕")
     .replaceAll("{part}", "〔轮盘部位〕")
     .replaceAll("{dur}", "〔轮盘时长〕")
     .replaceAll("{master}", "协助者")
@@ -1804,82 +2330,121 @@ function dexEditableItem(kind, i, innerHtml) {
   );
 }
 
+const DEX_TAB_DEFS = [
+  ["all", "全部"],
+  ["cells", "棋格与库"],
+  ["challenges", "挑战库"],
+  ["minigames", "游戏格"],
+  ["interrogations", "拷问库"],
+  ["rewards", "奖励库"],
+  ["rules", "难度规则"],
+];
+
 function buildDexHtml() {
+  const cur = state.dexTab || "all";
+  const show = (sec) => cur === "all" || cur === sec;
+
+  const tabsHtml =
+    `<div class="dex-tabs">` +
+    DEX_TAB_DEFS.map(([k, label]) =>
+      `<button type="button" class="dex-tab${cur === k ? " active" : ""}" data-dex-tab="${k}">${label}</button>`
+    ).join("") +
+    `</div>`;
+
   const cellRows = DEX_CELLS.map(([type, name, desc]) =>
-    `<div class="dex-item dex-cell"><span class="dex-ico">${CELL_META[type].icon}</span><span><b>${name}</b>：${desc}</span></div>`
+    `<div class="dex-item dex-cell"><span class="dex-ico">${SVG_ICONS[CELL_META[type].icon] || ""}</span><span><b>${name}</b>：${desc}</span></div>`
   ).join("");
+
   const postureRows =
     `<div class="dex-item">${settings.postures.map(esc).join(" ｜ ") || "（空）"}</div>` +
     `<div class="dex-item">${settings.uniquePosture
-      ? `🚫 已开启<b>每层姿势不重复</b>：抽过的姿势会从轮盘上消失，因此层数上限 = 姿势数量（当前 ${settings.postures.length} 个）。`
-      : "🔁 未开启每层姿势不重复：同一个姿势可能在多层重复出现。"}</div>`;
+      ? `已开启<b>每层姿势不重复</b>：抽过的姿势移出轮盘，层数上限 = 姿势数量（当前 ${settings.postures.length} 种）。`
+      : "未开启每层姿势不重复：同一姿势可能在多层重复出现。"}</div>`;
   const partRows = `<div class="dex-item">${BODY_PARTS.map(esc).join(" ｜ ")}</div>`;
 
   const chalRows = settings.challenges.length
-    ? settings.challenges.map((c, i) =>
-        dexEditableItem("challenges", i, `<b>${esc(c.name)}</b>：${dexReplace(c.desc)}`)
-      ).join("")
+    ? settings.challenges.map((c, i) => dexEditableItem("challenges", i, `<b>${esc(c.name)}</b>：${dexReplace(c.desc)}`)).join("")
     : `<div class="dex-item">（已清空，棋盘上不会再出现挑战格）</div>`;
+
   const gameRows = settings.minigames.length
-    ? settings.minigames.map((g, i) =>
-        dexEditableItem("minigames", i, `<b>${esc(g.name)}</b>：${dexReplace(g.desc)}`)
-      ).join("")
+    ? settings.minigames.map((g, i) => dexEditableItem("minigames", i, `<b>${esc(g.name)}</b>：${dexReplace(g.desc)}`)).join("")
     : `<div class="dex-item">（已清空，棋盘上不会再出现游戏格）</div>`;
+
   const interRows = settings.interrogations.length
-    ? settings.interrogations.map((t, i) =>
-        dexEditableItem("interrogations", i, esc(t))
-      ).join("")
+    ? settings.interrogations.map((t, i) => dexEditableItem("interrogations", i, esc(t))).join("")
     : `<div class="dex-item">（已清空，棋盘上不会再出现拷问格）</div>`;
+
   const rewardRows = settings.rewards.length
-    ? settings.rewards.map((r, i) =>
-        dexEditableItem("rewards", i, `${r.icon || "🎁"} ${esc(r.text)}`)
-      ).join("")
+    ? settings.rewards.map((r, i) => dexEditableItem("rewards", i, `${r.icon || "🎁"} ${esc(r.text)}`)).join("")
     : `<div class="dex-item">（已清空，棋盘上不会再出现奖励格）</div>`;
+
   const sockRows = SOCK_EVENTS.map((t) => `<div class="dex-item">${esc(t)}</div>`).join("");
 
   return (
-    `<div class="modal-icon">📖</div><h2>格子图鉴</h2>` +
-    `<p class="modal-sub">下面带 ✕ 的条目都可以删掉，也可以在各库底部添加你们自己的玩法。改动会立刻保存。</p>` +
+    renderEmblem("dex") +
+    `<h2>典藏图鉴</h2>` +
+    `<p class="modal-sub">带 ✕ 的条目可即时删除，也可在对应分类底部新增专属玩法，所有修改自动保存。</p>` +
+    tabsHtml +
     `<div class="dex">` +
-    `<h3>🗺️ 格子总览</h3>${cellRows}` +
-    `<h3>🧘 姿势库（每层抽一次，整层保持）</h3>${postureRows}` +
-    `<h3>🎯 部位库（每次惩罚/挑战抽取）</h3>${partRows}` +
-    `<h3>⚔️ 挑战库 <span class="dex-hint">可用 {tool} {part} {dur} 代表轮盘结果；抽到打脚心会自动改写文案</span></h3>` +
+
+    `<div class="dex-section"${show("cells") ? "" : " hidden"}>` +
+    `<h3>棋格总览</h3>${cellRows}` +
+    `<h3>姿势典库 <span class="dex-hint">首次进层抽一次，整层保持</span></h3>${postureRows}` +
+    `<h3>部位典库 <span class="dex-hint">每次惩罚 / 挑战抽取</span></h3>${partRows}` +
+    `<h3>袜子事件</h3>${sockRows}` +
+    `</div>` +
+
+    `<div class="dex-section"${show("challenges") ? "" : " hidden"}>` +
+    `<h3>挑战库 <span class="dex-hint">支持 {tool} {part} {dur}，抽中打脚心自动改写</span></h3>` +
     `${chalRows}` +
     `<div class="dex-add-row">` +
     `<input id="dex-chal-name" placeholder="挑战名称" maxlength="16">` +
-    `<input id="dex-chal-desc" placeholder="规则说明，例如：被{tool}挠{part}{dur}不许笑" maxlength="120">` +
-    `<button type="button" class="btn btn-small" data-add="challenges">添加</button>` +
-    `</div>` +
-    `<h3>🎯 游戏格玩法 <span class="dex-hint">可用 {master} {victim}；游戏全程会有三连抽的干扰</span></h3>` +
+    `<input id="dex-chal-desc" placeholder="规则说明，例：被{tool}挠{part}{dur}不许笑" maxlength="120">` +
+    `<button type="button" class="btn btn-outline btn-small" data-add="challenges">添加</button>` +
+    `</div></div>` +
+
+    `<div class="dex-section"${show("minigames") ? "" : " hidden"}>` +
+    `<h3>游戏格玩法 <span class="dex-hint">支持 {master} {victim}，全程附带三连抽干扰</span></h3>` +
     `${gameRows}` +
     `<div class="dex-add-row">` +
     `<input id="dex-game-name" placeholder="游戏名称" maxlength="16">` +
-    `<input id="dex-game-desc" placeholder="玩法说明，赢了过关、输了受罚" maxlength="120">` +
-    `<button type="button" class="btn btn-small" data-add="minigames">添加</button>` +
-    `</div>` +
-    `<h3>🎤 拷问库</h3>` +
+    `<input id="dex-game-desc" placeholder="玩法说明，赢过关、输受罚" maxlength="120">` +
+    `<button type="button" class="btn btn-outline btn-small" data-add="minigames">添加</button>` +
+    `</div></div>` +
+
+    `<div class="dex-section"${show("interrogations") ? "" : " hidden"}>` +
+    `<h3>拷问库</h3>` +
     `${interRows}` +
     `<div class="dex-add-row">` +
     `<input id="dex-inter-text" placeholder="新的拷问内容" maxlength="80">` +
-    `<button type="button" class="btn btn-small" data-add="interrogations">添加</button>` +
-    `</div>` +
-    `<h3>🧦 袜子事件</h3>${sockRows}` +
-    `<h3>🎁 奖励库</h3>` +
+    `<button type="button" class="btn btn-outline btn-small" data-add="interrogations">添加</button>` +
+    `</div></div>` +
+
+    `<div class="dex-section"${show("rewards") ? "" : " hidden"}>` +
+    `<h3>奖励库</h3>` +
     `${rewardRows}` +
     `<div class="dex-add-row">` +
     `<input id="dex-reward-text" placeholder="新的奖励内容" maxlength="80">` +
-    `<button type="button" class="btn btn-small" data-add="rewards">添加</button>` +
-    `</div>` +
-    `<h3>📈 难度规则</h3>` +
-    `<div class="dex-item">层数可选 3~7 层，难度分三档随层数递进：温柔档时长 1~5 分钟；残忍档 3~12 分钟；地狱档 5~30 分钟且极刑工具概率最高。「手指」出现概率被调高，「羽毛」略微调低。</div>` +
-    `<div class="dex-item">👋 <b>打脚心</b>（需在开局勾选）：所有会转工具轮盘的地方都可能抽到（惩罚、挑战、游戏干扰、拷问、反杀、失败加罚）。抽中后忽略部位轮盘，直接打脚心，下数 = 时长分钟数 × 2，行刑面板改为点击计数；中途躲脚加罚 ${SPANK_FAIL_ADD_HITS} 下。挑战和游戏的内容不变，只是把「挠痒」换成「打脚心」。</div>` +
-    `<div class="dex-item">🎲 <b>重抽卡</b>：来自奖励格，可累积。惩罚或挑战的判决出来后，被惩罚的一方可以用掉一张，把工具、部位、时长整套重抽（觉得时间太长就靠它翻盘）。</div>` +
-    `</div>`
+    `<button type="button" class="btn btn-outline btn-small" data-add="rewards">添加</button>` +
+    `</div></div>` +
+
+    `<div class="dex-section"${show("rules") ? "" : " hidden"}>` +
+    `<h3>难度与特殊机制</h3>` +
+    `<div class="dex-item">层数可选 3~7 层，难度分三档随层递进：温柔档 1~5 分钟；残忍档 3~12 分钟；地狱档 5~30 分钟且极刑器具概率最高。「手指」权重略高，「羽毛」略低。</div>` +
+    `<div class="dex-item"><b>打脚心</b>（需开局开启）：任意器具轮盘皆可抽中；抽中则忽略部位轮盘改为打脚心，下数 = 时长分钟 × 2，行刑改为计数面板；躲脚加罚 ${SPANK_FAIL_ADD_HITS} 下。</div>` +
+    `<div class="dex-item"><b>重抽卡</b>：来自奖励格，可累积；惩罚 / 挑战 / 游戏干扰裁决出来后可消耗一张整套重抽。</div>` +
+    `</div></div>`
   );
 }
 
 function bindDexEditors() {
+  modalEl.querySelectorAll("[data-dex-tab]").forEach((btn) => {
+    btn.onclick = () => {
+      state.dexTab = btn.dataset.dexTab;
+      AudioFX.tick();
+      fillDex();
+    };
+  });
   modalEl.querySelectorAll("[data-del]").forEach((btn) => {
     btn.onclick = () => {
       const kind = btn.dataset.del;
@@ -1927,225 +2492,222 @@ function bindDexEditors() {
 
 function fillDex() {
   modalEl.innerHTML = buildDexHtml() +
-    `<div class="modal-buttons"><button type="button" class="btn btn-primary" id="btn-dex-close">关闭图鉴</button></div>`;
+    `<div class="modal-buttons"><button type="button" class="btn btn-gold" id="btn-dex-close">收起图鉴</button></div>`;
   bindDexEditors();
   $("#btn-dex-close").onclick = () => { AudioFX.tick(); closeModal(); };
 }
 
 function showDex() {
-  modalEl.classList.add("wide");
+  modalEl.classList.remove("wide");
+  modalEl.classList.add("dex-modal");
   overlay.classList.add("active");
   fillDex();
 }
 
-/* ---------------- 掷骰子 & 移动 ---------------- */
-function setDiceFace(n) {
+/* ---------------- 3D 象牙骰子 & 步进动画 ---------------- */
+let diceSpinCount = 0;
+
+function setDiceFace(n, instant = false) {
   const rotations = {
     1: [0, 0], 2: [90, 0], 3: [0, -90],
     4: [0, 90], 5: [-90, 0], 6: [0, 180],
   };
   const [x, y] = rotations[n];
-  $("#dice").style.transform = `rotateX(${x + 720}deg) rotateY(${y + 720}deg)`;
+  const dice = $("#dice");
+  // 微倾 3D 展示角，既清晰展示中奖点数，又保留象牙立体倒角质感
+  const tiltX = x - 14;
+  const tiltY = y + 18;
+  if (instant) {
+    dice.style.transition = "none";
+    dice.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+    void dice.offsetWidth;
+    dice.style.transition = "";
+  } else {
+    diceSpinCount++;
+    const mult = 720 * diceSpinCount;
+    dice.style.transform = `rotateX(${tiltX + mult}deg) rotateY(${tiltY + mult}deg)`;
+  }
 }
 
 async function rollDice() {
   const dice = $("#dice");
-  dice.style.transform = "";
+  const shadow = $("#dice-shadow");
   dice.classList.add("shaking");
+  if (shadow) shadow.classList.add("airborne");
   AudioFX.diceRattle();
-  await sleep(850);
+  await sleep(760);
   dice.classList.remove("shaking");
   const n = 1 + rand(6);
-  setDiceFace(n);
-  await sleep(1100);
+  setDiceFace(n, false);
+  await sleep(1220);
+  if (shadow) shadow.classList.remove("airborne");
   AudioFX.diceLand();
   return n;
 }
 
-/**
- * 逐格移动。碰到层间入口时自动拐进中心进入下一层，
- * 丢弃剩余步数。返回 true 表示本次移动触发了进层。
- */
 async function moveSteps(steps) {
   for (let i = 0; i < steps; i++) {
     state.pos++;
     AudioFX.step();
     positionToken(true);
-    await sleep(330);
+    syncHUD();
+    await sleep(320);
 
     if (state.pos % LAYER_SIZE === 17 && state.pos !== GOAL) {
       await enterNextLayer();
       return true;
     }
   }
-  // 落格闪光
   const cellEl = document.querySelector(`.cell[data-pos="${state.pos}"]`);
   if (cellEl) {
     cellEl.classList.add("land-flash");
     setTimeout(() => cellEl.classList.remove("land-flash"), 700);
   }
-  await sleep(350);
+  await sleep(320);
   return false;
 }
 
-/** 从中心入口进入下一层：生成新层内容 + 抽取新层姿势 */
 async function enterNextLayer() {
   const nextLayer = layerOf(state.pos) + 1;
   AudioFX.magic();
-  await sleep(500);
+  await sleep(420);
   await showAutoModal(
     cardHTML({
-      icon: "🪜", title: `进入 ${layerName(nextLayer)}！`,
-      desc: "拐进棋盘中心，自动登上下一层！<br>奖励：原地休息 2 分钟再继续。",
+      icon: "stairs", tag: `第 ${nextLayer + 1} 层`, tagCls: "tag-reverse",
+      title: `步入 ${layerName(nextLayer)}`,
+      desc: "穿越中心圣门，自动登临下一层秘境。<br>馈赠：原地休整 2 分钟后再继续征途。",
       sub: state.postureDrawn.includes(nextLayer)
-        ? `这层来过了，姿势沿用【${esc(state.posture)}】不变。`
+        ? `此层曾踏足，定姿沿用【${esc(state.posture)}】不变。`
         : tierOf(nextLayer) === 2
-          ? "这里是地狱档，工具更残忍、时间更长，做好觉悟……"
-          : "接下来的惩罚会逐渐加重哦。",
+          ? "已踏入地狱档：器具更严苛、时长更漫长，请做好觉悟…"
+          : "接下来的考验将层层递进。",
     }),
-    2600
+    2500
   );
   buildLayerContent(nextLayer);
-  state.pos++; // 跳到下一层的层起点
-  addLog(`🪜 到达入口，自动进入${layerName(nextLayer)}！`, true);
+  state.pos++;
+  addLog(`穿过中心入口，步入 ${layerName(nextLayer)}！`, true);
   renderBoard(nextLayer);
   AudioFX.ding();
-  await sleep(400);
+  await sleep(380);
   await drawPosture(nextLayer);
 }
 
-/** 处理棋子当前所在格子的事件 */
 async function dispatchCell() {
   const cell = board[state.pos];
   const tier = tierOf(layerOf(state.pos));
 
-  if (cell.type === "goal") {
-    await doWin();
-  } else if (cell.type === "punish") {
-    await handlePunish(cell, tier);
-  } else if (cell.type === "challenge") {
-    await handleChallenge(cell, tier);
-  } else if (cell.type === "interrogate") {
-    await handleInterrogate(cell, tier);
-  } else if (cell.type === "minigame") {
-    await handleMinigame(cell, tier);
-  } else if (cell.type === "massager") {
-    await handleMassager(cell);
-  } else if (cell.type === "sock") {
-    await handleSock(cell);
-  } else if (cell.type === "reward") {
-    await handleReward(cell);
-  } else if (cell.type === "reverse") {
-    await handleReverse(cell, tier);
-  } else if (cell.type === "portal") {
-    await handlePortal();
-  }
+  if (cell.type === "goal") await doWin();
+  else if (cell.type === "punish") await handlePunish(cell, tier);
+  else if (cell.type === "challenge") await handleChallenge(cell, tier);
+  else if (cell.type === "interrogate") await handleInterrogate(cell, tier);
+  else if (cell.type === "minigame") await handleMinigame(cell, tier);
+  else if (cell.type === "massager") await handleMassager(cell);
+  else if (cell.type === "sock") await handleSock(cell);
+  else if (cell.type === "reward") await handleReward(cell);
+  else if (cell.type === "reverse") await handleReverse(cell, tier);
+  else if (cell.type === "portal") await handlePortal();
 }
 
-/** 终点走过头后，可以选择换一个本层姿势（久攻不下时换个花样） */
 async function offerPostureRedraw() {
   if (!settings.postures.length) return;
   const yes = await showModal(
     cardHTML({
-      icon: "🧘", title: "又没进终点……",
-      desc: `当前姿势是【<b>${esc(state.posture)}</b>】。<br>要不要趁这次机会<b>重新抽一个姿势</b>？`,
-      sub: "换了就按新姿势继续；不换就保持原样。",
+      icon: "posture", title: "与终点擦肩而过",
+      desc: `当前定姿为【<b>${esc(state.posture)}</b>】。<br>是否借此契机<b>重新抽取一种姿势</b>？`,
+      sub: "更换即按新姿势继续；不换则维持现状。",
     }),
     [
-      { text: "🎡 换一个姿势", cls: "btn-warn", value: true },
-      { text: "不换，继续", cls: "btn-success", value: false },
+      { text: "重抽一个姿势", cls: "btn-warn", value: true },
+      { text: "保持原姿继续", cls: "btn-success", value: false },
     ]
   );
-  if (!yes) { addLog("🧘 选择保持原姿势继续。"); return; }
+  if (!yes) { addLog("选择维持原有姿势继续挑战终点。"); return; }
   await drawPosture(layerOf(state.pos), { force: true });
 }
 
 async function onRoll() {
-  if (state.busy || state.over) return;
+  if (state.busy || state.over || overlay.classList.contains("active")) return;
   state.busy = true;
   const rollBtn = $("#btn-roll");
   rollBtn.disabled = true;
-  $("#roll-hint").textContent = "";
+  $("#roll-hint").textContent = "象牙骰翻滚中…";
 
   const n = await rollDice();
-  addLog(`🎲 掷出了 ${n} 点`);
+  addLog(`掷出了 ${n} 点`);
 
   const remaining = GOAL - state.pos;
   if (layerOf(state.pos) === state.layers - 1 && n > remaining) {
-    // 只有终点必须正好踩中（其余层碰到入口会自动进入，不存在走过头）
     AudioFX.fail();
-    $("#roll-hint").textContent = `😵 走过头了！距终点只剩 ${remaining} 格，原地不动。`;
-    addLog(`😵 掷出 ${n} 点但只差 ${remaining} 格，走过头无效！`, true);
+    $("#roll-hint").textContent = `走过头了！距终点仅剩 ${remaining} 格，原地不动`;
+    addLog(`掷出 ${n} 点但仅差 ${remaining} 格，未能恰好落终！`, true);
     document.body.classList.add("shake");
-    setTimeout(() => document.body.classList.remove("shake"), 500);
+    setTimeout(() => document.body.classList.remove("shake"), 480);
     await offerPostureRedraw();
+    updateRollHint();
   } else {
     const entered = await moveSteps(n);
     if (!entered) await dispatchCell();
-
-    if (!state.over && GOAL - state.pos > 0) updateRollHint();
+    if (!state.over) syncHUD();
   }
 
   state.busy = false;
   rollBtn.disabled = state.over;
 }
 
-/** 刷新骰子下方的状态提示（剩余格数 / 持有的卡） */
-function updateRollHint() {
-  const left = GOAL - state.pos;
-  if (left <= 0) return;
-  $("#roll-hint").textContent =
-    `距离终点还有 ${left} 格` +
-    (state.shield ? "（🛡️护体中）" : "") +
-    (state.massagerOn ? "（📳按摩仪工作中）" : "") +
-    (state.rerollCards > 0 ? `（🎲重抽卡×${state.rerollCards}）` : "");
-}
-
-/* ---------------- 彩带 ---------------- */
+/* ---------------- 鎏金花瓣庆典动画 ---------------- */
 function launchConfetti() {
   const canvas = $("#confetti-canvas");
   canvas.style.display = "block";
-  canvas.width = innerWidth;
-  canvas.height = innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
   const ctx = canvas.getContext("2d");
-  const colors = ["#ff5fa2", "#9d6bff", "#5ecbff", "#51e3a4", "#ffd45e", "#ff8f5e"];
-  const parts = Array.from({ length: 180 }, () => ({
-    x: Math.random() * canvas.width,
-    y: -20 - Math.random() * canvas.height * 0.5,
-    w: 6 + Math.random() * 8,
-    h: 8 + Math.random() * 10,
-    vy: 2 + Math.random() * 3.5,
-    vx: -1.5 + Math.random() * 3,
-    rot: Math.random() * Math.PI,
-    vr: -0.15 + Math.random() * 0.3,
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ["#fae6ad", "#d4af6a", "#f5eee2", "#c93b5b", "#e9c47c", "#9c742e"];
+  const parts = Array.from({ length: 160 }, () => ({
+    x: Math.random() * innerWidth,
+    y: -20 - Math.random() * innerHeight * 0.5,
+    w: 5 + Math.random() * 8,
+    h: 7 + Math.random() * 10,
+    vy: 1.8 + Math.random() * 3.2,
+    vx: -1.3 + Math.random() * 2.6,
+    rot: Math.random() * Math.PI * 2,
+    vr: -0.12 + Math.random() * 0.24,
+    tilt: Math.random() * Math.PI,
+    vt: 0.05 + Math.random() * 0.1,
     color: pick(colors),
   }));
   const start = performance.now();
   function frame(now) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
     for (const p of parts) {
       p.y += p.vy;
-      p.x += p.vx + Math.sin(p.y * 0.02);
+      p.x += p.vx + Math.sin(p.y * 0.018) * 0.7;
       p.rot += p.vr;
+      p.tilt += p.vt;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
+      ctx.scale(Math.cos(p.tilt), 1);
       ctx.fillStyle = p.color;
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       ctx.restore();
     }
-    if (now - start < 6000) requestAnimationFrame(frame);
+    if (now - start < 6500) requestAnimationFrame(frame);
     else canvas.style.display = "none";
   }
   requestAnimationFrame(frame);
 }
 
-/* ---------------- 初始化 & 事件绑定 ---------------- */
+/* ---------------- 开局启动 & 事件初始化 ---------------- */
 async function startGame() {
   const victim = $("#input-victim").value.trim();
   const master = $("#input-master").value.trim();
-  if (victim) settings.victim = victim;
-  if (master) settings.master = master;
+  settings.victim = victim || "宝贝";
+  settings.master = master || "主人";
+
   const ultimate = $("#input-ultimate").value.trim();
   settings.ultimate = ultimate || DEFAULT_ULTIMATE;
   settings.uniquePosture = $("#input-unique-posture").checked;
@@ -2156,6 +2718,7 @@ async function startGame() {
   settings.chalReward = $("#input-chal-reward").value.trim();
   settings.chalFail = $("#input-chal-fail").value.trim();
   settings.winReward = $("#input-win-reward").value.trim();
+
   if (!settings.tools.length) {
     settings.tools = DEFAULT_TOOLS.map((t) => ({ ...t }));
     renderToolList();
@@ -2168,7 +2731,6 @@ async function startGame() {
 
   state.posturePool = settings.postures.slice();
   state.postureDrawn = [];
-
   state.layers = settings.layers;
   state.pos = 0;
   state.busy = true;
@@ -2181,39 +2743,30 @@ async function startGame() {
   buildBoard();
   renderTabs();
 
+  $("#btn-roll").disabled = true;
   $("#screen-setup").classList.remove("active");
   $("#screen-game").classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+
   renderBoard(0);
-  setDiceFace(1);
-  addLog(`🚩 冒险开始！${settings.victim} 踏上了 ${state.layers} 层挠痒地狱之旅……祝好运（不）。`, true);
-  $("#roll-hint").textContent = `距离终点还有 ${GOAL} 格`;
+  setDiceFace(1, true);
+  addLog(`棋局启幕！${settings.victim} 踏入 ${state.layers} 重金羽秘境，祝好运。`, true);
+  syncHUD();
+
   AudioFX.ensure();
   AudioFX.magic();
 
-  // 开局先抽第一层姿势
-  await sleep(600);
+  await sleep(520);
   await drawPosture(0);
   state.busy = false;
   $("#btn-roll").disabled = false;
-}
-
-function initBgDecor() {
-  const decor = $("#bg-decor");
-  const icons = ["🪶", "✨", "💫", "🎀", "💕", "⭐", "🫧"];
-  for (let i = 0; i < 16; i++) {
-    const s = document.createElement("span");
-    s.textContent = pick(icons);
-    s.style.left = Math.random() * 100 + "%";
-    s.style.fontSize = 13 + Math.random() * 22 + "px";
-    s.style.animationDuration = 14 + Math.random() * 18 + "s";
-    s.style.animationDelay = -Math.random() * 25 + "s";
-    decor.appendChild(s);
-  }
+  syncHUD();
 }
 
 function init() {
   loadSettings();
-  initBgDecor();
+  initAmbientCanvas();
+
   $("#input-victim").value = settings.victim === "宝贝" ? "" : settings.victim;
   $("#input-master").value = settings.master === "主人" ? "" : settings.master;
   $("#input-ultimate").value = settings.ultimate;
@@ -2225,9 +2778,33 @@ function init() {
   $("#input-chal-reward").value = settings.chalReward || "";
   $("#input-chal-fail").value = settings.chalFail || "";
   $("#input-win-reward").value = settings.winReward || "";
+
   renderToolList();
   renderPostureList();
   refreshLimits();
+
+  ["#input-victim", "#input-master"].forEach((sel) => {
+    $(sel).addEventListener("input", updateSetupSummary);
+  });
+  ["#input-massager", "#input-spank"].forEach((sel) => {
+    $(sel).addEventListener("change", () => {
+      settings.massager = $("#input-massager").checked;
+      settings.spank = $("#input-spank").checked;
+      saveSettings();
+      updateSetupSummary();
+      AudioFX.tick();
+    });
+  });
+
+  // 终极惩罚防偷看遮蔽开关
+  $("#btn-toggle-secret").onclick = () => {
+    const ta = $("#input-ultimate");
+    const btn = $("#btn-toggle-secret");
+    const masked = ta.classList.toggle("secret-masked");
+    btn.setAttribute("aria-pressed", String(masked));
+    btn.textContent = masked ? "取消遮蔽" : "遮蔽防偷看";
+    AudioFX.tick();
+  };
 
   $("#input-layers").addEventListener("input", () => {
     settings.layers = Number($("#input-layers").value) || MIN_LAYERS;
@@ -2240,21 +2817,20 @@ function init() {
   $("#input-unique-posture").addEventListener("change", async () => {
     const box = $("#input-unique-posture");
     if (box.checked && settings.postures.length < MIN_LAYERS) {
-      // 姿势太少，连最低的 3 层都排不满
       box.checked = false;
       AudioFX.fail();
       await showModal(
         cardHTML({
-          icon: "🚫", title: "姿势不够",
-          desc: `「每层姿势不重复」至少需要 ${MIN_LAYERS} 个姿势（最低 ${MIN_LAYERS} 层），当前只有 ${settings.postures.length} 个。`,
-          sub: "先添加几个姿势，再来勾选吧。",
+          icon: "warn", title: "姿势库数量不足",
+          desc: `「每层姿势不重复」至少须备有 ${MIN_LAYERS} 种姿势（最低 ${MIN_LAYERS} 层），当前仅有 ${settings.postures.length} 种。`,
+          sub: "请先增添姿势，再开启此选项。",
         }),
         [{ text: "知道了", value: 1 }]
       );
       return;
     }
     settings.uniquePosture = box.checked;
-    refreshLimits();   // 勾选后层数会自动收进姿势数量以内
+    refreshLimits();
     saveSettings();
     AudioFX.tick();
   });
@@ -2268,6 +2844,7 @@ function init() {
     $("#input-tool-name").value = "";
     saveSettings();
     renderToolList();
+    updateSetupSummary();
     AudioFX.tick();
   };
   $("#input-tool-name").addEventListener("keydown", (e) => {
@@ -2281,7 +2858,7 @@ function init() {
     settings.postures.push(name);
     $("#input-posture-name").value = "";
     renderPostureList();
-    refreshLimits();   // 姿势变多后层数上限也跟着放开
+    refreshLimits();
     saveSettings();
     AudioFX.tick();
   };
@@ -2301,25 +2878,51 @@ function init() {
 
   $("#btn-sound").onclick = () => {
     AudioFX.enabled = !AudioFX.enabled;
-    $("#btn-sound").textContent = AudioFX.enabled ? "🔊" : "🔇";
+    $("#btn-sound").dataset.sound = AudioFX.enabled ? "on" : "off";
     if (AudioFX.enabled) AudioFX.tick();
   };
 
+  // 移动端纪事抽屉控制
+  $("#btn-log-drawer").onclick = () => { AudioFX.tick(); setLogDrawer(true); };
+  $("#mobile-log-ticker").onclick = () => { AudioFX.tick(); setLogDrawer(true); };
+  $("#btn-close-log").onclick = () => { AudioFX.tick(); setLogDrawer(false); };
+  $("#log-backdrop").onclick = () => setLogDrawer(false);
+
   $("#btn-surrender").onclick = async () => {
-    if (state.over) return;
+    if (state.over || overlay.classList.contains("active")) return;
     const sure = await showModal(
       cardHTML({
-        icon: "⚠️", title: "确定认输？",
-        desc: "认输将直接触发终极惩罚，没有回头路！",
-        sub: "终极惩罚的内容是保密的，认输之后才会揭晓……",
+        icon: "warn", title: "确定认输？",
+        desc: "认输将直接触发保密的终极惩罚，没有回头路。",
+        sub: "终极惩罚内容严格保密，确认认输后方可揭晓…",
       }),
       [
-        { text: "我再坚持一下", cls: "btn-success", value: false },
-        { text: "🏳️ 我认输……", cls: "btn-danger", value: true },
+        { text: "再坚持一下", cls: "btn-success", value: false },
+        { text: "我选择认输", cls: "btn-danger", value: true },
       ]
     );
     if (sure) await doSurrender();
   };
+
+  // 桌面端快捷键盘操作（Space 掷骰、Esc 收起图鉴/日志）
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if (e.code === "Space" && $("#screen-game").classList.contains("active")) {
+      if (!overlay.classList.contains("active") && !$("#log-panel").classList.contains("drawer-open")) {
+        e.preventDefault();
+        onRoll();
+      }
+    } else if (e.key === "Escape") {
+      if ($("#log-panel").classList.contains("drawer-open")) {
+        setLogDrawer(false);
+      } else if (overlay.classList.contains("active") && modalEl.classList.contains("dex-modal")) {
+        AudioFX.tick();
+        closeModal();
+      }
+    }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", init);

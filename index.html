@@ -2,182 +2,418 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>挠痒痒惩罚飞行棋</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>金羽秘境 · 挠痒痒惩罚飞行棋</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.65'/%3E%3Cpath d='M45 14c-11 2-20 11-24 22l-5 14 2 1 5-10c4 1 9 0 13-3-3-1-5-3-5-3s6-1 10-5c-3-1-4-2-4-2s7-4 8-14z' fill='%23e7c888'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="tier-ambient-0">
 
-<!-- 全屏漂浮背景装饰 -->
-<div id="bg-decor"></div>
+<!-- 氛围背景层：丝绒质感 + 鎏金微尘 -->
+<div id="bg-decor" aria-hidden="true">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="silk-grain"></div>
+</div>
 
-<!-- ========== 设置界面 ========== -->
+<!-- ========== 设置界面（沙龙陈设厅） ========== -->
 <div id="screen-setup" class="screen active">
-  <div class="setup-card">
-    <h1 class="game-title">🪶 挠痒痒惩罚飞行棋 🪶</h1>
-    <p class="subtitle">三层棋盘 · 越走越残忍 · 正好踩中终点才算赢</p>
-
-    <div class="setup-section">
-      <h2>👥 玩家</h2>
-      <div class="name-row">
-        <label>被惩罚者（甩骰子的人）</label>
-        <input type="text" id="input-victim" placeholder="比如：宝贝" maxlength="8">
+  <div class="setup-shell">
+    <header class="hero-masthead">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 120 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 22H42" stroke="url(#gLineL)" stroke-width="1"/>
+          <path d="M78 22H114" stroke="url(#gLineR)" stroke-width="1"/>
+          <path d="M48 22L60 8L72 22L60 36L48 22Z" stroke="#d4af6a" stroke-width="1.2" fill="rgba(212,175,106,0.08)"/>
+          <path d="M66 13C61 14 56.5 18.5 54.8 24.5L52.5 31.5L53.8 32L56.2 27C58.2 27.3 60.8 26.8 62.6 25.2C61.2 24.8 60.2 23.8 60.2 23.8C60.2 23.8 63.2 23.2 65 21.2C63.6 20.8 63 20.2 63 20.2C63 20.2 65.8 18 66 13Z" fill="url(#gFeather)"/>
+          <circle cx="42" cy="22" r="2" fill="#d4af6a"/>
+          <circle cx="78" cy="22" r="2" fill="#d4af6a"/>
+          <defs>
+            <linearGradient id="gLineL" x1="6" y1="22" x2="42" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.8"/>
+            </linearGradient>
+            <linearGradient id="gLineR" x1="78" y1="22" x2="114" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0.8"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="gFeather" x1="52" y1="32" x2="67" y2="13" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a8833e"/>
+              <stop offset="0.55" stop-color="#f2d99b"/>
+              <stop offset="1" stop-color="#d4af6a"/>
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
-      <div class="name-row">
-        <label>协助者（执行惩罚的人）</label>
-        <input type="text" id="input-master" placeholder="比如：主人" maxlength="8">
-      </div>
-    </div>
+      <div class="hero-eyebrow">LA PLUME D'OR · ATELIER EDITION</div>
+      <h1 class="game-title">金羽秘境</h1>
+      <p class="game-title-sub">挠痒痒惩罚飞行棋</p>
+      <p class="subtitle">多维丝绒棋局 · 步步递进 · 精准落终定胜负</p>
+    </header>
 
-    <div class="setup-section">
-      <h2>🧤 挠痒工具库<span class="hint">（按手里有的工具增删，残忍度影响后期抽中概率）</span></h2>
-      <div id="tool-list" class="tool-list"></div>
-      <div class="tool-add-row">
-        <input type="text" id="input-tool-name" placeholder="新工具名称" maxlength="10">
-        <select id="input-tool-cruelty">
-          <option value="1">😊 温和</option>
-          <option value="2">😈 残忍</option>
-          <option value="3">💀 极刑</option>
-        </select>
-        <button id="btn-add-tool" class="btn btn-small">添加</button>
-      </div>
-      <label class="check-row">
-        <input type="checkbox" id="input-massager" checked>
-        📳 拥有「按摩仪」道具（棋盘会出现「固定/取下脚心按摩仪」格子）
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="input-spank">
-        👋 启用「打脚心」（加入工具轮盘；抽中则忽略部位，改为打脚心，下数 = 时长分钟数 × 2）
-      </label>
-    </div>
+    <div class="setup-grid">
+      <main class="setup-main">
+        <!-- 01 席位与称呼 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">01</span>
+            <div>
+              <h2>席位名帖</h2>
+              <p class="card-sub">设定本局两位参与者的专属称呼</p>
+            </div>
+          </div>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="input-victim">被惩罚者 <span class="label-note">执骰前行</span></label>
+              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="8" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-master">协助者 <span class="label-note">司刑裁定</span></label>
+              <input type="text" id="input-master" placeholder="默认：主人" maxlength="8" autocomplete="off">
+            </div>
+          </div>
+        </section>
 
-    <div class="setup-section">
-      <h2>🧘 固定姿势库<span class="hint">（每进入一层抽一次，整层保持该姿势）</span></h2>
-      <div id="posture-list" class="tool-list"></div>
-      <div class="tool-add-row">
-        <input type="text" id="input-posture-name" placeholder="新姿势名称" maxlength="12">
-        <button id="btn-add-posture" class="btn btn-small">添加</button>
-      </div>
-      <label class="check-row">
-        <input type="checkbox" id="input-unique-posture" checked>
-        🚫 每层姿势不重复（抽过的姿势从轮盘上消失）
-      </label>
-      <p id="posture-note" class="field-note"></p>
-    </div>
+        <!-- 02 挠痒工具库 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">02</span>
+            <div>
+              <h2>器具陈列</h2>
+              <p class="card-sub">按手边道具自由增删，残忍度决定高层抽中权重</p>
+            </div>
+          </div>
+          <div id="tool-list" class="chip-grid"></div>
+          <div class="add-row">
+            <input type="text" id="input-tool-name" placeholder="新增器具名称…" maxlength="10" autocomplete="off">
+            <select id="input-tool-cruelty" aria-label="残忍度">
+              <option value="1">温和 · I</option>
+              <option value="2">残忍 · II</option>
+              <option value="3">极刑 · III</option>
+            </select>
+            <button id="btn-add-tool" class="btn btn-outline btn-small" type="button">添加</button>
+          </div>
+          <div class="toggle-stack">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-massager" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「按摩仪」机制</strong>
+                <span>棋盘将生成「固定 / 取下脚心按摩仪」专属事件格</span>
+              </span>
+            </label>
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-spank">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「打脚心」特别器具</strong>
+                <span>加入工具轮盘；抽中则忽略部位改为打脚心，下数 = 时长分钟 × 2</span>
+              </span>
+            </label>
+          </div>
+        </section>
 
-    <div class="setup-section">
-      <h2>🗼 棋盘层数<span class="hint">（层数越多路越长，难度攀升越慢）</span></h2>
-      <div class="slider-row">
-        <input type="range" id="input-layers" min="3" max="7" step="1" value="3">
-        <span id="layers-value" class="slider-value">3 层</span>
-      </div>
-      <p id="layers-note" class="field-note"></p>
-    </div>
+        <!-- 03 固定姿势库 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">03</span>
+            <div>
+              <h2>姿态典库</h2>
+              <p class="card-sub">首次进入每层自动抽签定姿，整层保持</p>
+            </div>
+          </div>
+          <div id="posture-list" class="chip-grid"></div>
+          <div class="add-row">
+            <input type="text" id="input-posture-name" placeholder="新增固定姿势…" maxlength="12" autocomplete="off">
+            <button id="btn-add-posture" class="btn btn-outline btn-small" type="button">添加</button>
+          </div>
+          <div class="toggle-stack">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-unique-posture" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>每层姿势不重复</strong>
+                <span>抽过的姿势立即移出轮盘，层数上限随姿势库联动</span>
+              </span>
+            </label>
+          </div>
+          <p id="posture-note" class="field-note"></p>
+        </section>
 
-    <div class="setup-section">
-      <h2>⚖️ 挑战奖惩自定义<span class="hint">（留空使用默认规则）</span></h2>
-      <div class="name-row">
-        <label>挑战成功的奖励</label>
-        <input type="text" id="input-chal-reward" placeholder="默认：安全通过本格" maxlength="60">
-      </div>
-      <div class="name-row">
-        <label>挑战失败的惩罚</label>
-        <input type="text" id="input-chal-fail" placeholder="默认：加倍惩罚（残忍工具、时长×1.5）" maxlength="60">
-      </div>
-    </div>
+        <!-- 04 棋盘层数 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">04</span>
+            <div>
+              <h2>秘境层数</h2>
+              <p class="card-sub">层数越多征途越长，难度梯度越从容</p>
+            </div>
+          </div>
+          <div class="slider-box">
+            <div class="slider-row">
+              <input type="range" id="input-layers" min="3" max="7" step="1" value="3">
+              <span id="layers-value" class="slider-value">3 层</span>
+            </div>
+            <div id="layers-preview" class="tier-preview-bar" aria-hidden="true"></div>
+          </div>
+          <p id="layers-note" class="field-note"></p>
+        </section>
 
-    <div class="setup-section">
-      <h2>🏆 通关终极奖励<span class="hint">（默认无，留空则通关后只有庆祝、没有额外奖励）</span></h2>
-      <textarea id="input-win-reward" rows="2" maxlength="300" placeholder="留空 = 无额外奖励。例如：通关者今晚可以命令对方做一件事……"></textarea>
-    </div>
+        <!-- 05 赏罚秘约 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">05</span>
+            <div>
+              <h2>赏罚秘约</h2>
+              <p class="card-sub">自定义挑战奖惩、通关犒赏与认输终极密令</p>
+            </div>
+          </div>
+          <div class="contract-fields">
+            <div class="field-group">
+              <label for="input-chal-reward">挑战成功奖励 <span class="label-note">留空使用默认</span></label>
+              <input type="text" id="input-chal-reward" placeholder="默认：安全通过本格" maxlength="60">
+            </div>
+            <div class="field-group">
+              <label for="input-chal-fail">挑战失败惩罚 <span class="label-note">留空使用默认</span></label>
+              <input type="text" id="input-chal-fail" placeholder="默认：加倍惩罚（残忍工具、时长 × 1.5）" maxlength="60">
+            </div>
+            <div class="field-group">
+              <label for="input-win-reward">通关终极奖励 <span class="label-note">默认无额外奖励</span></label>
+              <textarea id="input-win-reward" rows="2" maxlength="300" placeholder="留空 = 仅庆祝通关。例：通关者今晚可向对方提出一个心愿…"></textarea>
+            </div>
+            <div class="field-group secret-field">
+              <div class="label-bar">
+                <label for="input-ultimate">认输终极惩罚 <span class="label-note">局内严格保密，认输后方揭晓</span></label>
+                <button type="button" id="btn-toggle-secret" class="btn-ghost-mini" aria-pressed="false">遮蔽防偷看</button>
+              </div>
+              <textarea id="input-ultimate" rows="3" maxlength="300" placeholder="自定义认输后的终极惩罚密令…"></textarea>
+            </div>
+          </div>
+        </section>
 
-    <div class="setup-section">
-      <h2>⛓️ 认输的终极惩罚<span class="hint">（内容保密，玩家认输后才会展示）</span></h2>
-      <textarea id="input-ultimate" rows="3" maxlength="300" placeholder="自定义认输后的终极惩罚内容……"></textarea>
-    </div>
+        <!-- 06 规则典章（优雅折叠） -->
+        <details class="atelier-card rules-accordion">
+          <summary class="card-head accordion-summary">
+            <span class="card-num">06</span>
+            <div>
+              <h2>棋局规约速览</h2>
+              <p class="card-sub">展开查阅全部格子机制与胜负细则</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="rules-box">
+            <ul>
+              <li>全场仅一枚金羽棋子，由<b>被惩罚者</b>掷骰顺时针环行，落格即触发对应事件；每局格子排布随机重构。</li>
+              <li><b>定姿机制</b>：首次进入每一层（含第一层）自动抽取本层固定姿势，整层保持；开启不重复模式时，层数上限等于姿势数量。</li>
+              <li><b>惩罚格</b>：部位、器具、时长三座轮盘同步裁决；执行中撑不住喊停则加时 3 分钟，休整后继续。</li>
+              <li><b>打脚心</b>（需开启）：任意器具轮盘皆可抽中，抽中后忽略部位改为打脚心，下数 = 时长分钟 × 2（挑战与游戏内容不变，仅切换行刑形式）。</li>
+              <li><b>重抽卡</b>（奖励格获取）：判决落定后可消耗一张，将部位、器具、时长整套重抽。</li>
+              <li><b>游戏格</b>：猜数字 / 24 点 / 脚心写字猜字，在三连抽干扰下迎战；胜则安然通过，败则再受三连抽惩罚。</li>
+              <li><b>按摩仪格</b>（需开启）：触碰「固定」后持续开启，直至踏入「取下」格方可解除。</li>
+              <li><b>挑战格 / 拷问格</b>：挑战成则过关、败则加倍受罚；拷问如实照做可过关，硬挺到底则上刑考验。</li>
+              <li><b>奖励格 / 反杀格</b>：奖励格稀少且随层递增更罕见；反杀格自第二层起现身，被惩罚者反客为主反击协助者。</li>
+              <li><b>传送门</b>（仅末层）：踩中坠回上一层同位，姿势保持不变，重返该层亦不重新抽姿。</li>
+              <li><b>层间入口与终点</b>：中心入口触达即登下一层（不走过头）；唯独末层终点须<b>恰好踩中</b>，走过头原地不动并可自选是否重抽姿势。</li>
+              <li>打开<b>典藏图鉴</b>可完整预览，并即时<b>增删自定义</b>挑战、游戏、拷问与奖励条目。</li>
+            </ul>
+          </div>
+        </details>
+      </main>
 
-    <div class="setup-section rules-box">
-      <h2>📜 规则速览</h2>
-      <ul>
-        <li>只有一个棋子，由<b>被惩罚者</b>甩骰子，顺时针绕棋盘走，走到哪个格子就接受哪个格子的内容。每局格子布局随机打乱。</li>
-        <li>🧘 每进入一层（含第一层）自动抽取本层<b>固定姿势</b>，整层保持该姿势。默认开启<b>每层姿势不重复</b>（抽过的姿势从轮盘消失），此时层数上限 = 姿势数量。</li>
-        <li>🕷️ <b>惩罚格</b>：<b>部位、工具、时长</b>三个轮盘同时开抽！倒计时开始挠，中途撑不住喊停 = 加时 3 分钟，休息后继续。</li>
-        <li>👋 <b>打脚心</b>（需勾选启用）：任何转工具轮盘的地方都可能抽到，抽中则忽略部位、直接打脚心，下数 = 时长分钟数 × 2（挑战和游戏内容不变，只把挠痒换成打脚心）。</li>
-        <li>🎲 <b>重抽卡</b>（奖励格获得）：判决出来后可以用掉一张，把工具、部位、时长整套重抽。</li>
-        <li>🎯 <b>游戏格</b>：猜数字 / 24点 / 脚心写字猜字，边被挠（或边被打脚心）边玩，赢了继续前进，输了再接受一次三连抽惩罚。</li>
-        <li>📳 <b>按摩仪格</b>（需勾选道具）：抽中「固定」后按摩仪会一直绑在脚心，直到走到「取下」格。</li>
-        <li>⚔️ <b>挑战格</b>：完成挑战安全通过，失败则触发更残忍的加倍惩罚。</li>
-        <li>🎤 <b>拷问格</b>：如实招供/照做可以过关，硬挺就要挨挠。</li>
-        <li>🎁 <b>奖励格</b>：休息、喝饮料、前进、护体卡、重抽卡，极少出现，且越往后越少。</li>
-        <li>🔄 <b>反杀格</b>：极其稀有（第二层起才有）！被惩罚者反客为主，抽轮盘挠协助者！</li>
-        <li>🌀 <b>传送门</b>（仅最后一层）：踩中直接摔回上一层，<b>姿势保持不变</b>，重新爬回来也不换姿势——只有第一次进入某层才抽姿势。</li>
-        <li>🪜 <b>层间入口</b>在棋盘中心：碰到入口自动进入下一层，不会走过头。</li>
-        <li>🏁 只有终点必须<b>正好踩中</b>，走过头原地不动（每次走过头都可以选择要不要重新抽一个姿势）。随时可以认输，但认输 = 终极惩罚：被彻底拘束，所有道具伺候，时长由对方心情决定。</li>
-        <li>📖 打开<b>格子图鉴</b>不仅能查看全部玩法，还可以直接<b>增删自定义</b>挑战、游戏、拷问、奖励的内容，打造属于你们的专属玩法。</li>
-      </ul>
-    </div>
+      <!-- 右侧沙龙总览 & 启程台（移动端自动转为吸底操作坞） -->
+      <aside class="setup-aside">
+        <div class="salon-summary-card">
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="summary-eyebrow">EDITION SUMMARY</div>
+          <h3 class="summary-title">本局陈设概览</h3>
+          <div class="summary-roster">
+            <div class="roster-pill">
+              <span class="roster-role">执骰者</span>
+              <strong id="sum-victim">宝贝</strong>
+            </div>
+            <span class="roster-amp">&amp;</span>
+            <div class="roster-pill">
+              <span class="roster-role">司刑者</span>
+              <strong id="sum-master">主人</strong>
+            </div>
+          </div>
+          <dl class="summary-metrics">
+            <div><dt>秘境规模</dt><dd id="sum-layers">3 层 · 54 格</dd></div>
+            <div><dt>器具收藏</dt><dd id="sum-tools">6 件</dd></div>
+            <div><dt>姿势典库</dt><dd id="sum-postures">8 种 · 不重复</dd></div>
+            <div><dt>特别模块</dt><dd id="sum-modules">按摩仪</dd></div>
+          </dl>
+          <p class="summary-whisper">所有偏好自动保存在本地浏览器；愿两位以安全、自愿与默契共度今夜。</p>
+        </div>
 
-    <div class="setup-actions">
-      <button id="btn-dex" class="btn btn-big">📖 格子图鉴</button>
-      <button id="btn-start" class="btn btn-big btn-primary">🎲 开始游戏</button>
+        <div class="setup-actions">
+          <button id="btn-dex" class="btn btn-outline btn-big" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+            <span>典藏图鉴</span>
+          </button>
+          <button id="btn-start" class="btn btn-gold btn-big" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.5 8.5 22 12 15.5 15.5 12 22 8.5 15.5 2 12 8.5 8.5 12 2"/></svg>
+            <span>开启棋局</span>
+          </button>
+        </div>
+      </aside>
     </div>
   </div>
 </div>
 
-<!-- ========== 游戏界面 ========== -->
+<!-- ========== 游戏界面（沉浸式丝绒棋桌） ========== -->
 <div id="screen-game" class="screen">
   <header class="game-header">
-    <div class="header-left">
-      <span class="header-title">🪶 挠痒痒飞行棋</span>
-      <span id="layer-badge" class="layer-badge">第 1 层</span>
-      <span id="posture-badge" class="posture-badge">🧘 待抽取</span>
+    <div class="header-main">
+      <div class="header-brand">
+        <span class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none"><path d="M14 2L26 14L14 26L2 14L14 2Z" stroke="#d4af6a" stroke-width="1.2"/><path d="M19 8.5C15.5 9.2 12.2 12.4 10.9 16.5L9.2 21.3L10.1 21.7L11.8 18.2C13.3 18.4 15.1 18.1 16.4 16.9C15.4 16.6 14.7 15.9 14.7 15.9C14.7 15.9 16.9 15.5 18.1 14.1C17.2 13.8 16.7 13.4 16.7 13.4C16.7 13.4 18.8 11.9 19 8.5Z" fill="#e7c888"/></svg>
+        </span>
+        <div class="brand-text">
+          <span class="header-title">金羽秘境</span>
+          <span id="header-players" class="header-players">宝贝 · 主人</span>
+        </div>
+      </div>
+
+      <div class="header-center-badges">
+        <span id="layer-badge" class="lux-badge badge-layer">1F 温柔层</span>
+        <span id="posture-badge" class="lux-badge badge-posture">姿势 · 待定</span>
+        <div id="header-relics" class="relic-pills" aria-live="polite"></div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-log-drawer" class="btn btn-icon mobile-only" type="button" title="冒险日志" aria-label="冒险日志">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg>
+          <span id="log-dot" class="unread-dot" hidden></span>
+        </button>
+        <button id="btn-dex-game" class="btn btn-icon" type="button" title="典藏图鉴" aria-label="典藏图鉴">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </button>
+        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="认输">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span class="surrender-text">认输</span>
+        </button>
+      </div>
     </div>
-    <div class="header-right">
-      <button id="btn-dex-game" class="btn btn-icon" title="格子图鉴">📖</button>
-      <button id="btn-sound" class="btn btn-icon" title="音效开关">🔊</button>
-      <button id="btn-surrender" class="btn btn-danger">🏳️ 认输</button>
+
+    <!-- 移动端精简状态带（桌面端隐藏） -->
+    <div class="mobile-status-ribbon">
+      <div class="ribbon-posture">
+        <span class="ribbon-label">定姿</span>
+        <strong id="mobile-posture-val">待抽取</strong>
+      </div>
+      <div id="mobile-relics" class="ribbon-relics"></div>
     </div>
   </header>
 
   <div class="game-body">
-    <div class="board-wrap">
-      <div class="layer-tabs" id="layer-tabs"></div>
-      <div id="board" class="board"></div>
-      <div class="board-legend">
-        <span>🕷️惩罚</span><span>⚔️挑战</span><span>🎤拷问</span><span>🎯游戏</span><span>🧦袜子</span>
-        <span>🎁奖励</span><span>📳按摩仪</span><span>🔄反杀</span><span>🌀传送</span><span>🪜入口</span>
+    <!-- 主棋盘区 -->
+    <section class="board-wrap">
+      <div class="board-top-bar">
+        <div class="layer-tabs" id="layer-tabs" role="tablist" aria-label="棋盘层数"></div>
+        <div id="tile-inspector" class="tile-inspector" aria-live="polite">
+          <span class="inspector-dot"></span>
+          <span id="tile-inspector-text">轻触或悬停任意格子，可预览该格规约</span>
+        </div>
       </div>
-    </div>
 
-    <div class="side-panel">
-      <div class="dice-zone">
-        <div class="scene">
-          <div id="dice" class="dice">
-            <div class="face face-1"><span class="dot"></span></div>
-            <div class="face face-2"><span class="dot"></span><span class="dot"></span></div>
-            <div class="face face-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-            <div class="face face-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-            <div class="face face-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-            <div class="face face-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="board-frame">
+        <div class="board-corner tl"></div>
+        <div class="board-corner tr"></div>
+        <div class="board-corner bl"></div>
+        <div class="board-corner br"></div>
+        <div id="board" class="board theme-0"></div>
+      </div>
+
+      <div class="board-legend" id="board-legend" aria-label="格子图例"></div>
+    </section>
+
+    <!-- 控制台 & 骰盘 & 纪事 -->
+    <aside class="side-panel">
+      <!-- 桌面端状态铭牌 -->
+      <div class="status-plaque desktop-only">
+        <div class="plaque-row">
+          <div class="plaque-metric">
+            <span class="plaque-label">本层定姿</span>
+            <strong id="side-posture" class="plaque-val">待抽取</strong>
+          </div>
+          <div class="plaque-metric right">
+            <span class="plaque-label">征途进度</span>
+            <strong id="side-progress-text" class="plaque-val numeral">0 / 53</strong>
           </div>
         </div>
-        <button id="btn-roll" class="btn btn-big btn-primary">🎲 甩骰子</button>
-        <div id="roll-hint" class="roll-hint"></div>
+        <div class="progress-rail">
+          <div id="side-progress-bar" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div id="side-relics" class="side-relics"></div>
       </div>
-      <div class="log-panel">
-        <h3>📖 冒险日志</h3>
+
+      <!-- 骰盘操作台（移动端自动转为吸底单手操控坞） -->
+      <div class="dice-zone">
+        <div class="dice-pedestal">
+          <div class="dice-tray-ring"></div>
+          <div class="dice-shadow" id="dice-shadow"></div>
+          <div class="scene">
+            <div id="dice" class="dice">
+              <div class="face face-1"><span class="dot red"></span></div>
+              <div class="face face-2"><span class="dot"></span><span class="dot"></span></div>
+              <div class="face face-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+              <div class="face face-4"><span class="dot red"></span><span class="dot red"></span><span class="dot red"></span><span class="dot red"></span></div>
+              <div class="face face-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+              <div class="face face-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dice-controls">
+          <button id="btn-roll" class="btn btn-gold btn-roll" type="button">
+            <span class="roll-btn-label">掷骰前行</span>
+            <span class="roll-kbd desktop-only">SPACE</span>
+          </button>
+          <div id="roll-hint" class="roll-hint">准备就绪</div>
+          <button type="button" id="mobile-log-ticker" class="mobile-log-ticker mobile-only">
+            <span class="ticker-tag">纪事</span>
+            <span id="ticker-text" class="ticker-text">等待启程…</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 冒险日志（移动端作为滑出抽屉） -->
+      <div id="log-backdrop" class="drawer-backdrop"></div>
+      <div id="log-panel" class="log-panel">
+        <div class="log-head">
+          <div>
+            <span class="log-eyebrow">CHRONICLE</span>
+            <h3>秘境纪事</h3>
+          </div>
+          <button type="button" id="btn-close-log" class="btn btn-icon mobile-only" aria-label="关闭日志">✕</button>
+        </div>
         <div id="log" class="log"></div>
       </div>
-    </div>
+    </aside>
   </div>
 </div>
 
-<!-- ========== 通用弹窗 ========== -->
-<div id="modal-overlay" class="modal-overlay">
+<!-- ========== 通用典藏弹窗 ========== -->
+<div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
   <div id="modal" class="modal"></div>
 </div>
 
-<!-- 彩带画布 -->
+<!-- 鎏金庆典花瓣画布 -->
 <canvas id="confetti-canvas"></canvas>
 
 <script src="game.js"></script>
