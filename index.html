@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="tier-ambient-0">
 
@@ -207,7 +207,7 @@
           <div class="rules-box">
             <ul>
               <li>全场仅一枚金羽棋子，由<b>被惩罚者</b>掷骰顺时针环行，落格即触发对应事件；每局棋格布局随机重构。</li>
-              <li><b>每轮随机定姿 · 智能防冲突</b>：不再整层固定同一姿势，而是每次惩罚、挑战或游戏格独立抽取姿势；系统暗中按人体可达性自动适配——如站立/贴墙举手绝不抽脚心与足部器具，趴卧绝不抽肚子，束缚/抱枕绝不匹配需用手完成的挑战，蒙眼绝不匹配需看手机的挑战，戴耳机绝不匹配听题问答。</li>
+              <li><b>每轮随机定姿 · 三元智能防冲突</b>：每次惩罚、挑战或游戏独立抽取姿势，系统在「姿势 × 部位 × 器具 × 动作」四个维度暗中全链路校验——足枷 / 丝带并踝 / 翘腿搭脚专攻足部；贴墙举手 / 靠墙半蹲绝不抽脚心、膝盖窝与足部器具；气垫梳 / 撸猫手套只配脚心；电动牙刷自动避开颈耳与全身；端水 / 叠硬币 / 打字 / 画画自动排除平躺、趴卧、蒙眼与束缚。</li>
               <li><b>惩罚格</b>：<b>姿势、部位、器具、时长</b>四座轮盘同步裁决；执行中撑不住喊停则加时 3 分钟，休整后继续。</li>
               <li><b>脚心按摩仪 / 打脚心</b>（可在上方自由开关）：仅在露脚姿势下进入器具轮盘；抽中「脚心按摩仪」则忽略部位，固定在脚心持续震动指定时长；抽中「打脚心」则忽略部位改为打脚心，下数 = 时长分钟 × 2。</li>
               <li><b>重抽卡</b>（奖励格 / 赌徒格 / 密卡格获取）：判决落定后可消耗一张，将整套组合重新抽取。</li>
@@ -412,6 +412,6 @@
 <!-- 鎏金庆典花瓣画布 -->
 <canvas id="confetti-canvas"></canvas>
 
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

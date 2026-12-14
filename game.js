@@ -296,7 +296,7 @@ function initAmbientCanvas() {
  * ========================================================== */
 const LS_KEY = "tickle_ludo_settings_v2";
 const LS_KEY_V1 = "tickle_ludo_settings_v1";
-const SETTINGS_REV = 5;
+const SETTINGS_REV = 6;
 
 const DEFAULT_TOOLS = [
   { name: "手指", cruelty: 1 },
@@ -328,56 +328,106 @@ const DEFAULT_POSTURES = [
 ];
 
 /**
- * 每种姿势的精确物理可达性与动作约束画像：
- * - parts:     该姿势下物理上真正容易触及的部位子集
- * - feet:      脚心/脚趾缝是否露出且可操作（决定能否抽脚心、打脚心、脚心按摩仪、脚趾挑战、脚心写字）
- * - handsFree: 双手是否自由（决定能否匹配打字、画画、端水、叠硬币、系蝴蝶结、高举双手等挑战）
- * - eyesFree:  眼睛是否无遮挡（决定能否匹配读手机、对视、画画、打字、黑白配等）
- * - earsFree:  耳朵是否畅通（决定能否匹配听题问答、口算、听歌猜名、接龙等）
- * - faceUp:    是否面向对方而非俯卧埋头（决定能否对视、闻袜子、黑白配）
+ * 每种姿势的精确物理可达性、专攻目的与动作约束画像：
+ * - parts:     该姿势下符合人体工学且符合该姿势意义的部位子集
+ * - feet:      脚心/脚趾缝是否露出且可操作
+ * - footFocus: 是否为足部专攻姿势（如足枷、丝带并踝、翘腿搭脚，固定/架起双脚的意义就是专攻足部）
+ * - upright:   是否为坐/跪/站直立姿态（端水、叠硬币、打字、画画、系蝴蝶结等精细操作必须直立）
+ * - handsFree: 双手是否自由
+ * - eyesFree:  眼睛是否无遮挡
+ * - earsFree:  耳朵是否畅通
+ * - faceUp:    是否面向对方而非俯卧埋头
  */
 const POSTURE_PROFILES = {
-  "趴着":         { parts: ["脚心", "脚趾缝", "腰侧", "膝盖窝", "脖子和耳后"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
-  "跪坐":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "脖子和耳后", "脚趾缝"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "平躺":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "站立双手吊起": { parts: ["腋窝", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后"], feet: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "驷马束缚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "大字束缚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "足枷":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "刑椅":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "抱头仰躺":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "俯卧跷脚":     { parts: ["脚心", "脚趾缝", "腰侧", "膝盖窝", "脖子和耳后"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
-  "靠墙半蹲":     { parts: ["腋窝", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后"], feet: false, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "盘腿合十":     { parts: ["腋窝", "肚子", "腰侧", "脖子和耳后"], feet: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "坐姿悬脚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "反坐椅背":     { parts: ["腋窝", "腰侧", "膝盖窝", "脖子和耳后"], feet: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
-  "跪趴猫式":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "脖子和耳后", "脚趾缝"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
-  "抱膝团球":     { parts: ["脚心", "脚趾缝", "腰侧", "脖子和耳后"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
-  "双膝夹枕":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "脖子和耳后", "脚趾缝"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "仰卧倒挂":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "贴墙举手":     { parts: ["腋窝", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后"], feet: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "翘腿搭脚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "蒙眼平躺":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: false, earsFree: true, faceUp: true },
-  "戴耳机失聪":   { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: false, faceUp: true },
-  "丝巾轻系腕":   { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "背手端坐":     { parts: ["腋窝", "肚子", "腰侧", "大腿根", "脖子和耳后"], feet: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
-  "丝带并踝":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
-  "侧卧紧抱枕":   { parts: ["脚心", "脚趾缝", "腰侧", "膝盖窝", "脖子和耳后"], feet: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  // --- 足部专攻类（固定或架起双脚，意义就是专攻足部） ---
+  "足枷":         { parts: ["脚心", "脚趾缝"], feet: true, footFocus: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "丝带并踝":     { parts: ["脚心", "脚趾缝"], feet: true, footFocus: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "翘腿搭脚":     { parts: ["脚心", "脚趾缝"], feet: true, footFocus: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "俯卧跷脚":     { parts: ["脚心", "脚趾缝", "膝盖窝"], feet: true, footFocus: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  "仰卧倒挂":     { parts: ["脚心", "脚趾缝", "膝盖窝"], feet: true, footFocus: true, upright: false, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+
+  // --- 多部位综合类（精准扣除遮挡/折叠盲区） ---
+  "趴着":         { parts: ["脚心", "脚趾缝", "腰侧", "膝盖窝", "脖子和耳后"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  "跪坐":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "脖子和耳后", "脚趾缝"], feet: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "平躺":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "驷马束缚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "大字束缚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "刑椅":         { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "抱头仰躺":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "坐姿悬脚":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "跪趴猫式":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "膝盖窝", "脖子和耳后", "脚趾缝"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  "抱膝团球":     { parts: ["脚心", "脚趾缝", "腰侧", "脖子和耳后"], feet: true, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  "双膝夹枕":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "脖子和耳后", "脚趾缝"], feet: true, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "蒙眼平躺":     { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: true, eyesFree: false, earsFree: true, faceUp: true },
+  "戴耳机失聪":   { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: true, eyesFree: true, earsFree: false, faceUp: true },
+  "丝巾轻系腕":   { parts: ["腋窝", "脚心", "肚子", "腰侧", "大腿根", "脖子和耳后", "脚趾缝", "全身游走"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "侧卧紧抱枕":   { parts: ["脚心", "脚趾缝", "腰侧", "膝盖窝", "脖子和耳后"], feet: true, upright: false, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+
+  // --- 站姿 / 坐地无露脚类（严禁足部部位及一切足部器具） ---
+  "站立双手吊起": { parts: ["腋窝", "肚子", "腰侧", "膝盖窝", "大腿根", "脖子和耳后"], feet: false, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "靠墙半蹲":     { parts: ["腋窝", "肚子", "腰侧", "大腿根", "脖子和耳后"], feet: false, upright: true, handsFree: true, eyesFree: true, earsFree: true, faceUp: true },
+  "盘腿合十":     { parts: ["腋窝", "肚子", "腰侧", "脖子和耳后"], feet: false, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "反坐椅背":     { parts: ["腋窝", "腰侧", "脖子和耳后"], feet: false, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: false },
+  "贴墙举手":     { parts: ["腋窝", "肚子", "腰侧", "大腿根", "脖子和耳后"], feet: false, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
+  "背手端坐":     { parts: ["腋窝", "肚子", "腰侧", "大腿根", "脖子和耳后"], feet: false, upright: true, handsFree: false, eyesFree: true, earsFree: true, faceUp: true },
 };
+
+/**
+ * 器具 → 真实有效部位适配表：
+ * 杜绝「气垫梳挠肚子」「撸猫手套挠脖子」「电动牙刷缠头发」等现实不痒或不合理的组合！
+ */
+const TOOL_PARTS = {
+  "手指":       BODY_PARTS.slice(),
+  "羽毛":       BODY_PARTS.slice(),
+  "毛刷":       BODY_PARTS.slice(),
+  "气垫梳":     ["脚心"],
+  "撸猫手套":   ["脚心"],
+  "电动牙刷":   ["脚心", "脚趾缝", "腋窝", "腰侧", "膝盖窝"],
+  "脚心按摩仪": ["脚心"],
+  "打脚心":     ["脚心"],
+};
+
+function getToolAllowedParts(tool) {
+  if (!tool) return BODY_PARTS.slice();
+  if (tool.spank || tool.massager) return ["脚心"];
+  if (TOOL_PARTS[tool.name]) return TOOL_PARTS[tool.name];
+  const s = String(tool.name || "");
+  if (/梳|撸猫|猫爪|搓|刮|滚轮|指压板|脚心|足底|脚底/.test(s)) return ["脚心"];
+  if (/牙刷|震动|按摩/.test(s)) return ["脚心", "脚趾缝", "腋窝", "腰侧", "膝盖窝"];
+  return BODY_PARTS.slice();
+}
+
+function isFootOnlyTool(tool) {
+  if (!tool) return false;
+  if (tool.footOnly || tool.spank || tool.massager) return true;
+  const allowed = getToolAllowedParts(tool);
+  return allowed.every((p) => p === "脚心" || p === "脚趾缝");
+}
 
 /** 对玩家自行添加的自定义姿势做智能语义推导，同样防冲突 */
 function getPostureProfile(name) {
   if (POSTURE_PROFILES[name]) return POSTURE_PROFILES[name];
   const s = String(name || "");
+  const footLock = /足枷|并踝|翘脚|跷脚|搭脚|脚枷/.test(s);
   const standing = /站|蹲|立|贴墙|马步|盘腿|端坐|反坐/.test(s);
+  const wallBack = /贴墙|靠墙/.test(s);
   const prone = /趴|俯卧/.test(s);
-  const supine = /躺|仰卧/.test(s);
+  const supine = /躺|仰卧|侧卧/.test(s);
   const blind = /蒙眼|眼罩|闭眼/.test(s);
   const deaf = /耳机|耳塞|失聪/.test(s);
   const handsBound = /吊|绑|束|捆|腕|刑椅|抱头|背手|合十|抱膝|抱枕|举手|猫式/.test(s) && !/足枷|并踝/.test(s);
 
+  if (footLock) {
+    return {
+      parts: ["脚心", "脚趾缝"],
+      feet: true, footFocus: true, upright: !prone && !supine,
+      handsFree: !handsBound, eyesFree: !blind, earsFree: !deaf, faceUp: !prone,
+    };
+  }
+
   let parts = BODY_PARTS.slice();
   if (standing) parts = parts.filter((p) => p !== "脚心" && p !== "脚趾缝" && p !== "全身游走");
+  if (wallBack) parts = parts.filter((p) => p !== "膝盖窝");
   if (prone) parts = parts.filter((p) => p !== "肚子" && p !== "腋窝" && p !== "大腿根" && p !== "全身游走");
   if (supine) parts = parts.filter((p) => p !== "膝盖窝");
   if (!parts.length) parts = ["腰侧", "脖子和耳后", "腋窝"];
@@ -385,6 +435,8 @@ function getPostureProfile(name) {
   return {
     parts,
     feet: !standing,
+    footFocus: false,
+    upright: !prone && !supine,
     handsFree: !handsBound,
     eyesFree: !blind,
     earsFree: !deaf,
@@ -397,6 +449,7 @@ function filterCompatiblePostures(reqs = {}) {
   const pool = settings.postures.filter((p) => {
     const prof = getPostureProfile(p);
     if (reqs.requireFeet && !prof.feet) return false;
+    if (reqs.requireUpright && !prof.upright) return false;
     if (reqs.requireHandsFree && !prof.handsFree) return false;
     if (reqs.requireEyesFree && !prof.eyesFree) return false;
     if (reqs.requireEarsFree && !prof.earsFree) return false;
@@ -478,7 +531,7 @@ const DEFAULT_CHALLENGES = [
     spankDesc: "被{spank}，必须不重样地花式求饶不许停嘴，但绝对不许说「停」字，说了即失败！",
     massagerDesc: "{massager}，必须不重样地花式求饶不许停嘴，但绝对不许说「停」字，说了即失败！" },
   // --- 新增 20 个高节目效果挑战 ---
-  { name: "新闻联播", requireEyesFree: true,
+  { name: "新闻联播", requireEyesFree: true, requireFaceUp: true,
     desc: "用极其严肃的播音腔朗读一段手机新闻或歌词，同时被{tool}挠{part}{dur}。破音、笑场或停顿超3秒即失败！",
     spankDesc: "用极其严肃的播音腔朗读一段手机新闻或歌词，同时被{spank}。破音、笑场或停顿超3秒即失败！",
     massagerDesc: "用极其严肃的播音腔朗读一段手机新闻或歌词，同时{massager}。破音、笑场或停顿超3秒即失败！" },
@@ -506,27 +559,27 @@ const DEFAULT_CHALLENGES = [
     desc: "被{tool}挠{part}{dur}，每次忍不住想笑时只能用「喵~」或小狗叫代替，发出正常笑声即失败！",
     spankDesc: "被{spank}，每次忍不住想叫或笑时只能用「喵~」或小狗叫代替，发出正常声音即失败！",
     massagerDesc: "{massager}，每次忍不住想笑时只能用「喵~」或小狗叫代替，发出正常笑声即失败！" },
-  { name: "手机打字员", requireHandsFree: true, requireEyesFree: true,
+  { name: "手机打字员", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "在手机聊天框完整打出对方指定的一句话（禁语音），期间被{tool}挠{part}{dur}。超时或错字超2个即失败！",
     spankDesc: "在手机聊天框完整打出对方指定的一句话（禁语音），期间被{spank}。未完成或错字超2个即失败！",
     massagerDesc: "在手机聊天框完整打出对方指定的一句话（禁语音），同时{massager}。超时或错字超2个即失败！" },
-  { name: "灵魂画手", requireHandsFree: true, requireEyesFree: true,
+  { name: "灵魂画手", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "在纸上或手机备忘录画出对方的肖像（或一只猫），期间被{tool}挠{part}{dur}。画得完全认不出（对方裁定）即失败！",
     spankDesc: "在纸上或手机备忘录画出对方的肖像（或一只猫），期间被{spank}。画得完全认不出即失败！",
     massagerDesc: "在纸上或手机备忘录画出对方的肖像（或一只猫），同时{massager}。画得完全认不出即失败！" },
-  { name: "端水大师", requireHandsFree: true, requireEyesFree: true,
+  { name: "端水大师", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "双手平端一杯半满的水（或手背平放手机）坚持{dur}，期间被{tool}挠{part}。洒水或掉落即失败！",
     spankDesc: "双手平端一杯半满的水（或手背平放手机），期间被{spank}。洒水或掉落即失败！",
     massagerDesc: "双手平端一杯半满的水（或手背平放手机），同时{massager}。洒水或掉落即失败！" },
-  { name: "一笔画直线", requireHandsFree: true, requireEyesFree: true,
+  { name: "一笔画直线", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "在纸上或手机画板上连续画5条尽量笔直的线，期间被{tool}挠{part}{dur}。画成心电图即失败！",
     spankDesc: "在纸上或手机画板上连续画5条尽量笔直的线，期间被{spank}。画成心电图即失败！",
     massagerDesc: "在纸上或手机画板上连续画5条尽量笔直的线，同时{massager}。画成心电图即失败！" },
-  { name: "叠硬币危机", requireHandsFree: true, requireEyesFree: true,
+  { name: "叠硬币危机", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "单手把5枚硬币（或小物件）叠成一座高塔，期间被{tool}挠{part}{dur}。塔倒即失败！",
     spankDesc: "单手把5枚硬币（或小物件）叠成一座高塔，期间被{spank}。塔倒即失败！",
     massagerDesc: "单手把5枚硬币（或小物件）叠成一座高塔，同时{massager}。塔倒即失败！" },
-  { name: "蝴蝶结考验", requireHandsFree: true, requireEyesFree: true,
+  { name: "蝴蝶结考验", requireUpright: true, requireHandsFree: true, requireEyesFree: true,
     desc: "在{dur}内把一根丝带或耳机线系成标准蝴蝶结，期间被{tool}挠{part}。未完成即失败！",
     spankDesc: "把一根丝带或耳机线系成标准蝴蝶结，期间被{spank}。未完成即失败！",
     massagerDesc: "在{massager}期间把一根丝带或耳机线系成标准蝴蝶结。未完成即失败！" },
@@ -546,7 +599,7 @@ const DEFAULT_CHALLENGES = [
     desc: "被{tool}挠{part}的同时从100每次减7倒数（100、93、86…），连续答对8个才过关，算错或卡壳5秒即失败（限时{dur}）！",
     spankDesc: "被{spank}的同时从100每次减7倒数，连续答对8个才过关，算错或卡壳5秒即失败！",
     massagerDesc: "{massager}的同时从100每次减7倒数，连续答对8个才过关，算错或卡壳5秒即失败！" },
-  { name: "慢动作折磨",
+  { name: "慢动作折磨", noElectric: true,
     desc: "被{tool}以极慢、极轻的羽毛级节奏折磨{part}{dur}（比快挠更致命），全程不许扭腰躲闪！",
     spankDesc: "被{spank}（每次落下前慢速停顿制造悬念），全程不许提前缩脚躲闪！",
     massagerDesc: "将按摩仪调至轻柔低频挡，{massager}（越轻越痒），全程不许扭腰躲闪！" },
@@ -592,14 +645,14 @@ const DEFAULT_INTERROGATIONS = [
 const DEFAULT_MINIGAMES = [
   { name: "猜数字", requireEarsFree: true, desc: "{master}心里想一个 1~100 的数字，{victim}最多猜 7 次，每次提示「大了/小了」。7 次内猜中即获胜！" },
   { name: "24点", requireEarsFree: true, desc: "{master}随机报出 4 个 1~10 的数字，{victim}在 60 秒内用加减乘除算出 24 即获胜（可心算或口述过程）！" },
-  { name: "脚心写字猜字", requireFeet: true, desc: "{master}用手指在{victim}的脚心上一笔一画写一个字，{victim}顶着干扰最多猜 3 次，猜中即获胜！" },
+  { name: "脚心写字猜字", requireFeet: true, noSpecialFootTool: true, desc: "{master}用手指在{victim}的一只脚心上一笔一画写一个字，同时用轮盘器具干扰另一只脚心或目标部位，{victim}最多猜 3 次，猜中即获胜！" },
   { name: "成语接龙", requireEarsFree: true, desc: "{master}起头说一个四字成语，两人轮流接龙（可谐音），{victim}在干扰下坚持完成 6 轮不卡壳（每轮限时 8 秒）即获胜！" },
   { name: "逛三园·限词轰炸", requireEarsFree: true, desc: "{master}指定主题（如水果/城市/动漫角色/奶茶品牌），{victim}顶着干扰在 45 秒内说出 10 个不重复答案即获胜！" },
   { name: "五秒快问快答", requireEarsFree: true, desc: "{master}连抛 5 道快问（脑筋急转弯或两人回忆），每题 5 秒内作答，{victim}答对 4 题即获胜！" },
   { name: "听前奏猜歌", requireEarsFree: true, desc: "{master}哼唱或播放 5 秒前奏（共 3 首），{victim}在干扰下猜中 2 首即获胜！" },
   { name: "数字倒背大师", requireEarsFree: true, desc: "{master}口头念出一串 7 位随机数字，经 10 秒干扰后，{victim}完整倒背出来即获胜！" },
   { name: "反义词闪电战", requireEarsFree: true, desc: "{master}连续报出 8 个词（高、冷、甜、快…），{victim}顶着干扰每词 2 秒内说出反义词，错不超过 1 个即胜！" },
-  { name: "脚心画图形", requireFeet: true, desc: "{master}用手指在{victim}脚心画简单图案（五角星/爱心/猫/房子/太阳），{victim}最多猜 3 次猜中即获胜！" },
+  { name: "脚心画图形", requireFeet: true, noSpecialFootTool: true, desc: "{master}用手指在{victim}的一只脚心画简单图案（五角星/爱心/猫/房子/太阳），同时用轮盘器具干扰另一只脚心或目标部位，{victim}最多猜 3 次猜中即获胜！" },
   { name: "精准盲估15秒", desc: "{victim}闭眼默数 15 秒并喊「停」（全程受干扰），实际时间误差在 ±2 秒以内即获胜！" },
   { name: "黑白配·反向扭头", requireEyesFree: true, requireFaceUp: true, desc: "{master}指向前后左右四个方向，{victim}的头必须往反方向扭，连续 5 次没被带偏即获胜！" },
   { name: "禁语陷阱聊天", requireEarsFree: true, desc: "{master}暗定一个高频字（如「我」「你」「不」），两人聊天 60 秒，{victim}边受干扰边应答，全程没说出禁字即获胜！" },
@@ -642,7 +695,7 @@ const COUPLE_PACTS = [
   { id: "meow",   name: "喵语契约", desc: "接下来 3 回合每句话结尾都要加上「喵~」，忘说一次免费加挠 15 秒！" },
   { id: "slow",   name: "极慢变奏", desc: "触感变奏！接下来 3 回合遭遇惩罚时，改用极慢、极轻的羽毛级节奏折磨！" },
   { id: "cool",   name: "清凉变奏", desc: "触感变奏！接下来 3 回合遭遇惩罚时，先用冰凉湿巾或护手霜轻抹目标部位再上器具！" },
-  { id: "half",   name: "命运减负", desc: "幸运契约！接下来 3 回合遭遇惩罚时，时长轮盘自动减半（下限 1 分钟）！", durMult: 0.5 },
+  { id: "half",   name: "命运减负", desc: "幸运契约！接下来 3 回合遭遇惩罚时，时长轮盘自动减半（最低 30 秒）！", durMult: 0.5 },
 ];
 
 const DEFAULT_ULTIMATE =
@@ -712,8 +765,8 @@ function loadSettings() {
     settings.rewards = settings.rewards.filter((r) => !/投喂|零食|吃点/.test(r.text || ""));
     if (!settings.rewards.some((r) => r.reroll)) settings.rewards.push({ ...REROLL_REWARD });
   }
-  // Rev 5 升级：自动合入全部新增姿势、挑战、游戏格、拷问库及物理约束标签（保留老玩家自定义项）
-  if (savedRev < 5) {
+  // Rev 5~6 升级：合入新增姿势/挑战/游戏/拷问，并同步最新物理防冲突约束（保留玩家自定义项）
+  if (savedRev < SETTINGS_REV) {
     DEFAULT_POSTURES.forEach((p) => {
       if (!settings.postures.includes(p)) settings.postures.push(p);
     });
@@ -1331,10 +1384,21 @@ function truncateLabel(ctx, text, maxW) {
   return s + "…";
 }
 
-/** 若池子超过 maxSlots（如 26 种姿势），先按真实概率定出中奖者，再构建最多 maxSlots 扇区的清晰盘面 */
+/**
+ * 轮盘扇区美化与防拥挤：
+ * - 若条目过少（1~2项，如足枷专攻脚心/脚趾缝），自动交替扩展为 4 扇区保证转盘视觉与拨片节奏
+ * - 若条目过多（> maxSlots，如 26 种姿势），先按真实权重定出中奖者，再拼出清晰可读的扇区盘面
+ */
 function buildDisplayWheel(fullItems, preChosenIndex = -1, maxSlots = 10) {
   const winnerIdx = preChosenIndex >= 0 ? preChosenIndex : weightedPick(fullItems, (it) => it.weight || 1);
   const winner = fullItems[winnerIdx];
+  if (fullItems.length === 1) {
+    return { items: [winner, winner, winner, winner], chosen: 0 };
+  }
+  if (fullItems.length === 2) {
+    const alt = [fullItems[0], fullItems[1], fullItems[0], fullItems[1]];
+    return { items: alt, chosen: winnerIdx };
+  }
   if (fullItems.length <= maxSlots) {
     return { items: fullItems, chosen: winnerIdx };
   }
@@ -1552,14 +1616,30 @@ function spinWheelsMulti(title, defs, adaptNoteText = "") {
   });
 }
 
-/* ---------------- 轮盘池构造与智能防冲突抽签 ---------------- */
-function toolItems(tier, minCruelty = 1, allowFootTools = true) {
+/* ---------------- 三元联合防冲突抽签引擎（姿势 × 部位 × 器具） ---------------- */
+function toolItems(tier, minCruelty = 1, prof = { parts: BODY_PARTS, feet: true }, { fixedPart = "", noSpecialFootTool = false, noElectric = false } = {}) {
   const all = settings.tools.slice();
-  if (settings.massager && allowFootTools) all.push({ ...MASSAGER_TOOL });
-  if (settings.spank && allowFootTools) all.push({ ...SPANK_TOOL });
+  if (settings.massager && prof.feet && !noSpecialFootTool) all.push({ ...MASSAGER_TOOL });
+  if (settings.spank && prof.feet && !noSpecialFootTool) all.push({ ...SPANK_TOOL });
 
-  let pool = all.filter((t) => t.cruelty >= minCruelty);
-  if (!pool.length) pool = all.slice();
+  const candidateParts = fixedPart ? [fixedPart] : prof.parts;
+
+  // 第一优先级：物理与体感兼容（器具至少能有效作用于当前姿势的某个可达部位）
+  let compatible = all.filter((t) => {
+    if ((t.spank || t.massager) && !prof.feet) return false;
+    if (noElectric && /电动|震动/.test(t.name)) return false;
+    const allowed = getToolAllowedParts(t);
+    return candidateParts.some((p) => allowed.includes(p));
+  });
+  if (!compatible.length) {
+    // 极端情况（如用户把通用器具删光只剩脚部器具）兜底：保留全池避免报错
+    compatible = all.slice();
+  }
+
+  // 第二优先级：在已物理兼容的器具中满足残忍度下限（绝不为了残忍度牺牲物理合理性）
+  let pool = compatible.filter((t) => t.cruelty >= minCruelty);
+  if (!pool.length) pool = compatible;
+
   return pool.map((t) => ({
     label: t.name,
     value: t,
@@ -1585,22 +1665,22 @@ function durationItems(tier, mult = 1) {
 }
 
 /**
- * 智能四连抽 / 三连抽核心：
- * 1) 按挑战/游戏约束先从姿势典库筛选所有兼容姿势，并随机确定本轮姿势（尽量不与上轮连抽重复）
- * 2) 按本轮姿势的物理画像自动过滤可触及部位与足部专属器具（脚心按摩仪 / 打脚心）
- * 3) 多座轮盘同步开转，落地后展示智能防冲突提示
+ * 三元联合智能四连抽 / 三连抽：
+ * 1) 按挑战/游戏物理要求筛选并抽取本轮姿势（避免连续两轮重样）
+ * 2) 在该姿势物理可达的器具中按权重预抽本轮器具（例如贴墙举手绝不出现气垫梳/撸猫手套/按摩仪/打脚心）
+ * 3) 求「姿势可达部位 ∩ 器具适用部位」交集来确定本轮最终部位（例如足枷只抽脚心/脚趾缝；抽中气垫梳/撸猫手套必锁定脚心；抽中电动牙刷自动避开颈耳与全身）
+ * 4) 所有轮盘同步旋转，最终落点 100% 物理自洽、零违和感！
  */
 async function spinSmartCombo(tier, { minCruelty = 1, durMult = 1, withPosture = true, reqs = {}, fixedPart = "" } = {}) {
   const effectiveMult = state.pact?.durMult ? durMult * state.pact.durMult : durMult;
 
   let chosenPosture = "";
   let postureDefs = null;
-  let profile = { parts: BODY_PARTS.slice(), feet: true };
-  let adaptHints = [];
+  let profile = { parts: BODY_PARTS.slice(), feet: true, footFocus: false };
+  const adaptHints = [];
 
   if (withPosture && settings.postures.length) {
     const eligible = filterCompatiblePostures(reqs);
-    // 尽量避免连续两轮抽到完全相同的姿势
     const nonRepeat = eligible.length > 1 ? eligible.filter((p) => p !== state.lastPosture) : eligible;
     chosenPosture = pick(nonRepeat);
     profile = getPostureProfile(chosenPosture);
@@ -1611,29 +1691,59 @@ async function spinSmartCombo(tier, { minCruelty = 1, durMult = 1, withPosture =
       items: postureItems,
       preChosenIndex: eligible.indexOf(chosenPosture),
     };
-
-    if (!profile.feet) adaptHints.push("已自动屏蔽足部部位与足部器具");
-    else if (profile.parts.length < BODY_PARTS.length) adaptHints.push("已按姿势屏蔽遮挡部位");
   }
 
-  const tools = toolItems(tier, minCruelty, profile.feet);
+  // 1) 构建当前姿势兼容的器具池，并按权重预抽中奖器具
+  const tools = toolItems(tier, minCruelty, profile, {
+    fixedPart,
+    noSpecialFootTool: !!reqs.noSpecialFootTool,
+    noElectric: !!reqs.noElectric,
+  });
+  const chosenToolIdx = weightedPick(tools, (it) => it.weight || 1);
+  const chosenTool = tools[chosenToolIdx].value;
+
+  // 2) 按「姿势可达部位 ∩ 器具适用部位」精确确定中奖部位
+  const toolAllowed = getToolAllowedParts(chosenTool);
+  const validPartsForTool = profile.parts.filter((p) => toolAllowed.includes(p));
+  const finalPart = fixedPart
+    ? fixedPart
+    : (chosenTool.spank || chosenTool.massager)
+      ? "脚心"
+      : validPartsForTool.length
+        ? pick(validPartsForTool)
+        : pick(profile.parts);
+
+  // 组装友好智能适配说明（揭示给玩家看系统到底有多贴心）
+  if (chosenPosture) {
+    if (profile.footFocus) adaptHints.push(`${chosenPosture}专攻足部`);
+    else if (!profile.feet) adaptHints.push("已屏蔽足部及足部器具");
+  }
+  if (!fixedPart && !chosenTool.spank && !chosenTool.massager && toolAllowed.length < BODY_PARTS.length) {
+    adaptHints.push(`${chosenTool.name}仅匹配有效敏感区（${finalPart}）`);
+  }
+
   const durs = durationItems(tier, effectiveMult);
   const defs = [];
   let idxPosture = -1, idxPart = -1, idxTool = -1, idxDur = -1;
 
   if (postureDefs) { idxPosture = defs.length; defs.push(postureDefs); }
   if (!fixedPart) {
+    const displayParts = profile.parts.includes(finalPart) ? profile.parts : [finalPart, ...profile.parts];
+    const partItemsList = displayParts.map((p) => ({ label: p, value: p, weight: 1 }));
     idxPart = defs.length;
     defs.push({
       name: "部位",
-      items: profile.parts.map((p) => ({ label: p, value: p, weight: 1 })),
+      items: partItemsList,
+      preChosenIndex: displayParts.indexOf(finalPart),
     });
   }
-  idxTool = defs.length; defs.push({ name: "器具", items: tools });
-  idxDur = defs.length; defs.push({ name: "时长", items: durs });
+  idxTool = defs.length;
+  defs.push({ name: "器具", items: tools, preChosenIndex: chosenToolIdx });
+  idxDur = defs.length;
+  defs.push({ name: "时长", items: durs });
 
   const adaptText = adaptHints.length
-    ? `智能适配（${chosenPosture}）：${adaptHints.join(" · ")}`
+    ? `智能防冲突：${adaptHints.join(" · ")}`
     : "";
 
   const res = await spinWheelsMulti(
@@ -1647,8 +1757,7 @@ async function spinSmartCombo(tier, { minCruelty = 1, durMult = 1, withPosture =
   const minutes = res[idxDur].value;
   const spank = !!tool.spank;
   const massager = !!tool.massager;
-  const rawPart = fixedPart || (idxPart >= 0 ? res[idxPart].value : "脚心");
-  const part = (spank || massager) ? "脚心" : rawPart;
+  const part = (spank || massager) ? "脚心" : finalPart;
 
   if (posture) {
     state.posture = posture;
@@ -1677,7 +1786,7 @@ function drawSummary(draw) {
 function verdictText(draw) {
   if (draw.spank) {
     return `受 <b>打脚心 ${draw.hits} 下</b>！<br>` +
-      `<span style="font-size:12.5px;color:var(--ivory-dim)">（时长轮盘 ${fmtMin(draw.minutes)} × 2，部位轮盘作废）</span>`;
+      `<span style="font-size:12.5px;color:var(--ivory-dim)">（时长轮盘 ${fmtMin(draw.minutes)} × 2，已自动锁定脚心部位）</span>`;
   }
   if (draw.massager) {
     return `<b>将按摩仪固定在脚心</b>开启震动，<br>持续忍耐 <b>${fmtMin(draw.minutes)}</b>！<br>` +
@@ -2180,10 +2289,12 @@ async function handleChallenge(cell, tier) {
   const tpl = cell.tpl;
   const reqs = {
     requireFeet: !!tpl.requireFeet,
+    requireUpright: !!tpl.requireUpright,
     requireHandsFree: !!tpl.requireHandsFree,
     requireEyesFree: !!tpl.requireEyesFree,
     requireEarsFree: !!tpl.requireEarsFree,
     requireFaceUp: !!tpl.requireFaceUp,
+    noElectric: !!tpl.noElectric,
     fixedPart: tpl.fixedPart || "",
   };
 
@@ -2322,6 +2433,7 @@ async function handleMinigame(cell, tier) {
     requireEyesFree: !!tpl.requireEyesFree,
     requireEarsFree: !!tpl.requireEarsFree,
     requireFaceUp: !!tpl.requireFaceUp,
+    noSpecialFootTool: !!tpl.noSpecialFootTool,
   };
 
   await showAutoModal(
@@ -2807,10 +2919,11 @@ function buildDexHtml() {
     `</div></div>` +
 
     `<div class="dex-section"${show("rules") ? "" : " hidden"}>` +
-    `<h3>智能防冲突与难度规则</h3>` +
-    `<div class="dex-item"><b>解剖学 / 物理防冲突适配</b>：每次事件随机抽定姿势后，系统自动屏蔽该姿势下无法触及的部位与动作——例如站立/贴墙举手/靠墙半蹲/盘腿合十/反坐椅背/背手端坐绝不抽脚心、脚趾缝、脚心按摩仪与打脚心；趴卧绝不抽肚子或对视；平躺绝不抽膝盖窝；双手受限姿势绝不配对打字/画画/端水/叠硬币；蒙眼绝不配对看手机/对视；戴耳机绝不配对听题问答。</div>` +
-    `<div class="dex-item"><b>脚心按摩仪惩罚</b>（开局可开关）：抽中后忽略部位，将按摩仪固定在脚心持续震动轮盘所示时长（仅露脚姿势下会出现）。</div>` +
-    `<div class="dex-item"><b>打脚心</b>（开局可开关）：抽中后忽略部位，直接打脚心，下数 = 时长分钟 × 2，躲脚加罚 ${SPANK_FAIL_ADD_HITS} 下（仅露脚姿势下会出现）。</div>` +
+    `<h3>三元防冲突与难度规则</h3>` +
+    `<div class="dex-item"><b>姿势专攻与盲区过滤</b>：足枷 / 丝带并踝 / 翘腿搭脚专攻脚心与脚趾缝；俯卧跷脚 / 仰卧倒挂专攻足部与膝盖窝；贴墙举手 / 靠墙半蹲 / 站立双手吊起 / 盘腿合十 / 反坐椅背 / 背手端坐绝不抽足部与足部器具；趴卧绝不抽肚子；平躺/贴墙/跪坐/反坐绝不抽膝盖窝。</div>` +
+    `<div class="dex-item"><b>器具 × 部位体感适配</b>：气垫梳、撸猫手套、脚心按摩仪、打脚心仅在露脚姿势下出现并精准锁定「脚心」；电动牙刷自动避开易缠发不适的「脖子和耳后」及「全身游走」；手指、羽毛、毛刷全部位通用。</div>` +
+    `<div class="dex-item"><b>动作姿态联动</b>：端水大师、叠硬币、手机打字、灵魂画手、一笔画直线、蝴蝶结等精细操作自动匹配直立且双手自由的姿势（绝不会出现平躺端水或绑手打字）；蒙眼屏蔽读屏与对视；戴耳机屏蔽听题问答。</div>` +
+    `<div class="dex-item"><b>脚心按摩仪 / 打脚心</b>：抽中「脚心按摩仪」固定在脚心持续震动轮盘时长；抽中「打脚心」改为计数行刑（下数 = 分钟 × 2，躲脚加罚 ${SPANK_FAIL_ADD_HITS} 下）。</div>` +
     `<div class="dex-item"><b>难度梯度</b>：3~7 层自由可选，分温柔（1~5分）、残忍（3~12分）、地狱（5~30分）三档递进。</div>` +
     `</div></div>`
   );
@@ -2987,8 +3100,8 @@ async function dispatchCell() {
   else if (cell.type === "portal") await handlePortal();
 }
 
-function tickPactAfterTurn(hadPactBeforeTurn) {
-  if (!hadPactBeforeTurn || !state.pact) return;
+function tickPactAfterTurn(pactBefore) {
+  if (!pactBefore || state.pact !== pactBefore) return;
   state.pact.turnsLeft--;
   if (state.pact.turnsLeft <= 0) {
     addLog(`契约【${state.pact.name}】已期满解除。`);
@@ -3003,7 +3116,7 @@ async function onRoll() {
   rollBtn.disabled = true;
   $("#roll-hint").textContent = "象牙骰翻滚中…";
 
-  const hadPactBeforeTurn = !!state.pact;
+  const pactBefore = state.pact;
   const n = await rollDice();
   addLog(`掷出了 ${n} 点`);
 
@@ -3021,7 +3134,7 @@ async function onRoll() {
   }
 
   if (!state.over) {
-    tickPactAfterTurn(hadPactBeforeTurn);
+    tickPactAfterTurn(pactBefore);
     syncHUD();
   }
   state.busy = false;
