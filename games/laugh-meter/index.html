@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>寂静审判 · 憋笑声控处刑室 | 金羽秘境</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.65'/%3E%3Cpath d='M12 34h7l5-14 8 26 7-19 5 7h8' fill='none' stroke='%23e7c888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="tier-ambient-1">
+
+<!-- 氛围背景层：丝绒质感 + 鎏金微尘 -->
+<div id="bg-decor" aria-hidden="true">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="silk-grain"></div>
+</div>
+
+<!-- ==================== 设置界面（声控审判陈设厅） ==================== -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-shell">
+    <nav class="salon-nav-bar" aria-label="沙龙导航">
+      <a class="btn-back-lobby" href="../../index.html">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>沙龙总厅</span>
+      </a>
+      <span class="nav-chapter-pill">CHAPTER VIII · ACOUSTIC TRIAL</span>
+      <button id="btn-sound-setup" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+        <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </nav>
+
+    <header class="hero-masthead">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 140 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 24H44" stroke="url(#lmLineL)" stroke-width="1"/>
+          <path d="M96 24H134" stroke="url(#lmLineR)" stroke-width="1"/>
+          <path d="M52 24L70 6L88 24L70 42L52 24Z" stroke="#d4af6a" stroke-width="1.25" fill="rgba(212,175,106,0.08)"/>
+          <path d="M57 24H62L65.2 15.5L69.8 33L74.4 17.5L77.5 24H83" stroke="url(#lmWave)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="44" cy="24" r="2" fill="#d4af6a"/>
+          <circle cx="96" cy="24" r="2" fill="#d4af6a"/>
+          <defs>
+            <linearGradient id="lmLineL" x1="6" y1="24" x2="44" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="lmLineR" x1="96" y1="24" x2="134" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="lmWave" x1="57" y1="33" x2="83" y2="15" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#b88c40"/>
+              <stop offset="0.5" stop-color="#fff3d1"/>
+              <stop offset="1" stop-color="#e5be73"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="hero-eyebrow">LA PLUME D'OR · ACOUSTIC INQUISITION</div>
+      <h1 class="game-title">寂静审判</h1>
+      <p class="game-title-sub">憋笑声控处刑室</p>
+      <p class="subtitle">实时声波地震仪 · 微喘冰封读秒 · 破音倒退加码 · 25秒冷场无能反噬</p>
+    </header>
+
+    <div class="setup-grid">
+      <main class="setup-main">
+        <!-- 01 审判席位 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">01</span>
+            <div class="card-head-body">
+              <div class="card-title-row">
+                <h2>审判席位名帖</h2>
+                <button type="button" id="btn-swap-roles" class="btn-ghost-mini">互换攻守席位</button>
+              </div>
+              <p class="card-sub">与沙龙全局名帖实时同步，一方咬牙守静，一方执羽破防</p>
+            </div>
+          </div>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="input-victim">受审忍笑者 <span class="label-note">咬紧牙关 · 严禁漏音</span></label>
+              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="10" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-master">司刑审讯官 <span class="label-note">游走撩拨 · 诱导笑场</span></label>
+              <input type="text" id="input-master" placeholder="默认：主人" maxlength="10" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 试炼时长与拾音灵敏度 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">02</span>
+            <div>
+              <h2>审判时长与声控阈值</h2>
+              <p class="card-sub">端侧 Web Audio 实时声压监测（零录音零上传），无麦克风亦可无缝切换手动抓笑键</p>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-title">审判存活总时长</span>
+              <span class="label-note">撑到沙漏归零即算通关</span>
+            </div>
+            <div class="option-cards cols-3" id="duration-options" role="radiogroup" aria-label="审判存活总时长">
+              <button type="button" class="opt-card" data-value="90">
+                <span class="opt-roman">01:30</span>
+                <strong class="opt-name">90秒速战</strong>
+                <span class="opt-desc">短促高能热身，快节奏试探笑穴</span>
+              </button>
+              <button type="button" class="opt-card active" data-value="180">
+                <span class="opt-roman">03:00</span>
+                <strong class="opt-name">180秒标准</strong>
+                <span class="opt-desc">经典心理拉锯，忍耐与反噬并存</span>
+              </button>
+              <button type="button" class="opt-card" data-value="300">
+                <span class="opt-roman">05:00</span>
+                <strong class="opt-name">300秒炼狱</strong>
+                <span class="opt-desc">漫长寂静酷刑，考验钢铁扑克脸</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-title">声控拾音灵敏度</span>
+              <span class="label-note">入场后支持 2 秒一键环境底噪校准</span>
+            </div>
+            <div class="option-cards cols-3" id="sens-options" role="radiogroup" aria-label="声控拾音灵敏度">
+              <button type="button" class="opt-card" data-value="lenient">
+                <span class="opt-tag emerald">TOLERANT</span>
+                <strong class="opt-name">宽容·仅抓大笑</strong>
+                <span class="opt-desc">允许轻哼深呼吸，出声笑场才爆红表</span>
+              </button>
+              <button type="button" class="opt-card active" data-value="standard">
+                <span class="opt-tag gold">BALANCED</span>
+                <strong class="opt-name">标准·抓笑声与惊叫</strong>
+                <span class="opt-desc">微喘急呼吸冻结读秒，闷笑惊叫即破功</span>
+              </button>
+              <button type="button" class="opt-card" data-value="strict">
+                <span class="opt-tag ruby">RUTHLESS</span>
+                <strong class="opt-name">严苛·连急促喘气都抓</strong>
+                <span class="opt-desc">极窄安全绿区，倒吸凉气亦会引爆警报</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block compact-row">
+            <div class="field-group">
+              <label for="select-penalty">破音回退惩罚 <span class="label-note">红区爆表每次回退加时并追加处刑令</span></label>
+              <select id="select-penalty">
+                <option value="10">轻惩档 · 破功每次倒退 +10秒</option>
+                <option value="15" selected>标准档 · 破功每次倒退 +15秒</option>
+                <option value="25">严酷档 · 破功每次倒退 +25秒</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 25秒冷场反噬与通关犒赏 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">03</span>
+            <div>
+              <h2>攻守反噬与通关秘约</h2>
+              <p class="card-sub">杜绝单方面干挠——挠不笑受审者，司刑官就要付出代价</p>
+            </div>
+          </div>
+
+          <div class="toggle-stack no-top-border">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-backfire" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「25秒冷场无能反噬」铁律</strong>
+                <span>计时期间若声波连续 25 秒稳居绿色安全区，立刻弹出「手法退步·攻守反噬」裁决：受审者可选择当场互换攻守反挠司刑官 60 秒，或直接斩掉自身 45 秒剩余刑期！</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="contract-fields" style="margin-top:16px">
+            <div class="field-group">
+              <label for="input-win-reward">忍笑通关终极犒赏 <span class="label-note">撑到 00:00 兑现</span></label>
+              <input type="text" id="input-win-reward" value="忍笑通关：对方请客大餐一顿" placeholder="忍笑通关：对方请客大餐一顿" maxlength="80">
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 法则速览 -->
+        <details class="atelier-card rules-accordion">
+          <summary class="card-head accordion-summary">
+            <span class="card-num">04</span>
+            <div>
+              <h2>寂静审判 · 声控法则典章</h2>
+              <p class="card-sub">展开了解三色声压带、长按说话豁免键与免麦手动降级机制</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="rules-box">
+            <ul>
+              <li><b>三元智能开局定姿</b>：步入处刑室即按人体工学防冲突引擎抽取物理自洽的「姿态 × 部位 × 器具」，亦可随时点击四连轮盘重裁。</li>
+              <li><b>三色声压地震带</b>：<b>翡翠绿区（静默安全）</b>沙漏正常倒数并累积 25 秒反噬条；<b>琥珀黄区（微喘冰封）</b>沙漏当场冻结不走字并清零反噬蓄力；<b>绯红爆表区（破音笑场）</b>鸣响警报、沙漏倒退 <b>+15秒</b> 并下达随机<b>破音追加令</b>！</li>
+              <li><b>长按说话豁免键</b>：当追加令要求受审者开口回答羞耻拷问时，按住台面「长按说话豁免键」即可暂时静音抓笑判定，松手即恢复铁面监听。</li>
+              <li><b>100% 隐私与全设备兼容</b>：音频流仅在本地浏览器内存做分贝频谱计算，绝不录音或上传；若未授权麦克风或处于静音环境，台面常驻<b>「抓到破音笑场！」</b>手动裁定键，体验丝毫不减。</li>
+            </ul>
+          </div>
+        </details>
+      </main>
+
+      <aside class="setup-aside">
+        <div class="salon-summary-card">
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="summary-eyebrow">ACOUSTIC DOSSIER</div>
+          <h3 class="summary-title">处刑室配置概览</h3>
+          <div class="summary-roster">
+            <div class="roster-pill">
+              <span class="roster-role">受审忍笑</span>
+              <strong id="sum-victim">宝贝</strong>
+            </div>
+            <span class="roster-amp">&amp;</span>
+            <div class="roster-pill">
+              <span class="roster-role">司刑审讯</span>
+              <strong id="sum-master">主人</strong>
+            </div>
+          </div>
+          <dl class="summary-metrics">
+            <div><dt>审判总时长</dt><dd id="sum-duration">180秒标准 (03:00)</dd></div>
+            <div><dt>拾音灵敏度</dt><dd id="sum-sens">标准·抓笑声与惊叫</dd></div>
+            <div><dt>破功回退</dt><dd id="sum-penalty">每次倒退 +15秒</dd></div>
+            <div><dt>25秒冷场反噬</dt><dd id="sum-backfire">已开启</dd></div>
+            <div><dt>馆藏军火库</dt><dd id="sum-arsenal">同步全局配置</dd></div>
+          </dl>
+          <p class="summary-whisper">建议将手机置于受审者枕边 30~50cm 处，开局前轻点「一键环境底噪校准」效果最佳。</p>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-start" class="btn btn-gold btn-big" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span>步入处刑室 · 开启审判</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 游戏界面（实时声波地震仪处刑台） ==================== -->
+<div id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="header-main">
+      <div class="header-brand">
+        <a class="btn-back-lobby" href="../../index.html" title="返回沙龙总厅">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>沙龙总厅</span>
+        </a>
+        <div class="brand-text">
+          <span class="header-title">寂静审判 · 声控处刑室</span>
+          <span id="header-players" class="header-players">宝贝 · 主人</span>
+        </div>
+      </div>
+
+      <div class="header-center-badges">
+        <span id="mic-mode-badge" class="lux-badge">声控待命中</span>
+        <span id="zone-pill-badge" class="lux-badge badge-zone-green">绿区 · 静默安全</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-back-setup" class="btn btn-icon" type="button" title="返回陈设厅" aria-label="返回陈设厅">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="认输求饶">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span class="surrender-text">认输</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="seismo-workspace">
+    <!-- 左主舱：主倒计沙漏 + 分贝圆环表盘 + 香槟金丝带地震仪 + 25s冷场反噬条 + 操控台 -->
+    <section class="seismo-stage-card" id="seismo-stage-card">
+      <div class="instruments-grid">
+        <!-- 主审判沙漏 -->
+        <div class="master-chrono-card" id="master-chrono-card">
+          <div class="inst-eyebrow">MASTER CHRONOGRAPH · 审判主沙漏</div>
+          <div class="master-chrono-ring-wrap">
+            <svg class="master-chrono-svg" viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="mcGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff6dd"/>
+                  <stop offset="50%" stop-color="#d4af6a"/>
+                  <stop offset="100%" stop-color="#8f6826"/>
+                </linearGradient>
+              </defs>
+              <circle class="mc-track" cx="100" cy="100" r="86"/>
+              <circle class="mc-ticks" cx="100" cy="100" r="76"/>
+              <circle class="mc-arc" id="mc-arc" cx="100" cy="100" r="86"/>
+            </svg>
+            <div class="master-chrono-center">
+              <div class="mc-digits" id="mc-digits">03:00</div>
+              <div class="mc-state-tag" id="mc-state-tag">就位待命</div>
+            </div>
+          </div>
+          <div class="mc-sub-strip">
+            <span>定力连击 <strong id="mc-cur-streak">0s</strong></span>
+            <span class="dot-sep">·</span>
+            <span>破功 <strong id="mc-breach-num">0</strong> 次</span>
+          </div>
+        </div>
+
+        <!-- 精密黄铜分贝圆环仪 -->
+        <div class="db-gauge-card">
+          <div class="inst-head-inline">
+            <span class="inst-eyebrow">DECIBEL RING · 声压表盘</span>
+            <span class="calib-offset-tag" id="calib-status-tag">未校准底噪</span>
+          </div>
+          <div class="db-ring-canvas-wrap">
+            <canvas id="db-ring-canvas"></canvas>
+          </div>
+          <div class="mic-utility-row">
+            <button type="button" id="btn-calibrate" class="btn btn-outline btn-small">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg>
+              <span id="calibrate-btn-text">一键环境底噪校准 (2s)</span>
+            </button>
+            <button type="button" id="btn-mic-retry" class="btn btn-ghost-gold btn-small">
+              <span id="mic-retry-text">启用麦克风</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 香槟金丝带波形 & 声压包络地震仪 -->
+      <div class="seismo-ribbon-box">
+        <div class="seismo-box-head">
+          <div class="seismo-title-group">
+            <span class="pulse-led" id="seismo-led"></span>
+            <span class="seismo-box-title">实时香槟金声纹地震仪</span>
+          </div>
+          <div class="seismo-legend">
+            <span class="s-leg green"><i></i>静默安全</span>
+            <span class="s-leg amber"><i></i>微喘冰封</span>
+            <span class="s-leg crimson"><i></i>破音爆表</span>
+          </div>
+        </div>
+        <div class="seismo-canvas-frame" id="seismo-canvas-frame">
+          <canvas id="seismo-canvas"></canvas>
+          <div class="exempt-shield-banner" id="exempt-shield-banner" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8-7.5 9.5C7.7 20 4.5 16.6 4.5 12V6L12 3z"/></svg>
+            <span>说话豁免护盾开启中 · 声控抓笑已暂时静音</span>
+          </div>
+          <div class="breach-shock-banner" id="breach-shock-banner" hidden>
+            <strong id="breach-shock-title">抓到破音笑场！沙漏倒退 +15秒</strong>
+          </div>
+        </div>
+        <div class="mic-fallback-tip" id="mic-fallback-tip" hidden>
+          当前为<strong>免麦手动/静音双模</strong>：无需麦克风权限，司刑官一旦听见笑声或抽气，直接拍击下方绯红<strong>「抓到破音笑场！」</strong>按钮即可引爆同等声波地震与追加令！
+        </div>
+      </div>
+
+      <!-- 25秒冷场无能反噬条 -->
+      <div class="cold-backfire-card" id="cold-backfire-card">
+        <div class="backfire-top">
+          <div class="backfire-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 0 1 13.7-5.3L20 7"/><polyline points="20 3 20 7 16 7"/><path d="M20 14a8 8 0 0 1-13.7 5.3L4 17"/><polyline points="4 21 4 17 8 17"/></svg>
+            <span>25秒冷场反噬条</span>
+            <span class="backfire-sub-badge" id="backfire-sub-badge">绿区蓄力中</span>
+          </div>
+          <span class="backfire-timer-val" id="backfire-timer-val">0.0 / 25.0 秒</span>
+        </div>
+        <div class="backfire-track">
+          <div class="backfire-fill" id="backfire-fill" style="width:0%"></div>
+          <span class="bf-tick" style="left:20%"></span>
+          <span class="bf-tick" style="left:40%"></span>
+          <span class="bf-tick" style="left:60%"></span>
+          <span class="bf-tick" style="left:80%"></span>
+        </div>
+        <p class="backfire-hint" id="backfire-hint">连续 25 秒未能让受审者发出微喘或笑声，即触发「手法退步·攻守反噬」（反挠司刑官 60 秒或直斩 45 秒刑期）！</p>
+      </div>
+
+      <!-- 核心交互操控台 -->
+      <div class="control-deck">
+        <button type="button" id="btn-toggle-trial" class="btn btn-gold btn-big deck-btn-start">
+          <svg id="ico-play-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="toggle-trial-label">开始审判读秒</span>
+        </button>
+
+        <button type="button" id="btn-hold-exempt" class="btn btn-exempt btn-big deck-btn-exempt">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.6-3.2 8-7.5 9.5C7.7 20 4.5 16.6 4.5 12V6L12 3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>长按说话豁免键</span>
+        </button>
+
+        <button type="button" id="btn-manual-breach" class="btn btn-danger btn-big deck-btn-breach">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="manual-breach-label">抓到破音笑场！(+15秒)</span>
+        </button>
+      </div>
+
+      <div class="secondary-deck">
+        <button type="button" id="btn-hold-amber" class="btn btn-outline btn-small">
+          <span>按住记微喘（手动冰封沙漏）</span>
+        </button>
+        <button type="button" id="btn-restart-trial" class="btn btn-ghost-gold btn-small">
+          <span>重置本轮沙漏</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 右侧副舱：开局定姿器具铭牌 + 破音追加令 + 声压统计与日志 -->
+    <aside class="seismo-side-col">
+      <!-- 01 当前定姿与器具处方 -->
+      <section class="side-atelier-card prescription-panel">
+        <div class="side-card-head">
+          <div>
+            <span class="side-eyebrow">EXECUTION PRESCRIPTION</span>
+            <h3>当前定姿与执刑器具</h3>
+          </div>
+          <div class="rx-actions">
+            <button type="button" id="btn-quick-swap" class="btn-ghost-mini" title="立即切换一组兼容配置">闪电换组</button>
+            <button type="button" id="btn-wheel-draw" class="btn-ghost-mini gold-accent" title="启动四连轮盘重新裁决">四连轮盘</button>
+          </div>
+        </div>
+        <div class="rx-triad">
+          <div class="rx-slot">
+            <span class="rx-slot-label">受刑姿态</span>
+            <strong class="rx-slot-val" id="rx-posture">平躺</strong>
+          </div>
+          <div class="rx-slot">
+            <span class="rx-slot-label">主攻敏感带</span>
+            <strong class="rx-slot-val" id="rx-part">腰侧</strong>
+          </div>
+          <div class="rx-slot">
+            <span class="rx-slot-label">执刑器具</span>
+            <strong class="rx-slot-val" id="rx-tool">羽毛</strong>
+          </div>
+        </div>
+        <p class="rx-note" id="rx-note">三元人体工学引擎已自动滤除当前姿态盲区与全局禁区。</p>
+      </section>
+
+      <!-- 02 破音追加令 -->
+      <section class="side-atelier-card decree-panel" id="decree-panel">
+        <div class="side-card-head">
+          <div>
+            <span class="side-eyebrow">BREACH APPEND DECREE</span>
+            <h3>破音追加令</h3>
+          </div>
+          <span class="decree-count-pill" id="decree-count-pill">尚无破功</span>
+        </div>
+        <div class="decree-body" id="decree-body">
+          <p class="decree-placeholder">一旦声波冲破红线（或点击「抓到破音笑场！」），此处将当场签发<strong>器具升级 / 弱点专攻 20 秒 / 按住豁免键羞耻拷问</strong>等随机追加处刑令！</p>
+        </div>
+      </section>
+
+      <!-- 03 实时遥测与审判纪事 -->
+      <section class="side-atelier-card telemetry-panel">
+        <div class="side-card-head">
+          <div>
+            <span class="side-eyebrow">ACOUSTIC TELEMETRY</span>
+            <h3>审判遥测与声纹纪事</h3>
+          </div>
+        </div>
+        <div class="telemetry-stats">
+          <div class="tele-box">
+            <span class="tele-label">峰值声压</span>
+            <strong class="tele-val" id="tele-peak">18 dB</strong>
+          </div>
+          <div class="tele-box">
+            <span class="tele-label">破音笑场</span>
+            <strong class="tele-val ruby-txt" id="tele-breaches">0 次</strong>
+          </div>
+          <div class="tele-box">
+            <span class="tele-label">最长扑克脸</span>
+            <strong class="tele-val emerald-txt" id="tele-longest">0 秒</strong>
+          </div>
+          <div class="tele-box">
+            <span class="tele-label">冷场反噬</span>
+            <strong class="tele-val gold-txt" id="tele-backfires">0 次</strong>
+          </div>
+        </div>
+        <div class="trial-log" id="trial-log" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- 通用典藏弹窗 & 庆典金瓣画布 -->
+<div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+  <div id="modal" class="modal"></div>
+</div>
+<canvas id="confetti-canvas"></canvas>
+
+<script src="../../shared/audio-fx.js?v=1"></script>
+<script src="../../shared/profile-store.js?v=1"></script>
+<script src="../../shared/biomech-engine.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

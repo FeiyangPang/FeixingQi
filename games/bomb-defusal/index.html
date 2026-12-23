@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>红蓝生死线 · 秘境拆弹箱 — 金羽秘境</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.68'/%3E%3Cpath d='M14 24c12 0 14 16 36 16' fill='none' stroke='%23ef5979' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M14 40c12 0 14-16 36-16' fill='none' stroke='%235290e5' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230b0910' stroke='%23edd49b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="tier-ambient-2">
+
+<!-- 氛围背景层 -->
+<div id="bg-decor" aria-hidden="true">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="silk-grain"></div>
+</div>
+
+<!-- ========== 设置界面（沙龙陈设厅） ========== -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-shell">
+    <nav class="setup-topbar" aria-label="返回导航">
+      <a class="btn-back-lobby" href="../../index.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>← 沙龙总厅</span>
+      </a>
+      <div class="topbar-right">
+        <span class="edition-tag">EDITION VI · TACTILE THRILLER</span>
+        <button id="btn-sound-setup" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <header class="hero-masthead">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bdLineL" x1="6" y1="26" x2="46" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="bdLineR" x1="94" y1="26" x2="134" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="bdGold" x1="52" y1="8" x2="88" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fff4d4"/>
+              <stop offset="0.5" stop-color="#d4af6a"/>
+              <stop offset="1" stop-color="#8c6727"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 26H44" stroke="url(#bdLineL)" stroke-width="1.1"/>
+          <path d="M96 26H134" stroke="url(#bdLineR)" stroke-width="1.1"/>
+          <rect x="49" y="9" width="42" height="34" rx="7" stroke="url(#bdGold)" stroke-width="1.4" fill="rgba(212,175,106,0.07)"/>
+          <path d="M55 21C64 21 67 31 85 31" stroke="#ef5979" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M55 31C64 31 67 21 85 21" stroke="#5290e5" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="70" cy="26" r="4.2" fill="#120d19" stroke="#f7e3ae" stroke-width="1.3"/>
+          <circle cx="44" cy="26" r="2.2" fill="#d4af6a"/>
+          <circle cx="96" cy="26" r="2.2" fill="#d4af6a"/>
+        </svg>
+      </div>
+      <div class="hero-eyebrow">LA PLUME D'OR · ATELIER BRIEFCASE VI</div>
+      <h1 class="game-title">红蓝生死线</h1>
+      <p class="game-title-sub">秘境拆弹箱</p>
+      <p class="subtitle">辉光管倒数黄铜密码箱 · 紫光探照隐形暗记 · 电流听诊一剪定生死</p>
+    </header>
+
+    <div class="setup-grid">
+      <main class="setup-main">
+        <!-- 01 拆弹席位 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">01</span>
+            <div>
+              <h2>排爆席位名帖</h2>
+              <p class="card-sub">与沙龙总厅全局名帖实时同步，剪错陷阱线由司刑官当场执行裁决</p>
+            </div>
+          </div>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="input-victim">拆弹受试者 <span class="label-note">执钳排爆 · 剪错受刑</span></label>
+              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="8" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-master">司刑指挥官 <span class="label-note">掌控情报 · 监督行刑</span></label>
+              <input type="text" id="input-master" placeholder="默认：主人" maxlength="8" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 导线复杂度 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">02</span>
+            <div>
+              <h2>导线线束复杂度</h2>
+              <p class="card-sub">零算术谜题！全凭方位线索、紫外荧光暗记与电流谐振听诊三重交叉锁定真引信</p>
+            </div>
+          </div>
+          <div class="preset-grid" id="wire-mode-group" role="radiogroup" aria-label="导线线束复杂度">
+            <button type="button" class="preset-card active" data-wire-mode="5-1" role="radio" aria-checked="true">
+              <div class="preset-top">
+                <span class="preset-badge emerald">入门破冰</span>
+                <span class="preset-WireCount">5 WIRES</span>
+              </div>
+              <strong>5 根导线 · 1 根真引信</strong>
+              <p>唯一真引信藏于四根机关线之间，线索清晰，适合首局热身体验</p>
+            </button>
+            <button type="button" class="preset-card" data-wire-mode="6-2" role="radio" aria-checked="false">
+              <div class="preset-top">
+                <span class="preset-badge gold">经典博弈</span>
+                <span class="preset-WireCount">6 WIRES</span>
+              </div>
+              <strong>6 根导线 · 2 根真引信</strong>
+              <p>须将两根真引信全部剪断方可停表，伪装诱饵更具迷惑性</p>
+            </button>
+            <button type="button" class="preset-card" data-wire-mode="8-2" role="radio" aria-checked="false">
+              <div class="preset-top">
+                <span class="preset-badge ruby">深渊高压</span>
+                <span class="preset-WireCount">8 WIRES</span>
+              </div>
+              <strong>8 根导线 · 2 根真引信（深渊）</strong>
+              <p>八色编织彩线交错密布，重刑陷阱环伺，每一次落钳皆心跳加速</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- 03 辉光管倒数时限 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">03</span>
+            <div>
+              <h2>辉光管起爆时限</h2>
+              <p class="card-sub">现实行刑或拷问弹窗期间起爆钟自动挂起暂停，绝不后台偷秒</p>
+            </div>
+          </div>
+          <div class="preset-grid cols-3" id="time-mode-group" role="radiogroup" aria-label="起爆时限">
+            <button type="button" class="preset-card" data-time-mode="180" role="radio" aria-checked="false">
+              <div class="preset-top">
+                <span class="preset-badge emerald">03 : 00</span>
+              </div>
+              <strong>180秒从容</strong>
+              <p>充裕时间逐根紫光扫掠与听诊比对</p>
+            </button>
+            <button type="button" class="preset-card active" data-time-mode="120" role="radio" aria-checked="true">
+              <div class="preset-top">
+                <span class="preset-badge gold">02 : 00</span>
+              </div>
+              <strong>120秒标准</strong>
+              <p>压迫感恰到好处，谨防剪中急促减时线</p>
+            </button>
+            <button type="button" class="preset-card" data-time-mode="0" role="radio" aria-checked="false">
+              <div class="preset-top">
+                <span class="preset-badge amethyst">∞ 纯享</span>
+              </div>
+              <strong>无倒计时纯推理</strong>
+              <p>关闭起爆钟，专注感官探测与互动拉扯</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- 04 赏罚秘约 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">04</span>
+            <div>
+              <h2>拆弹犒赏与终极密令</h2>
+              <p class="card-sub">成功剪断全部真引信即赢得通关犒赏；中途认输则揭晓保密终极惩罚</p>
+            </div>
+          </div>
+          <div class="contract-fields">
+            <div class="field-group">
+              <label for="input-win-reward">拆弹通关犒赏 <span class="label-note">成功停表后兑现</span></label>
+              <input type="text" id="input-win-reward" value="拆弹成功：对方请客大餐一顿" placeholder="默认：拆弹成功：对方请客大餐一顿" maxlength="100">
+            </div>
+            <div class="field-group secret-field">
+              <div class="label-bar">
+                <label for="input-ultimate">认输终极惩罚 <span class="label-note">局内严格保密，认输后方揭晓</span></label>
+                <button type="button" id="btn-toggle-secret" class="btn-ghost-mini" aria-pressed="true">已遮蔽防偷看</button>
+              </div>
+              <textarea id="input-ultimate" class="secret-masked" rows="3" maxlength="300" placeholder="自定义认输后的终极惩罚密令…"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 规约速览 -->
+        <details class="atelier-card rules-accordion">
+          <summary class="card-head accordion-summary">
+            <span class="card-num">05</span>
+            <div>
+              <h2>秘境排爆操作指南</h2>
+              <p class="card-sub">展开查阅三大精密排爆工具、四类机关陷阱线与「肉偿换情报」机制</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="rules-box">
+            <ul>
+              <li><b>零算术纯感官推理</b>：密码箱顶部铭牌提供 3 条关于<b>方位色泽、紫外荧光暗记、电流声学特征</b>的铁律线索，三者交集必唯一指向真引信。</li>
+              <li><b>紫外紫光灯（UV 探照）</b>：在导线槽内拖动手指或光标，紫光灯束照亮处会浮现平时肉眼不可见的<b>皇冠、羽印、锁印、诱饵</b>荧光暗记。</li>
+              <li><b>电流听诊器</b>：点选或轻触任意导线，右侧黄铜电流表指针与声波将揭示内部电流——<b>谐波平稳</b>低鸣与<b>躁动爆裂 / 断续脉冲</b>截然不同。</li>
+              <li><b>斜口剪线钳</b>：切至剪线钳后，<b>长按目标导线 0.6 秒</b>蓄满张力环即刻剪断！中途松手可随时收钳防误触。</li>
+              <li><b>四大殉爆陷阱</b>：剪错导线不会直接重开，而是触发<b>绯红重刑线</b>、<b>紫罗兰拷问线（30秒边挠边答）</b>、<b>暗金定姿锁线</b>或<b>急促夺秒线（扣减 25 秒）</b>，受罚完毕继续排爆！</li>
+              <li><b>肉偿换情报</b>：拿捏不准时，可主动点击「肉偿换情报」自愿承受 <b>30 秒</b>挠痒试炼，换取司刑官直接封锁排除 1 根陷阱线！</li>
+            </ul>
+          </div>
+        </details>
+      </main>
+
+      <!-- 右侧沙龙概览 -->
+      <aside class="setup-aside">
+        <div class="salon-summary-card">
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="summary-eyebrow">BRIEFCASE DOSSIER</div>
+          <h3 class="summary-title">拆弹箱装填概览</h3>
+          <div class="summary-roster">
+            <div class="roster-pill">
+              <span class="roster-role">拆弹者</span>
+              <strong id="sum-victim">宝贝</strong>
+            </div>
+            <span class="roster-amp">&amp;</span>
+            <div class="roster-pill">
+              <span class="roster-role">司刑官</span>
+              <strong id="sum-master">主人</strong>
+            </div>
+          </div>
+          <dl class="summary-metrics">
+            <div><dt>线束规格</dt><dd id="sum-wires">5 根导线 · 1 真引信</dd></div>
+            <div><dt>起爆倒数</dt><dd id="sum-timer">120 秒标准</dd></div>
+            <div><dt>全局器具库</dt><dd id="sum-tools">7 件就绪</dd></div>
+            <div><dt>通关犒赏</dt><dd id="sum-reward">请客大餐一顿</dd></div>
+          </dl>
+          <p class="summary-whisper">排爆全程零数学心算；愿你在滴答倒数与紫光微芒间稳住指尖。</p>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-start" class="btn btn-gold btn-big" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="11" x2="12" y2="16"/></svg>
+            <span>启封黄铜拆弹箱</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 游戏界面（黄铜密码拆弹箱） ========== -->
+<div id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="header-main">
+      <div class="header-brand">
+        <a class="btn-back-lobby compact" href="../../index.html" title="返回沙龙总厅">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>沙龙总厅</span>
+        </a>
+        <span class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="3" y="5" width="22" height="18" rx="4" stroke="#d4af6a" stroke-width="1.3"/>
+            <path d="M7 11C12 11 14 17 21 17" stroke="#ef5979" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7 17C12 17 14 11 21 11" stroke="#5290e5" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="header-title">红蓝生死线</span>
+          <span id="header-players" class="header-players">宝贝 · 主人</span>
+        </div>
+      </div>
+
+      <div class="header-center-badges">
+        <span id="fuse-progress-badge" class="lux-badge">真引信 0 / 1</span>
+        <span id="posture-lock-badge" class="lux-badge badge-posture" hidden>定姿枷锁 · 无</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-back-setup" class="btn btn-outline btn-small" type="button" title="返回陈设厅重设">重设</button>
+        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="放弃排爆并认输">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span class="surrender-text">认输</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="briefcase-stage">
+    <!-- 顶部：辉光管倒数钟 + 破译情报铭牌 -->
+    <section class="briefcase-top-deck">
+      <!-- 琥珀辉光管数字起爆钟 -->
+      <div class="nixie-housing" id="nixie-housing">
+        <div class="brass-rivet tl"></div>
+        <div class="brass-rivet tr"></div>
+        <div class="brass-rivet bl"></div>
+        <div class="brass-rivet br"></div>
+        <div class="nixie-header">
+          <span class="nixie-label">CHRONO DETONATOR</span>
+          <span id="nixie-state-pill" class="nixie-state-pill armed">ARMED</span>
+        </div>
+        <div class="nixie-tubes" id="nixie-tubes" aria-live="off">
+          <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-digit" id="nx-m1">0</span></div>
+          <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-digit" id="nx-m2">2</span></div>
+          <div class="nixie-colon" id="nx-colon"><span></span><span></span></div>
+          <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-digit" id="nx-s1">0</span></div>
+          <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-digit" id="nx-s2">0</span></div>
+        </div>
+        <div id="time-penalty-flare" class="time-penalty-flare" hidden>-25s</div>
+        <div class="nixie-sub" id="nixie-sub">弹窗行刑期间起爆钟自动挂起</div>
+      </div>
+
+      <!-- 破译情报线索铭牌 -->
+      <div class="intel-plaque">
+        <div class="brass-rivet tl"></div>
+        <div class="brass-rivet tr"></div>
+        <div class="brass-rivet bl"></div>
+        <div class="brass-rivet br"></div>
+        <div class="intel-head">
+          <div>
+            <span class="intel-eyebrow">INTERCEPTED CIPHER · 零算术铁律</span>
+            <h2 class="intel-title">秘境引信破译铭牌</h2>
+          </div>
+          <span class="intel-hint-badge" id="intel-count-badge">满足全部 3 条即为真引信</span>
+        </div>
+        <ul class="clue-list" id="clue-list"></ul>
+      </div>
+    </section>
+
+    <!-- 中部：丝绒内衬黄铜导线舱 + 右侧声学仪表与肉偿面板 -->
+    <section class="briefcase-main-bay">
+      <!-- 丝绒导线舱 -->
+      <div class="wiring-case" id="wiring-case">
+        <div class="case-bezel-top">
+          <div class="active-tool-banner" id="active-tool-banner">
+            <span class="tool-dot uv"></span>
+            <span id="tool-instruction-text">紫外紫光灯已开启：在导线上滑动手指或光标，探照绝缘皮隐形荧光暗记</span>
+          </div>
+          <span class="wire-bay-serial" id="wire-bay-serial">BAY NO. LP-06</span>
+        </div>
+
+        <div class="velvet-bay-wrap" id="velvet-bay-wrap">
+          <svg id="wires-svg" class="wires-svg" viewBox="0 0 760 400" preserveAspectRatio="xMidYMid meet" aria-label="黄铜密码箱导线槽"></svg>
+          <canvas id="spark-canvas" class="spark-canvas" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- 三大精密排爆工具切换坞 -->
+        <div class="tool-dock" role="tablist" aria-label="排爆工具切换">
+          <button type="button" class="brass-tool-tab active" data-tool="uv" role="tab" aria-selected="true">
+            <span class="tool-tab-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 2h6l2 5H7l2-5z"/>
+                <rect x="9" y="7" width="6" height="11" rx="2"/>
+                <path d="M6 22l3-4h6l3 4" stroke-dasharray="2 2"/>
+              </svg>
+            </span>
+            <span class="tool-tab-copy">
+              <strong>紫外紫光灯</strong>
+              <small>滑动探照隐形暗记</small>
+            </span>
+          </button>
+
+          <button type="button" class="brass-tool-tab" data-tool="stetho" role="tab" aria-selected="false">
+            <span class="tool-tab-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4v5a5 5 0 0 0 10 0V4"/>
+                <line x1="3" y1="4" x2="7" y2="4"/>
+                <line x1="13" y1="4" x2="17" y2="4"/>
+                <path d="M10 14v3a4 4 0 0 0 8 0v-3"/>
+                <circle cx="18" cy="12" r="2.2"/>
+              </svg>
+            </span>
+            <span class="tool-tab-copy">
+              <strong>电流听诊器</strong>
+              <small>点选导线辨别谐波</small>
+            </span>
+          </button>
+
+          <button type="button" class="brass-tool-tab cutter-tab" data-tool="cutter" role="tab" aria-selected="false">
+            <span class="tool-tab-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="18" r="2.6"/>
+                <circle cx="18" cy="18" r="2.6"/>
+                <path d="M8.1 16.2L19 4"/>
+                <path d="M15.9 16.2L5 4"/>
+              </svg>
+            </span>
+            <span class="tool-tab-copy">
+              <strong>斜口剪线钳</strong>
+              <small>长按 0.6 秒剪断导线</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧：精密电流听诊表盘 + 探查读数 + 肉偿换情报 -->
+      <aside class="instrument-sidebar">
+        <!-- 模拟指针电流听诊表 -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-eyebrow">ACOUSTIC AMMETER</span>
+            <span id="gauge-wire-tag" class="gauge-wire-tag">未接入导线</span>
+          </div>
+
+          <div class="analog-gauge-wrap">
+            <svg class="analog-gauge-svg" viewBox="0 0 240 138" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeBrass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f5dfa6"/>
+                  <stop offset="50%" stop-color="#c9a055"/>
+                  <stop offset="100%" stop-color="#70511d"/>
+                </linearGradient>
+              </defs>
+              <!-- 表盘背景弧 -->
+              <path d="M 26 116 A 94 94 0 0 1 214 116" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+              <!-- 安全谐波绿金区 (中段) -->
+              <path d="M 78 32 A 94 94 0 0 1 162 32" fill="none" stroke="rgba(54,186,139,0.52)" stroke-width="10" stroke-linecap="round"/>
+              <!-- 高危爆裂红区 (右段) -->
+              <path d="M 168 36 A 94 94 0 0 1 214 116" fill="none" stroke="rgba(239,89,121,0.58)" stroke-width="10" stroke-linecap="round"/>
+              <!-- 断续脉冲琥珀区 (左段) -->
+              <path d="M 26 116 A 94 94 0 0 1 72 36" fill="none" stroke="rgba(226,164,71,0.48)" stroke-width="10" stroke-linecap="round"/>
+              <!-- 刻度虚线 -->
+              <path d="M 36 114 A 84 84 0 0 1 204 114" fill="none" stroke="rgba(237,212,155,0.42)" stroke-width="3" stroke-dasharray="2 10.8"/>
+              <text x="42" y="96" fill="#d9a85b" font-size="9.5" font-family="Noto Sans SC, sans-serif">脉冲</text>
+              <text x="120" y="52" fill="#7ce8be" font-size="10" font-weight="600" text-anchor="middle" font-family="Noto Sans SC, sans-serif">谐波平稳</text>
+              <text x="196" y="96" fill="#ff94aa" font-size="9.5" text-anchor="end" font-family="Noto Sans SC, sans-serif">躁动</text>
+
+              <!-- 指针 (围绕 120,116 旋转 -75deg ~ +75deg) -->
+              <g id="gauge-needle" transform="rotate(-72 120 116)">
+                <line x1="120" y1="122" x2="120" y2="30" stroke="#ff5c7c" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="120" cy="34" r="2.2" fill="#fff5d6"/>
+              </g>
+              <circle cx="120" cy="116" r="10" fill="#171221" stroke="url(#gaugeBrass)" stroke-width="2.4"/>
+              <circle cx="120" cy="116" r="3.5" fill="#edd49b"/>
+            </svg>
+          </div>
+
+          <!-- 实时声波纹 -->
+          <div class="oscilloscope-bar">
+            <svg id="osc-svg" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true">
+              <path id="osc-path" d="M 0 19 L 220 19" fill="none" stroke="#d4af6a" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="sensor-readout" id="sensor-readout">
+            <span class="readout-label">探针状态</span>
+            <strong id="readout-value">选择紫光灯或听诊器勘验导线</strong>
+          </div>
+        </div>
+
+        <!-- 勘验笔记速览（自动记录玩家亲自照过/听过的线索，零代劳） -->
+        <div class="dossier-card">
+          <div class="dossier-head">
+            <span>现场勘验手札</span>
+            <small>点标签可手动标疑</small>
+          </div>
+          <div class="wire-notes-list" id="wire-notes-list"></div>
+        </div>
+
+        <!-- 肉偿换情报 -->
+        <div class="sacrifice-card">
+          <div class="sacrifice-copy">
+            <strong>肉偿换取绝密排雷</strong>
+            <p>二选一犹豫不决？主动承受 <b>30 秒</b>挠痒试炼，让司刑官当场封锁排除 1 根陷阱线！</p>
+          </div>
+          <button type="button" id="btn-sacrifice-intel" class="btn btn-warn btn-sacrifice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8C15.5 4.2 10.6 7.8 8.3 13.5L5.2 20.5"/><path d="M18.6 9.2c-2.6 1.4-5.2 2.2-8.2 2.2"/></svg>
+            <span>肉偿换情报（30秒试炼 → 排除1陷阱）</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<!-- 通用典藏弹窗 -->
+<div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+  <div id="modal" class="modal"></div>
+</div>
+
+<!-- 鎏金庆典花瓣画布 -->
+<canvas id="confetti-canvas"></canvas>
+
+<script src="../../shared/audio-fx.js?v=1"></script>
+<script src="../../shared/profile-store.js?v=1"></script>
+<script src="../../shared/biomech-engine.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>鎏金刮刮乐 · 秘境盲盒卡 — 金羽秘境</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.65'/%3E%3Cpath d='M13 43L18 22l9.5 8.5L32 18l4.5 12.5L46 22l5 21H13z' fill='%23e7c888'/%3E%3Cline x1='14' y1='48' x2='50' y2='48' stroke='%23d4af6a' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="tier-ambient-0">
+
+<!-- 氛围背景层：丝绒质感 + 鎏金微尘 -->
+<div id="bg-decor" aria-hidden="true">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="silk-grain"></div>
+</div>
+
+<!-- ========== 设置界面（鎏金盲盒陈设厅） ========== -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-shell">
+    <nav class="setup-topbar" aria-label="顶部导航">
+      <a href="../../index.html" class="btn-back-lobby">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>沙龙总厅</span>
+      </a>
+      <button id="btn-setup-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+        <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </nav>
+
+    <header class="hero-masthead">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 26H44" stroke="url(#scLineL)" stroke-width="1"/>
+          <path d="M96 26H132" stroke="url(#scLineR)" stroke-width="1"/>
+          <rect x="51" y="7" width="38" height="38" rx="8" stroke="#d4af6a" stroke-width="1.2" fill="rgba(212,175,106,0.08)"/>
+          <path d="M58 33L61 20L66.5 25L70 16.5L73.5 25L79 20L82 33H58Z" fill="url(#scCrown)" stroke="#fff4d2" stroke-width="0.9" stroke-linejoin="round"/>
+          <line x1="59" y1="36.5" x2="81" y2="36.5" stroke="#edd49b" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="44" cy="26" r="2" fill="#d4af6a"/>
+          <circle cx="96" cy="26" r="2" fill="#d4af6a"/>
+          <defs>
+            <linearGradient id="scLineL" x1="8" y1="26" x2="44" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="scLineR" x1="96" y1="26" x2="132" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="scCrown" x1="58" y1="16" x2="82" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff6db"/>
+              <stop offset="52%" stop-color="#e5c072"/>
+              <stop offset="100%" stop-color="#9e742b"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="hero-eyebrow">LA PLUME D'OR · FOIL BLIND BOX · III</div>
+      <h1 class="game-title">鎏金刮刮乐</h1>
+      <p class="game-title-sub">秘境盲盒卡 · 三分钟指尖搓牌博弈</p>
+      <p class="subtitle">真实拉丝香槟金箔触感 · 搓牌眯角偷瞄底纹 · 集齐三顶皇冠即刻兑奖</p>
+    </header>
+
+    <div class="setup-grid">
+      <main class="setup-main">
+        <!-- 01 席位与全局器具同步 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">01</span>
+            <div class="card-head-body">
+              <div class="card-title-row">
+                <h2>席位名帖</h2>
+                <span id="shared-arsenal-pill" class="count-pill">已同步沙龙器具库</span>
+              </div>
+              <p class="card-sub">设定刮卡挑战者与司刑兑奖官称呼，自动与沙龙总厅全局名帖实时同步</p>
+            </div>
+          </div>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="input-victim">刮卡挑战者 <span class="label-note">擦箔 · 押注翻倍</span></label>
+              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="8" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-master">司刑兑奖官 <span class="label-note">行刑 · 兑现大奖</span></label>
+              <input type="text" id="input-master" placeholder="默认：主人" maxlength="8" autocomplete="off">
+            </div>
+          </div>
+          <div class="toggle-stack">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-massager" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「脚心按摩仪」加入速罚轮盘</strong>
+                <span>露脚姿势下自动入池，配合盲盒短平快节奏带来高频刺激</span>
+              </span>
+            </label>
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-spank">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「打脚心」特别器具</strong>
+                <span>露脚姿势下自动入池，抽中按刑期折算拍打下数</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 02 盲盒卡面尺寸 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">02</span>
+            <div>
+              <h2>卡面规格</h2>
+              <p class="card-sub">无论几乘几卡面，集满 3 顶「金羽皇冠」当场获胜通关</p>
+            </div>
+          </div>
+          <div id="size-grid" class="option-cards three-col" role="radiogroup" aria-label="盲盒卡面尺寸">
+            <button type="button" class="opt-card" data-size="3" role="radio" aria-checked="false">
+              <span class="opt-badge">9 格</span>
+              <strong class="opt-title">3×3 微醺速战</strong>
+              <p class="opt-desc">两分钟极速开奖，适合破冰暖场或连刮数张。</p>
+            </button>
+
+            <button type="button" class="opt-card active" data-size="4" role="radio" aria-checked="true">
+              <span class="opt-badge">16 格</span>
+              <strong class="opt-title">4×4 经典盲盒</strong>
+              <p class="opt-desc">黄金悬念比例，搓牌眯角与透视金瞳博弈感最佳。</p>
+            </button>
+
+            <button type="button" class="opt-card" data-size="5" role="radio" aria-checked="false">
+              <span class="opt-badge">25 格</span>
+              <strong class="opt-title">5×5 恶魔深渊</strong>
+              <p class="opt-desc">满盘鎏金暗匣，赤金连爆印随时掀起连锁风暴！</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- 03 陷阱密度 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">03</span>
+            <div>
+              <h2>陷阱密度</h2>
+              <p class="card-sub">调节卡面下埋藏的「痒刑羽印」「真言唇印」与「赤金连爆印」比例</p>
+            </div>
+          </div>
+          <div id="density-grid" class="option-cards three-col" role="radiogroup" aria-label="陷阱密度">
+            <button type="button" class="opt-card" data-density="gentle" role="radio" aria-checked="false">
+              <span class="opt-pill gentle">福利偏多</span>
+              <strong class="opt-title">温柔福利</strong>
+              <p class="opt-desc">皇冠与护盾充裕，大概率甜美拿奖喝奶茶。</p>
+            </button>
+
+            <button type="button" class="opt-card active" data-density="balanced" role="radio" aria-checked="true">
+              <span class="opt-pill balanced">心跳对决</span>
+              <strong class="opt-title">刺激均衡</strong>
+              <p class="opt-desc">皇冠与陷阱针锋相对，每一格眯角都手心出汗。</p>
+            </button>
+
+            <button type="button" class="opt-card" data-density="deadly" role="radio" aria-checked="false">
+              <span class="opt-pill deadly">高危修罗</span>
+              <strong class="opt-title">步步陷阱</strong>
+              <p class="opt-desc">仅藏保底皇冠，满盘痒刑与连爆，贪心必遭反噬！</p>
+            </button>
+          </div>
+
+          <div class="toggle-stack">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-greedy-default">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>开局默认点亮首枚「贪婪翻倍印」</strong>
+                <span>开启后首格即带赌注（也可在局内刮任意新格前自由点亮）：下一格若刮出皇冠<strong>直算 2 顶</strong>，若刮出陷阱刑期<strong>×1.8 倍</strong>！</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 04 赏罚秘约 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">04</span>
+            <div>
+              <h2>赏罚秘约</h2>
+              <p class="card-sub">集齐 3 顶金羽皇冠立刻兑现犒赏；中途求饶认输则揭晓终极密令</p>
+            </div>
+          </div>
+          <div class="contract-fields">
+            <div class="field-group">
+              <label for="input-win-reward">集齐三冠大奖 <span class="label-note">集满 3 顶皇冠立即兑现</span></label>
+              <input type="text" id="input-win-reward" value="对方请喝最贵的奶茶 / 吃大餐" placeholder="默认：对方请喝最贵的奶茶 / 吃大餐" maxlength="80">
+            </div>
+            <div class="field-group secret-field">
+              <div class="label-bar">
+                <label for="input-ultimate">认输终极惩罚 <span class="label-note">局内严格保密，认输后方揭晓</span></label>
+                <button type="button" id="btn-toggle-secret" class="btn-ghost-mini" aria-pressed="false">遮蔽防偷看</button>
+              </div>
+              <textarea id="input-ultimate" rows="2" maxlength="300" placeholder="自定义不敢再刮、认输投降后的终极惩罚密令…"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 盲盒印记图鉴折叠卡 -->
+        <details class="atelier-card rules-accordion">
+          <summary class="card-head accordion-summary">
+            <span class="card-num">05</span>
+            <div>
+              <h2>七大秘境底印与搓牌法则</h2>
+              <p class="card-sub">展开查阅「搓牌眯角」技巧、贪婪翻倍印与全部底印效果</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="rules-box">
+            <ul>
+              <li><b>搓牌眯角悬念</b>：用手指或鼠标在金箔边缘轻轻擦开约 <b>20%</b>，即可偷瞄底下的珐琅色泽与印记一角！擦除面积达到 <b>52%</b>（或点击格上浮现的「揭开此格」）将瞬间全开并触发效果。</li>
+              <li><b>贪婪翻倍印</b>：在触碰任意未刮新格<b>之前</b>可点亮「贪婪翻倍印」押注——该格若为<b>金羽皇冠直接计为 2 顶</b>！若不幸为陷阱则<b>惩罚时长 ×1.8 倍且残忍度升级</b>（已眯角偷瞄的格子不可中途补押）。</li>
+              <li><b>金羽皇冠</b>：荣耀吉印，累计刮出 <b>3 顶</b>当场获胜兑奖！</li>
+              <li><b>痒刑羽印</b>：短平快处刑（0.5 倍速决时长，确保 3 分钟一局爽快不拖沓）。</li>
+              <li><b>真言唇印</b>：抽取一条私密拷问如实作答，若拒答则改判速决痒刑！</li>
+              <li><b>赤金连爆印</b>：先受一记闪电惊魂短罚，随后<b>火花飞溅随机炸开相邻 1 格未刮金箔</b>引发连锁反应！</li>
+              <li><b>免死护盾印 / 透视金瞳印 / 平安空羽印</b>：分别赋予自动抵消一次陷阱的护盾、随机透视 1 格隐藏底印轮廓 3 秒、以及有惊无险安全过关。</li>
+            </ul>
+          </div>
+        </details>
+      </main>
+
+      <!-- 右侧盲盒档案总览 -->
+      <aside class="setup-aside">
+        <div class="salon-summary-card">
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="summary-eyebrow">BLIND BOX EDITION</div>
+          <h3 class="summary-title">本张盲盒规格</h3>
+          <div class="summary-roster">
+            <div class="roster-pill">
+              <span class="roster-role">刮卡者</span>
+              <strong id="sum-victim">宝贝</strong>
+            </div>
+            <span class="roster-amp">&amp;</span>
+            <div class="roster-pill">
+              <span class="roster-role">兑奖官</span>
+              <strong id="sum-master">主人</strong>
+            </div>
+          </div>
+          <dl class="summary-metrics">
+            <div><dt>卡面格数</dt><dd id="sum-size">4×4 经典盲盒 · 16 格</dd></div>
+            <div><dt>陷阱密度</dt><dd id="sum-density">刺激均衡</dd></div>
+            <div><dt>贪婪首押</dt><dd id="sum-greedy">局内自由点亮</dd></div>
+            <div><dt>三冠犒赏</dt><dd id="sum-reward">对方请喝最贵的奶茶 / 吃大餐</dd></div>
+          </dl>
+          <p class="summary-whisper">指尖轻搓一角时的屏息凝神，正是今夜最迷人的博弈。</p>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-start" class="btn btn-gold btn-big" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.2 8.6 22 9.4 17 14.2 18.3 21 12 17.6 5.7 21 7 14.2 2 9.4 8.8 8.6 12 2"/></svg>
+            <span>开刮盲盒</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 游戏界面（沉浸式拉丝香槟金箔刮卡台） ========== -->
+<div id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="header-main">
+      <div class="header-brand">
+        <a href="../../index.html" class="btn-back-lobby compact" title="返回沙龙总厅">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>沙龙总厅</span>
+        </a>
+        <div class="brand-text">
+          <span class="header-title">鎏金刮刮乐</span>
+          <span id="header-players" class="header-players">宝贝 · 主人</span>
+        </div>
+      </div>
+
+      <!-- 实时皇冠收集槽 (0 / 3) & 免死护盾 -->
+      <div class="header-crown-hud" aria-live="polite">
+        <div class="crown-track" id="crown-track" title="集满 3 顶金羽皇冠立即获胜">
+          <span class="crown-slot" data-slot="1">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.5L5.5 8l4.5 4.2L12 5.5l2 6.7L18.5 8l2 10.5h-17z"/></svg>
+          </span>
+          <span class="crown-slot" data-slot="2">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.5L5.5 8l4.5 4.2L12 5.5l2 6.7L18.5 8l2 10.5h-17z"/></svg>
+          </span>
+          <span class="crown-slot" data-slot="3">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.5L5.5 8l4.5 4.2L12 5.5l2 6.7L18.5 8l2 10.5h-17z"/></svg>
+          </span>
+          <strong id="crown-count-text" class="crown-text">0 / 3 皇冠</strong>
+        </div>
+
+        <span id="shield-pill" class="relic-pill shield">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7.5 3v6c0 4.6-3.2 8-7.5 9.5C7.7 20 4.5 16.6 4.5 12V6L12 3z"/></svg>
+          <span id="shield-count-text">护盾 0</span>
+        </span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-edit-setup" class="btn btn-icon" type="button" title="卡面设置" aria-label="卡面设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="认输">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span class="surrender-text">认输</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-stage">
+    <!-- 顶部状态提示条 -->
+    <div id="sc-toast" class="sc-toast" aria-live="polite">
+      <span class="sc-toast-dot"></span>
+      <span id="sc-toast-text">按住金箔轻擦一角可「搓牌眯角」偷瞄花色；擦开 52% 自动揭晓</span>
+    </div>
+
+    <!-- 鎏金盲盒主卡板 -->
+    <section class="sc-card-arena">
+      <div id="sc-card-plaque" class="sc-card-plaque">
+        <div class="corner-ornament tl"></div>
+        <div class="corner-ornament tr"></div>
+        <div class="corner-ornament bl"></div>
+        <div class="corner-ornament br"></div>
+        <canvas id="spark-canvas" class="spark-canvas" aria-hidden="true"></canvas>
+        <div id="sc-grid" class="sc-grid" role="grid" aria-label="鎏金刮刮乐卡面"></div>
+      </div>
+    </section>
+
+    <!-- 底部贪婪翻倍印 & 换新卡控制坞 -->
+    <footer class="sc-control-dock">
+      <button type="button" id="btn-greedy" class="greedy-toggle-btn" aria-pressed="false">
+        <span class="greedy-seal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 5.4L20.5 8l-4.3 4.1 1 5.9L12 15.2 6.8 18l1-5.9L3.5 8l5.9-.6L12 2z"/><circle cx="12" cy="11.5" r="2.2" fill="currentColor" fill-opacity=".4"/></svg>
+        </span>
+        <span class="greedy-copy">
+          <strong id="greedy-title">点亮「贪婪翻倍印」</strong>
+          <small id="greedy-sub">押注下一新格：皇冠算 2 顶 · 陷阱时长 ×1.8</small>
+        </span>
+        <span id="greedy-badge" class="greedy-pill">未押注</span>
+      </button>
+
+      <button type="button" id="btn-new-card" class="btn btn-outline sc-new-btn" title="换一张全新鎏金盲盒卡">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>换新卡</span>
+      </button>
+    </footer>
+  </main>
+</div>
+
+<!-- 通用典藏弹窗 -->
+<div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+  <div id="modal" class="modal"></div>
+</div>
+<canvas id="confetti-canvas"></canvas>
+
+<script src="../../shared/audio-fx.js?v=1"></script>
+<script src="../../shared/profile-store.js?v=1"></script>
+<script src="../../shared/biomech-engine.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

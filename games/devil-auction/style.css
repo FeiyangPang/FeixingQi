@@ -1,0 +1,1177 @@
+/* ==========================================================================
+   LA PLUME D'OR · IX — 《恶魔契约 · 请君入瓮》专属样式系统
+   ========================================================================== */
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+@keyframes panelShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(2px); }
+}
+.panel-shake {
+  animation: panelShake 0.4s ease;
+}
+
+#screen-game.active {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+/* 顶部导航 */
+.salon-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.btn-back-lobby {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: rgba(18, 15, 26, 0.78);
+  color: var(--gold-100);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: transform 0.18s var(--ease-luxury), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-back-lobby:hover {
+  transform: translateX(-2px);
+  border-color: var(--border-gold-strong);
+  background: rgba(212, 175, 106, 0.16);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+}
+
+.nav-chapter-pill {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  color: var(--gold-300);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.2);
+  background: rgba(212, 175, 106, 0.06);
+}
+
+#btn-sound-setup[data-sound="on"] .ico-sound-off { display: none; }
+#btn-sound-setup[data-sound="off"] .ico-sound-on { display: none; }
+#btn-sound-setup[data-sound="off"] { color: var(--ivory-muted); }
+
+/* 设置页皇冠赛制卡片 */
+.option-cards {
+  display: grid;
+  gap: 10px;
+}
+.option-cards.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.opt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 5px;
+  padding: 14px 14px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  background: rgba(10, 8, 16, 0.64);
+  color: var(--ivory);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-luxury), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+.opt-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 106, 0.5);
+  background: rgba(212, 175, 106, 0.08);
+}
+.opt-card.active {
+  border-color: var(--gold-200);
+  background: linear-gradient(155deg, rgba(196, 54, 86, 0.2), rgba(212, 175, 106, 0.15), rgba(18, 13, 25, 0.94));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(237, 212, 155, 0.3);
+}
+.opt-roman {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-300);
+}
+.opt-name {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.opt-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ivory-muted);
+}
+.opt-card.active .opt-desc { color: var(--ivory-dim); }
+
+.toggle-stack.no-top-border {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.btn-ghost-mini.gold-accent {
+  border-color: rgba(212, 175, 106, 0.42);
+  background: rgba(212, 175, 106, 0.12);
+  color: var(--gold-100);
+}
+.btn-ghost-gold {
+  background: rgba(212, 175, 106, 0.08);
+  border-color: rgba(212, 175, 106, 0.28);
+  color: var(--gold-200);
+}
+.btn-ghost-gold:hover:not(:disabled) {
+  background: rgba(212, 175, 106, 0.18);
+  border-color: var(--gold-300);
+  color: var(--gold-100);
+}
+
+/* ==================== 游戏主工作区 & 皇冠计分长廊 ==================== */
+.auction-workspace {
+  flex: 1;
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 18px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.crown-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(25, 18, 34, 0.92), rgba(13, 10, 20, 0.95));
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.48);
+}
+
+.contender-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  min-width: 0;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.contender-box.right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.contender-box.turn-highlight {
+  border-color: rgba(237, 212, 155, 0.55);
+  background: rgba(212, 175, 106, 0.1);
+  box-shadow: 0 0 22px rgba(212, 175, 106, 0.18);
+}
+
+.contender-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.contender-tag {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--gold-300);
+}
+.contender-name {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gold-100);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crown-gems {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.crown-slot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(212, 175, 106, 0.28);
+  background: rgba(8, 6, 12, 0.55);
+  color: rgba(212, 175, 106, 0.22);
+  transition: all 0.35s var(--ease-luxury);
+}
+.crown-slot svg { width: 16px; height: 16px; }
+.crown-slot.earned {
+  border-style: solid;
+  border-color: #fff2cc;
+  background: radial-gradient(circle at 35% 28%, #fff4d2 0%, #d4af6a 60%, #8a6220 100%);
+  color: #1c1205;
+  box-shadow: 0 0 16px rgba(242, 206, 126, 0.65);
+  transform: scale(1.06);
+}
+
+.scoreboard-center-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 14px;
+  text-align: center;
+}
+.round-roman {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--gold-200);
+}
+.target-note {
+  font-size: 11.5px;
+  color: var(--ivory-muted);
+}
+
+/* ==================== 第一幕：六阶黄铜棘轮对决台 ==================== */
+.ratchet-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.ratchet-stage[hidden],
+.wax-prep-stage[hidden],
+.execution-stage[hidden] {
+  display: none !important;
+}
+
+.duel-command-card,
+.ratchet-tower-card {
+  background: linear-gradient(168deg, rgba(22, 17, 32, 0.92), rgba(11, 9, 18, 0.96));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-salon);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+}
+
+.plaque-eyebrow {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--gold-300);
+  text-transform: uppercase;
+}
+.plaque-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.plaque-heading {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-100);
+  letter-spacing: 0.08em;
+}
+
+.base-contract-plaque {
+  background: rgba(8, 6, 14, 0.66);
+  border: 1px solid rgba(212, 175, 106, 0.24);
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+.base-target-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.target-pill {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: rgba(212, 175, 106, 0.07);
+  border: 1px solid rgba(212, 175, 106, 0.24);
+  text-align: center;
+}
+.t-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ivory-muted);
+  margin-bottom: 3px;
+}
+.t-val {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+
+.active-notch-preview {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(196, 54, 86, 0.16), rgba(212, 175, 106, 0.1));
+  border: 1px solid rgba(239, 89, 121, 0.35);
+}
+.anp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.anp-tier {
+  font-weight: 700;
+  color: var(--gold-200);
+}
+.anp-stakes {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.2);
+  border: 1px solid var(--gold-300);
+  color: var(--gold-100);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.anp-detail {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ivory);
+  line-height: 1.5;
+}
+
+/* 吹牛抉择框 */
+.bluff-duel-box {
+  background: rgba(12, 9, 20, 0.8);
+  border: 1px solid rgba(212, 175, 106, 0.32);
+  border-radius: 18px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.boaster-line {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--gold-300);
+}
+.b-tag {
+  display: block;
+  font-size: 11px;
+  color: var(--ivory-muted);
+  margin-bottom: 2px;
+}
+.b-text {
+  font-size: 14px;
+  color: var(--ivory);
+}
+.b-text strong { color: var(--gold-100); }
+
+.decider-banner {
+  text-align: center;
+  padding: 6px 4px;
+}
+.d-eyebrow {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: #ff9fb3;
+}
+.d-headline {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ivory);
+  margin: 4px 0 6px;
+}
+.d-headline strong {
+  color: var(--gold-100);
+  padding: 0 4px;
+  text-decoration: underline;
+  text-decoration-color: rgba(212, 175, 106, 0.55);
+  text-underline-offset: 4px;
+}
+.d-sub {
+  font-size: 12.5px;
+  color: var(--ivory-dim);
+  line-height: 1.55;
+}
+
+.duel-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.duel-cta-stack .btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 15.5px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.btn-gavel-slam.slamming .gavel-svg {
+  animation: gavelStrike 0.36s var(--ease-luxury);
+}
+@keyframes gavelStrike {
+  0% { transform: rotate(28deg) scale(1.18); }
+  55% { transform: rotate(-34deg) scale(1.22); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* 六阶机械黄铜棘轮塔 */
+.tower-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tower-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.ember-level-badge {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.14);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-100);
+}
+
+.ratchet-mechanism {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  flex: 1;
+}
+
+/* 左侧机械黄铜滑轨与棘轮扳手 */
+.brass-rail-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 0;
+}
+.brass-rail-groove {
+  position: relative;
+  width: 14px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0b0810, #1f1728, #0b0810);
+  border: 1.5px solid rgba(212, 175, 106, 0.42);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+.brass-ember-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(0deg, #2ea87e 0%, #d4af6a 45%, #ef5979 100%);
+  box-shadow: 0 0 18px rgba(239, 89, 121, 0.8);
+  transition: height 0.36s var(--ease-luxury);
+}
+
+.brass-lever-knob {
+  position: absolute;
+  left: 50%;
+  bottom: var(--lever-bottom, 8.33%);
+  transform: translate(-50%, 50%);
+  width: 40px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff5d8 0%, #d9b166 52%, #7f5a1d 100%);
+  border: 1.5px solid #fff8e6;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75), 0 0 20px rgba(237, 212, 155, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: bottom 0.38s cubic-bezier(0.28, 1.26, 0.46, 1);
+  z-index: 4;
+}
+.knob-grip {
+  width: 22px;
+  height: 4px;
+  border-top: 1px solid rgba(56, 36, 8, 0.65);
+  border-bottom: 1px solid rgba(56, 36, 8, 0.65);
+}
+
+/* 右侧 6 阶档位卡槽 */
+.ratchet-notches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  justify-content: space-between;
+}
+
+.notch-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(9, 7, 15, 0.72);
+  border: 1px solid rgba(212, 175, 106, 0.18);
+  transition: transform 0.22s var(--ease-luxury), border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  min-width: 0;
+}
+.notch-plate.next-clickable {
+  cursor: pointer;
+  border-style: dashed;
+  border-color: rgba(237, 212, 155, 0.46);
+}
+.notch-plate.next-clickable:hover {
+  transform: translateX(3px);
+  background: rgba(212, 175, 106, 0.1);
+}
+.notch-plate.passed {
+  border-color: rgba(212, 175, 106, 0.32);
+  background: rgba(212, 175, 106, 0.06);
+}
+.notch-plate.active {
+  border-color: #fff0c7;
+  background: linear-gradient(135deg, rgba(212, 175, 106, 0.26), rgba(196, 54, 86, 0.22));
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 106, 0.32);
+  transform: scale(1.015);
+}
+.notch-plate.active.devil-max {
+  background: linear-gradient(135deg, rgba(196, 42, 72, 0.42), rgba(212, 154, 68, 0.28));
+  border-color: #ffb8c9;
+  box-shadow: 0 0 32px rgba(239, 89, 121, 0.55);
+}
+
+.notch-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.notch-roman {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(212, 175, 106, 0.12);
+  border: 1px solid rgba(212, 175, 106, 0.34);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--gold-100);
+  flex-shrink: 0;
+}
+.notch-plate.active .notch-roman {
+  background: linear-gradient(135deg, #faecc2, #c99d4c);
+  color: #191105;
+  border-color: #fff8e6;
+}
+.notch-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.notch-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ivory);
+  line-height: 1.25;
+}
+.notch-plate.active .notch-title { color: #fff8e8; }
+.notch-sub {
+  font-size: 11.5px;
+  color: var(--ivory-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notch-plate.active .notch-sub { color: var(--gold-100); }
+
+.notch-crowns-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(10, 8, 15, 0.65);
+  border: 1px solid rgba(212, 175, 106, 0.32);
+  color: var(--gold-200);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.notch-crowns-badge svg { width: 13px; height: 13px; }
+
+/* ==================== 第二幕 A：火漆禁语密函暗封台 ==================== */
+.wax-prep-card {
+  background: linear-gradient(168deg, rgba(24, 17, 34, 0.94), rgba(11, 9, 18, 0.97));
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-salon);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wax-prep-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wax-seal-crest {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(196, 54, 86, 0.45));
+}
+.wax-prep-copy {
+  flex: 1;
+  min-width: 210px;
+}
+.wax-prep-copy h2 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.wax-prep-copy p {
+  font-size: 12.5px;
+  color: #ffb8c8;
+  margin-top: 2px;
+}
+
+.selected-seals-tray {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.seal-draft-slot {
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: rgba(10, 8, 16, 0.72);
+  border: 1px solid rgba(212, 175, 106, 0.25);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.seal-draft-slot.active {
+  border-color: #f3c677;
+  background: linear-gradient(145deg, rgba(196, 54, 86, 0.2), rgba(212, 175, 106, 0.12));
+  box-shadow: 0 0 0 1px rgba(243, 198, 119, 0.32);
+}
+.slot-badge {
+  display: block;
+  font-size: 11px;
+  color: var(--gold-300);
+  margin-bottom: 5px;
+}
+.slot-phrase {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  color: var(--ivory);
+  line-height: 1.4;
+}
+
+.custom-taboo-bar {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.custom-taboo-bar input { flex: 1; min-width: 0; }
+
+.preset-cat-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.cat-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ivory-dim);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cat-pill.active {
+  background: rgba(212, 175, 106, 0.18);
+  border-color: var(--gold-300);
+  color: var(--gold-100);
+  font-weight: 600;
+}
+
+.taboo-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.taboo-preset-btn {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(212, 175, 106, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ivory-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.taboo-preset-btn:hover {
+  border-color: rgba(212, 175, 106, 0.45);
+  background: rgba(212, 175, 106, 0.1);
+  color: var(--ivory);
+}
+.taboo-preset-btn.picked {
+  border-color: rgba(239, 89, 121, 0.6);
+  background: rgba(196, 54, 86, 0.2);
+  color: #ffe2e9;
+}
+
+.wax-prep-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.wax-prep-footer .btn {
+  width: min(520px, 100%);
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* ==================== 第二幕 B：入瓮行刑 & 火漆碎裂处刑场 ==================== */
+.execution-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  gap: 22px;
+  align-items: start;
+}
+.execution-stage.no-wax-layout {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+}
+
+.exec-chrono-panel,
+.exec-envelopes-panel {
+  background: linear-gradient(168deg, rgba(22, 17, 32, 0.94), rgba(11, 9, 18, 0.97));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-salon);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.exec-contract-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exec-notch-tag {
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(196, 54, 86, 0.22);
+  border: 1px solid rgba(239, 89, 121, 0.48);
+  color: #ffc2d0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.exec-stake-tag {
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.18);
+  border: 1px solid var(--gold-300);
+  color: var(--gold-100);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.exec-roles-title {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--gold-100);
+  text-align: center;
+}
+
+.exec-rx-card {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(8, 6, 14, 0.68);
+  border: 1px solid rgba(212, 175, 106, 0.26);
+  text-align: center;
+}
+.exec-rx-main {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ivory);
+}
+.exec-rx-extra {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--gold-200);
+  line-height: 1.55;
+}
+
+.exec-ring-wrap {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  margin: 4px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.exec-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.exec-arc {
+  fill: none;
+  stroke: url(#exGoldGrad);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+.exec-ring-center {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.exec-digits {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  background: linear-gradient(180deg, #fffaf0 0%, #e7c888 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.exec-status-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ivory-dim);
+}
+
+.exec-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.exec-controls #btn-bankrupt {
+  width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+  min-height: 50px;
+}
+.exec-sub-btns {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 火漆禁语密函双卡矩阵 */
+.envelopes-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.envelopes-head h3 {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.wax-rule-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(196, 54, 86, 0.18);
+  border: 1px solid rgba(239, 89, 121, 0.4);
+  color: #ffc2d0;
+}
+
+.wax-envelopes-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wax-envelope-card {
+  position: relative;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.12), transparent 62%),
+    linear-gradient(160deg, #1e1628 0%, #110d19 100%);
+  border: 1px solid rgba(212, 175, 106, 0.36);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 0 0 4px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.25s ease;
+}
+.wax-envelope-card.shattered {
+  border-color: rgba(248, 108, 138, 0.85);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(196, 54, 86, 0.28), transparent 68%),
+    linear-gradient(160deg, #2b101b 0%, #130910 100%);
+  animation: sealCrackShake 0.45s var(--ease-luxury);
+}
+@keyframes sealCrackShake {
+  0% { transform: scale(1.03) rotate(-1deg); }
+  35% { transform: scale(0.98) rotate(1.2deg); }
+  70% { transform: scale(1.01) rotate(-0.5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.env-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.env-title {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--gold-100);
+}
+.env-timestamp {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.12);
+  border: 1px solid rgba(212, 175, 106, 0.32);
+  color: var(--gold-200);
+}
+
+.env-center-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(7, 5, 12, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wax-medallion {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(176, 28, 60, 0.55));
+}
+.wax-medallion svg { width: 100%; height: 100%; }
+
+.env-secret-box {
+  flex: 1;
+  min-width: 0;
+}
+.env-masked-hint {
+  font-size: 13px;
+  color: var(--ivory-muted);
+  line-height: 1.55;
+}
+.env-peek-whisper {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--gold-200);
+  line-height: 1.5;
+}
+.env-revealed-sin {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #ffe6ec;
+  line-height: 1.45;
+}
+.env-penalty-stamp {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--gold-200);
+}
+
+.env-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-peek-seal {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.btn-shatter-seal {
+  flex: 1;
+  min-width: 170px;
+}
+
+/* ==================== 移动端响应式精修 (<= 959px & 390x844) ==================== */
+@media (max-width: 959px) {
+  .salon-nav-bar { margin-bottom: 14px; }
+  .nav-chapter-pill { display: none; }
+  .btn-back-lobby { padding: 7px 12px; font-size: 12px; }
+
+  .option-cards.cols-3 {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .setup-actions #btn-start {
+    flex: 1;
+    width: 100%;
+  }
+
+  .auction-workspace {
+    padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+
+  .crown-scoreboard {
+    grid-template-columns: 1fr;
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .contender-box,
+  .contender-box.right {
+    flex-direction: row;
+    text-align: left;
+  }
+  .scoreboard-center-seal {
+    flex-direction: row;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 6px 4px;
+  }
+
+  .ratchet-stage,
+  .execution-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .duel-command-card,
+  .ratchet-tower-card,
+  .wax-prep-card,
+  .exec-chrono-panel,
+  .exec-envelopes-panel {
+    padding: 16px 14px;
+    border-radius: 20px;
+  }
+
+  .ratchet-mechanism {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .brass-lever-knob {
+    width: 30px;
+    height: 22px;
+  }
+  .notch-plate {
+    padding: 10px 10px;
+  }
+  .notch-title {
+    font-size: 13.5px;
+  }
+
+  .selected-seals-tray,
+  .taboo-presets-grid {
+    grid-template-columns: 1fr;
+  }
+  .custom-taboo-bar {
+    flex-direction: column;
+  }
+
+  .exec-sub-btns .btn {
+    flex: 1;
+  }
+}

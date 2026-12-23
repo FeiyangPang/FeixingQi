@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>礼尚往来 · 双生黄铜天平 — 金羽秘境</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.65'/%3E%3Cline x1='32' y1='14' x2='32' y2='48' stroke='%23edd49b' stroke-width='2.4'/%3E%3Cline x1='20' y1='48' x2='44' y2='48' stroke='%23edd49b' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='14' y1='22' x2='50' y2='18' stroke='%23fbf1d8' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9 34h10l-5-12-5 12z' fill='%23d4af6a'/%3E%3Cpath d='M45 30h10l-5-12-5 12z' fill='%23e2a447'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="tier-ambient-0">
+
+<!-- 氛围背景层 -->
+<div id="bg-decor" aria-hidden="true">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="silk-grain"></div>
+</div>
+
+<!-- ========== 设置界面：双生黄铜天平陈设厅 ========== -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-shell">
+    <nav class="salon-top-nav" aria-label="返回导航">
+      <a href="../../index.html" class="btn-back-lobby">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>沙龙总厅</span>
+      </a>
+      <div class="top-nav-right">
+        <span class="chapter-pill">CHAPITRE V · SWITCH BALANCE</span>
+        <button id="btn-sound-setup" class="btn btn-icon btn-sound-toggle" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <header class="hero-masthead">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 26H42" stroke="url(#scLineL)" stroke-width="1.1"/>
+          <path d="M98 26H132" stroke="url(#scLineR)" stroke-width="1.1"/>
+          <line x1="70" y1="10" x2="70" y2="43" stroke="#edd49b" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M56 43H84" stroke="#d4af6a" stroke-width="2" stroke-linecap="round"/>
+          <line x1="48" y1="17" x2="92" y2="14" stroke="#fbf1d8" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="70" cy="15.5" r="2.6" fill="#fbf1d8"/>
+          <path d="M48 17L43 31H53L48 17Z" stroke="#d4af6a" stroke-width="1.2" fill="rgba(212,175,106,0.18)"/>
+          <path d="M92 14L87 28H97L92 14Z" stroke="#d4af6a" stroke-width="1.2" fill="rgba(226,164,71,0.22)"/>
+          <defs>
+            <linearGradient id="scLineL" x1="8" y1="26" x2="42" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="scLineR" x1="98" y1="26" x2="132" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="hero-eyebrow">LA PLUME D'OR · THE TWIN BRASS SCALE</div>
+      <h1 class="game-title">礼尚往来</h1>
+      <p class="game-title-sub">双生黄铜天平</p>
+      <p class="subtitle">「我摆筹码 · 你先挑盘」—— 想独吞胜利皇冠，就看你敢往盘里垫多狠的刑牌</p>
+    </header>
+
+    <div class="setup-grid">
+      <main class="setup-main">
+        <!-- 01 博弈双方席位 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">01</span>
+            <div class="card-head-body">
+              <div class="card-title-row">
+                <h2>天平博弈席位</h2>
+                <button id="btn-swap-names" class="btn-ghost-mini" type="button">互换先手</button>
+              </div>
+              <p class="card-sub">每轮严格交替担任「调配师（分盘设局）」与「先选者（优先挑盘）」，攻守绝对公平</p>
+            </div>
+          </div>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="input-player-a">博弈方甲 <span class="label-note">奇数轮调配师 · 偶数轮先选者</span></label>
+              <input type="text" id="input-player-a" placeholder="默认：宝贝" maxlength="10" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-player-b">博弈方乙 <span class="label-note">奇数轮先选者 · 偶数轮调配师</span></label>
+              <input type="text" id="input-player-b" placeholder="默认：主人" maxlength="10" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 轮数与烈度 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">02</span>
+            <div>
+              <h2>博弈轮数与砝码烈度</h2>
+              <p class="card-sub">联动沙龙全局器具库、姿态库与禁区档案，智能生成零物理冲突的挠痒砝码</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>总博弈轮数 <span class="label-note">偶数局制，确保双方分盘次数完全相等</span></label>
+            <div class="option-cards three-col" id="rounds-selector" role="radiogroup" aria-label="总轮数">
+              <button type="button" class="opt-card compact" data-rounds="4" role="radio" aria-checked="false">
+                <strong class="opt-num">4 轮</strong>
+                <span>速战破冰</span>
+              </button>
+              <button type="button" class="opt-card compact active" data-rounds="6" role="radio" aria-checked="true">
+                <strong class="opt-num">6 轮</strong>
+                <span>标准博弈</span>
+              </button>
+              <button type="button" class="opt-card compact" data-rounds="8" role="radio" aria-checked="false">
+                <strong class="opt-num">8 轮</strong>
+                <span>酣战攻防</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top:18px;">
+            <label>刑牌烈度档位</label>
+            <div class="option-cards three-col" id="tier-selector" role="radiogroup" aria-label="刑牌烈度">
+              <button type="button" class="opt-card compact" data-tier="0" role="radio" aria-checked="false">
+                <strong class="opt-tier t-gentle">温柔破冰</strong>
+                <span>轻羽指尖 · 15~30秒</span>
+              </button>
+              <button type="button" class="opt-card compact active" data-tier="1" role="radio" aria-checked="true">
+                <strong class="opt-tier t-std">标准博弈</strong>
+                <span>均衡器具 · 25~50秒</span>
+              </button>
+              <button type="button" class="opt-card compact" data-tier="2" role="radio" aria-checked="false">
+                <strong class="opt-tier t-cruel">残忍升温</strong>
+                <span>高危极刑 · 40~75秒</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="toggle-stack">
+            <label class="lux-toggle">
+              <input type="checkbox" id="input-blind-weight" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>启用「火漆盲盒砝码」（每轮可暗扣 1 张牌背朝上）</strong>
+                <span>调配师每轮可将任意 1 张皇冠或极刑牌盖上火漆暗印——虚张声势吓退对方，还是藏宝翻车自食其果？</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 03 终局大奖 -->
+        <section class="atelier-card">
+          <div class="card-head">
+            <span class="card-num">03</span>
+            <div>
+              <h2>皇冠胜者犒赏</h2>
+              <p class="card-sub">全部轮次结束后统计双方「胜利皇冠」总数；若平冠则触发 20 秒生死加赛！</p>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="input-win-reward">终局赢家大奖 <span class="label-note">败方须无条件兑现</span></label>
+            <input type="text" id="input-win-reward" maxlength="80" value="对方请客大餐一顿" placeholder="默认：对方请客大餐一顿">
+          </div>
+        </section>
+
+        <!-- 04 天平博弈法则 -->
+        <details class="atelier-card rules-accordion">
+          <summary class="card-head accordion-summary">
+            <span class="card-num">04</span>
+            <div>
+              <h2>双生天平人性博弈法则</h2>
+              <p class="card-sub">展开查阅「分蛋糕博弈」核心心法、火漆诈唬与护盾机制</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="rules-box">
+            <ul>
+              <li><b>第一步 · 调配师摆盘</b>：系统每轮生成 5 枚筹码（含 1~3 枚<b>胜利皇冠</b>、2~3 张<b>姿势×部位×器具×秒数</b>挠痒刑牌，偶现<b>免罚护盾</b>或<b>真言拷问牌</b>）。调配师将其自由分配至左托盘（盘 I）与右托盘（盘 II），每盘至少 1 枚，且可将最多 1 张牌翻面扣为<b>「火漆盲盒牌」</b>。</li>
+              <li><b>第二步 · 先选者优先挑盘</b>：另一位玩家审视天平倾斜角度、明牌收益与盲盒悬念，<b>优先挑走其中一盘</b>；<b>调配师必须全盘吃下剩下的那一盘！</b></li>
+              <li><b>第三步 · 揭印与双盘交割</b>：火漆盲盒当场揭晓！双方各自收下盘中的皇冠与护盾，随后依次执行各自盘中的挠痒刑牌与拷问牌（由对方担任施刑官，内置精密圆环计时器；持有免罚护盾者可当场碎盾免除任意一刑）。</li>
+              <li><b>终局裁决</b>：全轮次战罢，<b>胜利皇冠总数最高者夺冠</b>；若皇冠数打平，当场开启 <b>20 秒生死定力决胜局</b>一锤定音！</li>
+            </ul>
+          </div>
+        </details>
+      </main>
+
+      <!-- 右侧概览台 -->
+      <aside class="setup-aside">
+        <div class="salon-summary-card">
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="summary-eyebrow">SCALE BRIEFING</div>
+          <h3 class="summary-title">天平陈设概览</h3>
+          <div class="summary-roster">
+            <div class="roster-pill">
+              <span class="roster-role">首轮调配师</span>
+              <strong id="sum-player-a">宝贝</strong>
+            </div>
+            <span class="roster-amp">&amp;</span>
+            <div class="roster-pill">
+              <span class="roster-role">首轮先选者</span>
+              <strong id="sum-player-b">主人</strong>
+            </div>
+          </div>
+          <dl class="summary-metrics">
+            <div><dt>博弈局制</dt><dd id="sum-rounds">6 轮 · 攻守交替</dd></div>
+            <div><dt>筹码烈度</dt><dd id="sum-tier">标准博弈</dd></div>
+            <div><dt>火漆诈唬</dt><dd id="sum-blind">每轮可暗扣 1 张</dd></div>
+            <div><dt>桂冠犒赏</dt><dd id="sum-reward">对方请客大餐一顿</dd></div>
+          </dl>
+          <p class="summary-whisper">把皇冠留给自己盘，就得往里面塞足以吓退对方的狠活——可万一对方偏偏硬接呢？</p>
+        </div>
+
+        <div class="setup-actions single-action">
+          <button id="btn-start" class="btn btn-gold btn-big" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="20"/><line x1="7" y1="20" x2="17" y2="20"/><line x1="4" y1="7" x2="20" y2="7"/><path d="M4 7l-2 6h4l-2-6zM20 7l-2 6h4l-2-6z"/></svg>
+            <span>架设天平 · 开启博弈</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 游戏界面：物理黄铜天平博弈台 ========== -->
+<div id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="header-main">
+      <div class="header-brand">
+        <a href="../../index.html" class="btn-back-lobby compact" title="返回沙龙总厅">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          <span>沙龙总厅</span>
+        </a>
+        <div class="brand-text">
+          <span class="header-title">双生黄铜天平</span>
+          <span id="header-round-sub" class="header-players">第 1 / 6 轮</span>
+        </div>
+      </div>
+
+      <div class="header-center-badges">
+        <span id="score-a-badge" class="lux-badge score-pill-a">宝贝 · 冠 0 盾 0</span>
+        <span id="step-badge" class="lux-badge badge-posture">步骤 I · 调配师摆盘</span>
+        <span id="score-b-badge" class="lux-badge score-pill-b">主人 · 冠 0 盾 0</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-back-setup" class="btn btn-outline btn-small" type="button" title="返回陈设厅">重设</button>
+        <button id="btn-sound" class="btn btn-icon btn-sound-toggle" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scale-arena">
+    <!-- 顶部轮次角色与操作提示带 -->
+    <section class="role-command-strip">
+      <div class="role-copy">
+        <div class="role-chips-row">
+          <span class="role-chip divider-chip">调配师：<b id="hud-divider">宝贝</b></span>
+          <span class="role-arrow">→</span>
+          <span class="role-chip chooser-chip">先选者：<b id="hud-chooser">主人</b></span>
+        </div>
+        <h2 id="prompt-headline">请调配师将 5 枚筹码分配至左右托盘</h2>
+        <p id="prompt-sub">左右每盘至少放入 1 枚筹码；点击已入盘筹码上的「火漆暗扣」可翻转 1 张作为神秘盲盒诈唬对方。</p>
+      </div>
+      <div id="step-top-actions" class="step-top-actions"></div>
+    </section>
+
+    <!-- 视觉核心：物理动态倾斜双生黄铜天平 SVG -->
+    <section class="brass-scale-stage" aria-label="双生黄铜天平实时力学仪">
+      <div class="scale-readout left-readout">
+        <span class="pan-roman">PAN I · 左托盘</span>
+        <strong id="left-weight-label">0 g · 0 枚</strong>
+      </div>
+
+      <div class="scale-svg-wrap">
+        <svg id="brass-scale-svg" viewBox="0 0 680 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="brassPillar" x1="316" y1="40" x2="364" y2="240" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff4d4"/>
+              <stop offset="38%" stop-color="#d4af6a"/>
+              <stop offset="75%" stop-color="#7f5c20"/>
+              <stop offset="100%" stop-color="#cba258"/>
+            </linearGradient>
+            <linearGradient id="brassBeam" x1="120" y1="48" x2="560" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c99c4a"/>
+              <stop offset="25%" stop-color="#fbf0d5"/>
+              <stop offset="50%" stop-color="#d4af6a"/>
+              <stop offset="75%" stop-color="#fbf0d5"/>
+              <stop offset="100%" stop-color="#9e742b"/>
+            </linearGradient>
+            <linearGradient id="brassDish" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fae9be"/>
+              <stop offset="52%" stop-color="#c89e51"/>
+              <stop offset="100%" stop-color="#6c4d19"/>
+            </linearGradient>
+            <radialGradient id="scaleHalo" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#d4af6a" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#09080d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 背景光晕与刻度弧 -->
+          <ellipse cx="340" cy="126" rx="290" ry="108" fill="url(#scaleHalo)"/>
+          <path d="M294 94 A 58 58 0 0 0 386 94" stroke="rgba(212,175,106,0.34)" stroke-width="1.2" stroke-dasharray="2.5 3.5"/>
+          <line x1="340" y1="86" x2="340" y2="106" stroke="rgba(251,241,216,0.5)" stroke-width="1.3"/>
+
+          <!-- 雕花黄铜底座与立柱 -->
+          <path d="M256 238H424L406 223H274L256 238Z" fill="url(#brassPillar)" stroke="#fbf1d8" stroke-opacity="0.45"/>
+          <rect x="292" y="213" width="96" height="11" rx="4" fill="url(#brassPillar)" stroke="#edd49b" stroke-width="0.9"/>
+          <path d="M331 58H349L356 213H324L331 58Z" fill="url(#brassPillar)" stroke="#edd49b" stroke-width="0.9"/>
+          <circle cx="340" cy="136" r="11" fill="#171222" stroke="#edd49b" stroke-width="1.4"/>
+          <circle cx="340" cy="136" r="4" fill="#d4af6a"/>
+
+          <!-- 动态旋转横梁组 (支点 340, 58，臂长 200 -> 左钩 140,58 / 右钩 540,58) -->
+          <g id="scale-beam-group">
+            <!-- 平衡指针 -->
+            <path d="M340 24L345 58L340 99L335 58Z" fill="url(#brassBeam)" stroke="#fff4d4" stroke-width="0.8"/>
+            <!-- 主横梁 -->
+            <path d="M132 58C178 49 266 51 340 51C414 51 502 49 548 58C502 65 414 64 340 64C266 64 178 65 132 58Z" fill="url(#brassBeam)" stroke="#fff6de" stroke-width="1"/>
+            <!-- 左右挂环 -->
+            <circle cx="140" cy="58" r="6" fill="#181322" stroke="#fbf1d8" stroke-width="1.8"/>
+            <circle cx="540" cy="58" r="6" fill="#181322" stroke="#fbf1d8" stroke-width="1.8"/>
+          </g>
+
+          <!-- 支点宝石轴承盖 -->
+          <circle cx="340" cy="58" r="11" fill="#1c1528" stroke="#fbf1d8" stroke-width="2"/>
+          <circle cx="340" cy="58" r="4.5" fill="#e2a447"/>
+
+          <!-- 左托盘悬挂组（随左挂环平滑升降且永远保持水平） -->
+          <g id="scale-pan-left">
+            <line x1="140" y1="62" x2="88" y2="164" stroke="#d4af6a" stroke-width="1.35" stroke-dasharray="3 2"/>
+            <line x1="140" y1="62" x2="140" y2="164" stroke="#edd49b" stroke-width="1.15" stroke-opacity="0.7"/>
+            <line x1="140" y1="62" x2="192" y2="164" stroke="#d4af6a" stroke-width="1.35" stroke-dasharray="3 2"/>
+            <!-- 托盘内砝码剪影挂载点 -->
+            <g id="svg-weights-left"></g>
+            <!-- 黄铜秤盘 -->
+            <path d="M72 164H208C202 181 178 190 140 190C102 190 78 181 72 164Z" fill="url(#brassDish)" stroke="#fff3d1" stroke-width="1.2"/>
+            <ellipse cx="140" cy="164" rx="68" ry="6.5" fill="rgba(255,244,212,0.28)" stroke="#fbf1d8" stroke-width="1"/>
+            <text x="140" y="182" text-anchor="middle" fill="#1b1205" font-family="Cormorant Garamond, serif" font-weight="700" font-size="12" letter-spacing="2">PAN I</text>
+          </g>
+
+          <!-- 右托盘悬挂组（随右挂环平滑升降且永远保持水平） -->
+          <g id="scale-pan-right">
+            <line x1="540" y1="62" x2="488" y2="164" stroke="#d4af6a" stroke-width="1.35" stroke-dasharray="3 2"/>
+            <line x1="540" y1="62" x2="540" y2="164" stroke="#edd49b" stroke-width="1.15" stroke-opacity="0.7"/>
+            <line x1="540" y1="62" x2="592" y2="164" stroke="#d4af6a" stroke-width="1.35" stroke-dasharray="3 2"/>
+            <!-- 托盘内砝码剪影挂载点 -->
+            <g id="svg-weights-right"></g>
+            <!-- 黄铜秤盘 -->
+            <path d="M472 164H608C602 181 578 190 540 190C502 190 478 181 472 164Z" fill="url(#brassDish)" stroke="#fff3d1" stroke-width="1.2"/>
+            <ellipse cx="540" cy="164" rx="68" ry="6.5" fill="rgba(255,244,212,0.28)" stroke="#fbf1d8" stroke-width="1"/>
+            <text x="540" y="182" text-anchor="middle" fill="#1b1205" font-family="Cormorant Garamond, serif" font-weight="700" font-size="12" letter-spacing="2">PAN II</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="scale-readout right-readout">
+        <span class="pan-roman">PAN II · 右托盘</span>
+        <strong id="right-weight-label">0 g · 0 枚</strong>
+      </div>
+    </section>
+
+    <!-- 待分配筹码池（仅步骤 I 显示） -->
+    <section id="pool-tray-section" class="pool-tray-section">
+      <div class="tray-header">
+        <div>
+          <h3>本轮待入盘筹码匣 <span id="pool-count-pill" class="count-pill">剩余 5 枚</span></h3>
+          <p>请将下方全部筹码分配至左托盘（盘 I）或右托盘（盘 II）</p>
+        </div>
+        <div class="tray-quick-btns">
+          <button id="btn-auto-split" class="btn btn-outline btn-small" type="button">智能均分起手</button>
+          <button id="btn-reset-split" class="btn btn-ghost-mini" type="button">全部收回筹码匣</button>
+        </div>
+      </div>
+      <div id="unassigned-pool" class="cards-pool-grid"></div>
+    </section>
+
+    <!-- 左右双托盘筹码陈列区 -->
+    <section class="dual-pans-grid" id="dual-pans-grid">
+      <!-- 左托盘 盘 I -->
+      <article class="pan-column" id="pan-col-left" data-pan="left">
+        <header class="pan-col-head">
+          <div>
+            <span class="pan-eyebrow">LEFT PLATTER · 盘 I</span>
+            <h3>左托盘筹码 <span id="left-owner-tag" class="pan-owner-tag" hidden></span></h3>
+          </div>
+          <span id="left-summary-pill" class="count-pill">0 枚</span>
+        </header>
+        <div id="left-pan-cards" class="pan-cards-stack"></div>
+        <footer id="left-pan-footer" class="pan-col-footer" hidden>
+          <button id="btn-choose-left" class="btn btn-gold btn-big pan-choose-btn" type="button">
+            <span>先选者择取 · 左托盘（盘 I）</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- 右托盘 盘 II -->
+      <article class="pan-column" id="pan-col-right" data-pan="right">
+        <header class="pan-col-head">
+          <div>
+            <span class="pan-eyebrow">RIGHT PLATTER · 盘 II</span>
+            <h3>右托盘筹码 <span id="right-owner-tag" class="pan-owner-tag" hidden></span></h3>
+          </div>
+          <span id="right-summary-pill" class="count-pill">0 枚</span>
+        </header>
+        <div id="right-pan-cards" class="pan-cards-stack"></div>
+        <footer id="right-pan-footer" class="pan-col-footer" hidden>
+          <button id="btn-choose-right" class="btn btn-gold btn-big pan-choose-btn" type="button">
+            <span>先选者择取 · 右托盘（盘 II）</span>
+          </button>
+        </footer>
+      </article>
+    </section>
+
+    <!-- 步骤 I 底部落槌定盘栏 -->
+    <section id="divider-lock-bar" class="divider-lock-bar">
+      <p id="lock-hint-text" class="lock-hint-text">请将筹码匣内全部 5 枚筹码放入左右托盘（每盘至少 1 枚）。</p>
+      <button id="btn-lock-pans" class="btn btn-gold btn-big" type="button" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-8 8-6-6 8-8z"/><path d="M4 20h16"/></svg>
+        <span>落槌定盘 · 请先选者挑盘</span>
+      </button>
+    </section>
+
+    <!-- 步骤 III：火漆揭秘与双盘行刑交割台 -->
+    <section id="execution-ledger" class="execution-ledger" hidden>
+      <div id="bluff-reveal-banner" class="bluff-reveal-banner" hidden></div>
+
+      <div class="ledger-head">
+        <div>
+          <span class="stage-eyebrow">DUAL EXECUTION LEDGER · 本轮双盘交割单</span>
+          <h3>皇冠已入账 · 请依次交割双盘刑罚</h3>
+        </div>
+        <span id="ledger-progress-pill" class="count-pill">待交割 0 项</span>
+      </div>
+
+      <div id="execution-queue-list" class="execution-queue-list"></div>
+
+      <div class="ledger-footer">
+        <button id="btn-next-round" class="btn btn-gold btn-big" type="button" disabled>
+          <span id="next-round-label">全部交割完毕后进入下一轮 →</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 弹窗与礼花层 -->
+<div id="modal-overlay" class="modal-overlay">
+  <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+</div>
+<canvas id="confetti-canvas"></canvas>
+
+<script src="../../shared/audio-fx.js?v=1"></script>
+<script src="../../shared/profile-store.js?v=1"></script>
+<script src="../../shared/biomech-engine.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
