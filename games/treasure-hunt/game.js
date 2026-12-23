@@ -1,12 +1,17 @@
 "use strict";
 
 /* ==========================================================================
- *  暗棋寻宝 · 双人秘境布阵 (La Plume d'Or · Edition VII)
- *  双幕丝绒珠宝暗匣：背屏埋钥设套写挑衅密笺 × 零算术冷暖色温罗盘寻宝
+ *  寻宝 (games/treasure-hunt/game.js)
+ *  1 个宝藏 + 3/4 个陷阱 · 烫/热/凉/冰距离提示 · 两轮比步数
  * ========================================================================== */
 
 (function () {
   const SLUG = "treasure-hunt";
+  const DEFAULT_REWARD = "被请客吃饭一次";
+  const LEGACY_DEFAULT_REWARDS = new Set(["对方请客大餐一顿", "忍笑通关：对方请客大餐一顿"]);
+  const ROW_LETTERS = ["A", "B", "C", "D", "E"];
+  const TICKLE_DUR_POOL = [30, 45, 60];
+
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
@@ -22,111 +27,140 @@
     fanfare: () => {},
     magic: () => {},
     tone: () => {},
-    toggle() { this.enabled = !this.enabled; return this.enabled; },
+    toggle() {
+      this.enabled = !this.enabled;
+      return this.enabled;
+    },
   };
-  const haptic = LP.haptic || ((p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} });
+  const haptic = (p) => {
+    try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      if (typeof LP.haptic === "function") LP.haptic(p);
+      else if (navigator.vibrate) navigator.vibrate(p);
+    } catch (_e) {}
+  };
   const ProfileStore = LP.ProfileStore;
   const Biomech = LP.Biomech;
 
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* ---------------- 精绘高定矢量图标（零廉价 Emoji） ---------------- */
-  const ICONS = {
-    casketClosed: `<svg viewBox="0 0 32 32" fill="none"><rect x="5" y="6" width="22" height="20" rx="4" stroke="#d4af6a" stroke-width="1.3" stroke-opacity="0.72"/><path d="M5 13H27" stroke="#d4af6a" stroke-width="1.1" stroke-opacity="0.5"/><circle cx="16" cy="17.5" r="2.3" fill="#edd49b"/><path d="M15 19L14.3 22.5H17.7L17 19" fill="#edd49b"/></svg>`,
-    flagPin: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" fill="rgba(158,118,235,0.22)" stroke="#d3b8ff" stroke-width="1.5"/><path d="M16 10.5V17.5" stroke="#efe3ff" stroke-width="2.1" stroke-linecap="round"/><circle cx="16" cy="21" r="1.3" fill="#efe3ff"/></svg>`,
-    goldenKey: `<svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="gkG" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8df"/><stop offset="0.5" stop-color="#f0c76e"/><stop offset="1" stop-color="#9e7328"/></linearGradient></defs><circle cx="11.5" cy="11.5" r="5.8" stroke="url(#gkG)" stroke-width="2.4" fill="rgba(255,216,120,0.16)"/><circle cx="11.5" cy="11.5" r="2" fill="#fff4cf"/><path d="M15.8 15.8L25.5 25.5M21 21L24 18M23.8 23.8L26.8 20.8" stroke="url(#gkG)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-    trapFeather: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="#ff8da6" stroke="#ffd5df" stroke-width="1.1"/></svg>`,
-    trapHeavy: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="17" r="7.5" fill="rgba(239,89,121,0.28)" stroke="#ff6d8d" stroke-width="1.8"/><path d="M16 5V9.5M16 24.5V28M5 17H8.5M23.5 17H27M8.5 9.5L11 12M21 22L23.5 24.5M23.5 9.5L21 12M11 22L8.5 24.5" stroke="#ffb3c3" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    trapInterrogate: `<svg viewBox="0 0 32 32" fill="none"><rect x="12" y="6" width="8" height="12" rx="4" fill="rgba(226,164,71,0.25)" stroke="#ffd285" stroke-width="1.7"/><path d="M8.5 14.5A7.5 7.5 0 0 0 23.5 14.5" stroke="#ffd285" stroke-width="1.7" stroke-linecap="round"/><line x1="16" y1="22" x2="16" y2="26.5" stroke="#ffd285" stroke-width="1.7" stroke-linecap="round"/><line x1="12" y1="26.5" x2="20" y2="26.5" stroke="#ffd285" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-    trapFoot: `<svg viewBox="0 0 32 32" fill="none"><rect x="7" y="14" width="18" height="11" rx="2.5" fill="rgba(198,142,255,0.24)" stroke="#debfff" stroke-width="1.7"/><path d="M11 14V10.5A5 5 0 0 1 21 10.5V14" stroke="#debfff" stroke-width="1.7"/><circle cx="16" cy="19.5" r="1.8" fill="#fff"/></svg>`,
-    warmCompass: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10.5" stroke="#ffca68" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="3 2.5"/><path d="M16 5.5L18.6 13.4L26.5 16L18.6 18.6L16 26.5L13.4 18.6L5.5 16L13.4 13.4Z" fill="rgba(255,196,86,0.34)" stroke="#ffe29e" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.3" fill="#fff5d4"/></svg>`,
-    coldCompass: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" stroke="#6aa9f5" stroke-width="1.1" stroke-opacity="0.45"/><path d="M16 7V25M7 16H25M10 10L22 22M22 10L10 22" stroke="#9ec9ff" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.8"/><circle cx="16" cy="16" r="2.4" fill="#101a2e" stroke="#b9d9ff" stroke-width="1.3"/></svg>`,
-    rubyHeart: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5C12 20.5 3.5 15 3.5 8.8C3.5 5.9 5.8 3.8 8.5 3.8C10.2 3.8 11.4 4.7 12 5.8C12.6 4.7 13.8 3.8 15.5 3.8C18.2 3.8 20.5 5.9 20.5 8.8C20.5 15 12 20.5 12 20.5Z" fill="#e64567" stroke="#ffb6c6" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  function setShown(el, show) {
+    if (!el) return;
+    el.hidden = !show;
+    el.style.display = show ? "" : "none";
+  }
+
+  /* ---------------- 关系档位文案与过滤辅助 ---------------- */
+  const RELATION_META = {
+    stranger: { label: "初识", hint: "当前：初识 — 只抽大家都放心的内容。" },
+    friend: { label: "熟人", hint: "当前：熟人 — 多一点熟人之间的问题。" },
+    couple: { label: "情侣", hint: "当前：情侣 — 全部内容都会出现。" },
   };
 
-  /* ---------------- 4 类陷阱风味配置 ---------------- */
-  const TRAP_FLAVORS = {
-    feather: {
-      id: "feather",
-      name: "轻羽陷阱",
-      short: "轻羽",
-      tagCls: "tag-punish",
-      iconKey: "trapFeather",
-      desc: "温柔试探 · 短时轻柔挠痒",
-    },
-    heavy: {
-      id: "heavy",
-      name: "极刑重雷",
-      short: "重雷",
-      tagCls: "tag-danger",
-      iconKey: "trapHeavy",
-      desc: "高危杀招 · 高残忍器具加码行刑",
-    },
-    interrogate: {
-      id: "interrogate",
-      name: "羞耻拷问匣",
-      short: "拷问",
-      tagCls: "tag-interrogate",
-      iconKey: "trapInterrogate",
-      desc: "心跳问答 · 边受 30 秒轻挠边答秘密",
-    },
-    foot: {
-      id: "foot",
-      name: "足底专攻匣",
-      short: "锁足",
-      tagCls: "tag-mystery",
-      iconKey: "trapFoot",
-      desc: "露脚定姿 · 精准锁定脚心敏感区",
-    },
-  };
+  function getRelation() {
+    if (Biomech && typeof Biomech.getRelation === "function") return Biomech.getRelation();
+    if (ProfileStore && typeof ProfileStore.getRelation === "function") return ProfileStore.getRelation();
+    return "stranger";
+  }
 
-  /* ---------------- 8 条坏心眼快捷挑衅密笺 ---------------- */
-  const TAUNT_PRESETS = [
-    "就知道你爱先翻四个角，乖乖伸脚受罚吧~",
-    "钥匙就在旁边哦，可惜你一脚踩空啦！",
-    "猜猜我是故意放中心钓你的，还是反套路？",
-    "别躲！这一匣是我专门为你挑的重料~",
-    "直觉真准——准准地踩进我埋的坑里了！",
-    "想要金钥匙？先老老实实答完拷问再说~",
-    "忍住别笑太大声，后面还有惊喜等着你哦！",
-    "翻这么急干嘛，先把这顿痒刑乖乖受完！",
+  function filterByRelation(list) {
+    if (!Array.isArray(list)) return [];
+    if (Biomech && typeof Biomech.filterByRelation === "function") {
+      return Biomech.filterByRelation(list);
+    }
+    const rel = getRelation();
+    return list.filter((it) => !Array.isArray(it.rel) || !it.rel.length || it.rel.includes(rel));
+  }
+
+  function getPlayerName(role) {
+    if (ProfileStore && typeof ProfileStore.displayName === "function") {
+      return ProfileStore.displayName(role);
+    }
+    return role === "victim" ? "玩家1" : "玩家2";
+  }
+
+  /* ---------------- 真心话清单（§7.1，全部只问不做） ---------------- */
+  const TRUTH_QUESTIONS = [
+    { id: "Q1", text: "你藏东西的时候，最喜欢藏在哪种地方？" },
+    { id: "Q2", text: "你觉得自己最怕痒的地方，我猜得到吗？是哪儿？" },
+    { id: "Q3", text: "你第一次被人挠到笑出眼泪是什么时候？" },
+    { id: "Q4", text: "被挠的时候你会求饶吗？一般说什么？" },
+    { id: "Q5", text: "你最想试但还没试过的工具是什么？" },
+    { id: "Q6", text: "刚才翻格子的时候，你心里是怎么猜的？" },
+    { id: "Q7", text: "你平时是挠别人多，还是被挠多？" },
+    { id: "Q8", text: "有没有哪个部位你嘴上说不怕，其实很怕？" },
+    { id: "Q9", text: "今天到现在，哪一刻你最想逃跑？" },
+    { id: "Q10", text: "你觉得我挠人的手法打几分？满分十分。" },
+    { id: "Q11", text: "你笑得最停不下来的一次，是因为什么？" },
+    { id: "Q12", rel: ["friend", "couple"], text: "你觉得我最怕痒的地方是哪？" },
+    { id: "Q13", rel: ["friend", "couple"], text: "我们一起玩过的游戏里，你最想再来一次的是哪个？" },
+    { id: "Q14", rel: ["friend", "couple"], text: "你有没有故意让着我过？哪一次？" },
+    { id: "Q15", rel: ["friend", "couple"], text: "你觉得我刚才那个陷阱是不是故意针对你的？" },
+    { id: "Q16", rel: ["couple"], text: "你最喜欢我用什么工具挠你？" },
+    { id: "Q17", rel: ["couple"], text: "如果今晚只能挠我一个地方，你选哪？" },
+    { id: "Q18", rel: ["couple"], text: "被我挠的时候，你脑子里在想什么？" },
+    { id: "Q19", rel: ["couple"], text: "我做过哪件小事，让你觉得特别甜？" },
   ];
 
-  const ROW_LETTERS = ["A", "B", "C", "D", "E"];
-  const KEYS_QUOTA = 3;
-  const DEFAULT_ULTIMATE =
-    "认输者将被【彻底拘束】，由赢家任选器具库中的所有道具，不限部位与时长自由行刑，直到满意为止。";
+  /* ---------------- 陷阱纸条预设（§7.2，纯台词） ---------------- */
+  const TAUNT_PRESETS = [
+    { id: "N1", text: "哈哈，踩中了吧！" },
+    { id: "N2", text: "就猜到你会翻这格。" },
+    { id: "N3", text: "宝藏？不在这儿哦。" },
+    { id: "N4", text: "这格是我专门给你留的。" },
+    { id: "N5", text: "别急着走，先笑一会儿。" },
+    { id: "N6", text: "运气不错嘛……才怪。" },
+    { id: "N7", text: "欢迎光临，请把脚伸出来。" },
+    { id: "N8", text: "差一点点，可惜了～" },
+    { id: "N9", rel: ["friend", "couple"], text: "老规矩，不许躲。" },
+    { id: "N10", rel: ["friend", "couple"], text: "你每次都先翻角落，没想到吧？" },
+    { id: "N11", rel: ["friend", "couple"], text: "这次可别装不怕痒。" },
+    { id: "N12", rel: ["friend", "couple"], text: "我太懂你了，认了吧。" },
+    { id: "N13", rel: ["couple"], text: "想你了，所以在这儿等你。" },
+    { id: "N14", rel: ["couple"], text: "抓到你啦，今天别想跑。" },
+    { id: "N15", rel: ["couple"], text: "这格送你，不用谢～" },
+    { id: "N16", rel: ["couple"], text: "你笑起来最好看，来吧。" },
+  ];
 
-  /* ---------------- 全局设置与双幕对局状态 ---------------- */
+  /* ---------------- 矢量图标 ---------------- */
+  const ICONS = {
+    treasure: `<svg viewBox="0 0 32 32" fill="none"><polygon points="16,5 27,13 16,27 5,13" fill="rgba(237,212,155,0.22)" stroke="#f2d48f" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 13H27M16 5L12 13L16 27L20 13L16 5Z" stroke="#fff2cf" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+    tickle: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="rgba(210,90,95,0.3)" stroke="#f39ca0" stroke-width="1.3"/></svg>`,
+    truth: `<svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5C7 6.8 8.3 5.5 10 5.5H22C23.7 5.5 25 6.8 25 8.5V18.5C25 20.2 23.7 21.5 22 21.5H14L9 26V21.5H10C8.3 21.5 7 20.2 7 18.5V8.5Z" fill="rgba(226,164,71,0.22)" stroke="#f2c97d" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 11.5C14 10.3 14.9 9.5 16 9.5C17.1 9.5 18 10.3 18 11.3C18 12.4 16.8 12.8 16.2 13.5C16 13.8 16 14.2 16 14.7" stroke="#fff2cf" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="17.5" r="1.1" fill="#fff2cf"/></svg>`,
+    hintHot: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(232,88,62,0.26)" stroke="#ff7a59" stroke-width="1.7"/><circle cx="16" cy="16" r="4.2" fill="#ff9676"/></svg>`,
+    hintWarm: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(236,154,66,0.22)" stroke="#f5ad58" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="16" cy="16" r="3.6" fill="#ffca80"/></svg>`,
+    hintCool: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(104,174,238,0.18)" stroke="#7cc0f8" stroke-width="1.4"/><path d="M16 9V23M9 16H23" stroke="#aad7ff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    hintCold: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(54,102,188,0.24)" stroke="#5b8ce0" stroke-width="1.4"/><path d="M16 8.5V23.5M8.5 16H23.5M11 11L21 21M21 11L11 21" stroke="#8cb6f8" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  };
+
+  /* ---------------- 配置与对局状态 ---------------- */
   let config = {
-    victim: "宝贝",
-    master: "主人",
-    gameMode: "solo", // "solo" | "duel"
-    gridSize: 5,      // 4 | 5
-    maxHearts: 4,     // 4 | 6
-    winReward: "对方请客大餐一顿",
-    ultimate: DEFAULT_ULTIMATE,
+    victim: "",
+    master: "",
+    relation: "stranger",
+    gameMode: "turns",   // "turns" (轮流藏，比谁快) | "solo" (只让被挠方找)
+    soloSeeker: "victim", // "victim" | "master"
+    gridSize: 5,         // 4 | 5
+    winReward: DEFAULT_REWARD,
   };
 
   let state = {
     active: false,
     over: false,
     busy: false,
-    trapQuota: 7,
-    boards: [],          // solo: [board0], duel: [board0, board1]
-    placingBoardIdx: 0,
-    activeBrush: "key",  // "key" | "trap"
-    defaultFlavor: "feather",
-    defaultNote: TAUNT_PRESETS[0],
-    selectedTrapCoord: null, // { r, c } or null
+    sessionId: 0,
+    firstHiderIdx: 0,    // 双人模式下本局先藏的人（0=玩家1, 1=玩家2），再来一局自动互换
+    roundIdx: 0,         // 0 或 1
+    rounds: [],          // [{ trapperRole, seekerRole, trapperName, seekerName, board, steps, trapsHit }]
+    selectedTrapCoord: null,
     curtainNext: null,
-    turnIdx: 0,          // 当前执铲寻宝方对应的 board index
-    digMode: "dig",      // "dig" | "mark"
+    usedQuestionIds: new Set(),
   };
 
   const rand = (n) => Math.floor(Math.random() * n);
   const pick = (arr) => arr[rand(arr.length)];
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -140,67 +174,118 @@
     return `${ROW_LETTERS[r] || "X"}${c + 1}`;
   }
 
-  /* ---------------- ProfileStore 双向同步 ---------------- */
+  function trapQuotaFor(size) {
+    return size === 4 ? 3 : 4;
+  }
+
+  function soloStepLimitFor(size) {
+    return size === 4 ? 5 : 7;
+  }
+
+  function getCurrentRound() {
+    return state.rounds[state.roundIdx] || null;
+  }
+
+  /* ---------------- 设置同步 ---------------- */
   function loadAllSettings() {
     if (ProfileStore) {
       const shared = ProfileStore.loadShared();
-      if (shared.victim) config.victim = shared.victim;
-      if (shared.master) config.master = shared.master;
-      if (shared.ultimate) config.ultimate = shared.ultimate;
+      config.victim = String(shared.victim || "").trim();
+      config.master = String(shared.master || "").trim();
+      config.relation = RELATION_META[shared.relation] ? shared.relation : "stranger";
       if (typeof shared.soundEnabled === "boolean" && AudioFX.setEnabled) {
         AudioFX.setEnabled(shared.soundEnabled);
       }
 
       const saved = ProfileStore.loadGame(SLUG, {
-        gameMode: "solo",
+        gameMode: "turns",
+        soloSeeker: "victim",
         gridSize: 5,
-        maxHearts: 4,
-        winReward: "对方请客大餐一顿",
+        winReward: DEFAULT_REWARD,
+        hasRewardPref: false,
       });
-      if (saved.gameMode === "solo" || saved.gameMode === "duel") config.gameMode = saved.gameMode;
+      if (saved.gameMode === "turns" || saved.gameMode === "solo") config.gameMode = saved.gameMode;
+      if (saved.soloSeeker === "victim" || saved.soloSeeker === "master") config.soloSeeker = saved.soloSeeker;
       if (Number(saved.gridSize) === 4 || Number(saved.gridSize) === 5) config.gridSize = Number(saved.gridSize);
-      if (Number(saved.maxHearts) === 4 || Number(saved.maxHearts) === 6) config.maxHearts = Number(saved.maxHearts);
-      if (typeof saved.winReward === "string" && saved.winReward.trim()) config.winReward = saved.winReward;
+      if (saved.hasRewardPref && typeof saved.winReward === "string") {
+        config.winReward = saved.winReward;
+      } else if (
+        typeof saved.winReward === "string" &&
+        saved.winReward.trim() &&
+        !LEGACY_DEFAULT_REWARDS.has(saved.winReward.trim())
+      ) {
+        config.winReward = saved.winReward.trim();
+      } else {
+        config.winReward = DEFAULT_REWARD;
+      }
     }
     syncSetupUI();
     syncSoundButtons();
   }
 
   function saveSharedFields() {
-    config.victim = ($("#input-victim").value || "").trim() || "宝贝";
-    config.master = ($("#input-master").value || "").trim() || "主人";
-    config.ultimate = ($("#input-ultimate").value || "").trim() || DEFAULT_ULTIMATE;
+    config.victim = ($("#input-victim").value || "").trim();
+    config.master = ($("#input-master").value || "").trim();
     if (ProfileStore) {
       ProfileStore.saveShared({
         victim: config.victim,
         master: config.master,
-        ultimate: config.ultimate,
+        relation: config.relation,
       });
     }
-    updateSetupSummary();
+    syncDynamicLabels();
   }
 
   function saveGameFields() {
-    config.winReward = ($("#input-win-reward").value || "").trim() || "对方请客大餐一顿";
+    config.winReward = ($("#input-win-reward").value || "").trim();
     if (ProfileStore) {
       ProfileStore.saveGame(SLUG, {
         gameMode: config.gameMode,
+        soloSeeker: config.soloSeeker,
         gridSize: config.gridSize,
-        maxHearts: config.maxHearts,
         winReward: config.winReward,
+        hasRewardPref: true,
       });
     }
-    updateSetupSummary();
+  }
+
+  function syncDynamicLabels() {
+    const p1 = getPlayerName("victim");
+    const p2 = getPlayerName("master");
+    $("#solo-seeker-p1").textContent = p1;
+    $("#solo-seeker-p2").textContent = p2;
+
+    const rule3 = $("#rule-line-3");
+    if (config.gameMode === "solo") {
+      rule3.textContent = `被挠方 ${soloStepLimitFor(config.gridSize)} 步之内找到宝藏就算赢。`;
+    } else {
+      rule3.textContent = "找到宝藏就换人藏，两轮下来用的步数少的人赢。";
+    }
+
+    const relInfo = RELATION_META[config.relation] || RELATION_META.stranger;
+    $("#relation-hint").textContent = relInfo.hint;
   }
 
   function syncSetupUI() {
     $("#input-victim").value = config.victim;
     $("#input-master").value = config.master;
     $("#input-win-reward").value = config.winReward;
-    $("#input-ultimate").value = config.ultimate;
+
+    $$("#relation-group .preset-card").forEach((btn) => {
+      const on = btn.dataset.rel === config.relation;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-checked", String(on));
+    });
 
     $$("#mode-group .preset-card").forEach((btn) => {
       const on = btn.dataset.mode === config.gameMode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-checked", String(on));
+    });
+
+    setShown($("#solo-seeker-block"), config.gameMode === "solo");
+    $$("#solo-seeker-group .preset-card").forEach((btn) => {
+      const on = btn.dataset.seeker === config.soloSeeker;
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-checked", String(on));
     });
@@ -211,233 +296,210 @@
       btn.setAttribute("aria-checked", String(on));
     });
 
-    $$("#hearts-group .preset-card").forEach((btn) => {
-      const on = Number(btn.dataset.hearts) === Number(config.maxHearts);
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-checked", String(on));
-    });
-
-    updateSetupSummary();
-  }
-
-  function updateSetupSummary() {
-    const v = ($("#input-victim").value || "").trim() || "宝贝";
-    const m = ($("#input-master").value || "").trim() || "主人";
-    $("#sum-victim").textContent = v;
-    $("#sum-master").textContent = m;
-
-    const isDuel = config.gameMode === "duel";
-    $("#sum-role-v").textContent = isDuel ? "对弈甲" : "寻宝者";
-    $("#sum-role-m").textContent = isDuel ? "对弈乙" : "设阵者";
-    $("#sum-mode").textContent = isDuel ? "双人互藏对决" : "单向闯关寻宝";
-
-    const tq = config.gridSize === 4 ? 5 : 7;
-    $("#sum-grid").textContent = `${config.gridSize}×${config.gridSize} · 3钥 ${tq}陷阱`;
-    $("#sum-hearts").textContent = `${config.maxHearts} 颗耐受红心`;
-
-    const rw = ($("#input-win-reward").value || "").trim() || "对方请客大餐一顿";
-    $("#sum-reward").textContent = rw.length > 14 ? rw.slice(0, 14) + "…" : rw;
+    syncDynamicLabels();
   }
 
   function syncSoundButtons() {
-    const mode = AudioFX.enabled ? "on" : "off";
+    const mode = AudioFX.enabled !== false ? "on" : "off";
     ["#btn-sound-setup", "#btn-sound"].forEach((sel) => {
       const el = $(sel);
       if (el) el.setAttribute("data-sound", mode);
     });
   }
 
-  /* ---------------- 棋盘数据结构构建 ---------------- */
-  function createBoard(trapperName, seekerName) {
-    const N = config.gridSize;
+  /* ---------------- 全局暂停挂载（共享层 #safe-pause） ---------------- */
+  function mountPauseControl() {
+    if (Biomech && typeof Biomech.mountPauseButton === "function") {
+      Biomech.mountPauseButton({
+        onEnd: () => returnToSetup(),
+        extraButtons: [
+          { text: "重新开始这一局", cls: "btn-outline", onClick: () => restartCurrentMatch() },
+        ],
+      });
+    }
+  }
+
+  function unmountPauseControl() {
+    if (Biomech && typeof Biomech.unmountPauseButton === "function") {
+      Biomech.unmountPauseButton();
+    }
+  }
+
+  /* ---------------- 棋盘与数据 ---------------- */
+  function createEmptyBoard(size) {
     const cells = [];
-    for (let r = 0; r < N; r++) {
+    for (let r = 0; r < size; r++) {
       const row = [];
-      for (let c = 0; c < N; c++) {
+      for (let c = 0; c < size; c++) {
         row.push({
           r,
           c,
           coord: coordName(r, c),
-          type: "empty",       // "empty" | "key" | "trap"
-          flavor: "feather",   // "feather" | "heavy" | "interrogate" | "foot"
+          type: "empty",     // "empty" | "treasure" | "trap"
+          trapKind: "tickle", // "tickle" | "truth"
           note: "",
           opened: false,
-          flagged: false,
+          hint: null,        // 翻开空格时定值，永不重算
         });
       }
       cells.push(row);
     }
-    return {
-      trapperName,
-      seekerName,
-      size: N,
-      cells,
-      keysFound: 0,
-      hearts: config.maxHearts,
-      maxHearts: config.maxHearts,
-    };
+    return { size, cells };
   }
 
-  function countBoardItems(board) {
-    let keys = 0;
+  function countItems(board) {
+    let treasures = 0;
     let traps = 0;
+    let treasurePos = null;
     board.cells.forEach((row) =>
       row.forEach((cell) => {
-        if (cell.type === "key") keys++;
-        else if (cell.type === "trap") traps++;
-      })
-    );
-    return { keys, traps };
-  }
-
-  function smartTauntForCell(board, r, c, flavor) {
-    const N = board.size;
-    const isCorner = (r === 0 || r === N - 1) && (c === 0 || c === N - 1);
-    if (isCorner) return "就知道你爱先翻四个角，乖乖伸脚受罚吧~";
-    if (hasAnyKeyAdjacent(board, r, c, false)) return "钥匙就在旁边哦，可惜你一脚踩空啦！";
-    if (flavor === "interrogate") return "想要金钥匙？先老老实实答完拷问再说~";
-    if (flavor === "heavy") return "别躲！这一匣是我专门为你挑的重料~";
-    if (flavor === "foot") return "这一格专攻脚心，袜子准备好脱掉了吗~";
-    const mid = Math.floor(N / 2);
-    if (Math.abs(r - mid) <= 1 && Math.abs(c - mid) <= 1) {
-      return "猜猜我是故意放中心钓你的，还是反套路？";
-    }
-    return pick(TAUNT_PRESETS);
-  }
-
-  function randomizeBoardLayout(board) {
-    const N = board.size;
-    const allCoords = [];
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        board.cells[r][c].type = "empty";
-        board.cells[r][c].flavor = "feather";
-        board.cells[r][c].note = "";
-        allCoords.push([r, c]);
-      }
-    }
-
-    const shuffled = shuffle(allCoords);
-    const keyCoords = shuffled.slice(0, KEYS_QUOTA);
-    const trapCoords = shuffled.slice(KEYS_QUOTA, KEYS_QUOTA + state.trapQuota);
-
-    keyCoords.forEach(([r, c]) => {
-      board.cells[r][c].type = "key";
-    });
-
-    const flavorCycle = shuffle(["feather", "heavy", "interrogate", "foot", "feather", "heavy", "foot"]);
-    trapCoords.forEach(([r, c], idx) => {
-      const flv = flavorCycle[idx % flavorCycle.length];
-      board.cells[r][c].type = "trap";
-      board.cells[r][c].flavor = flv;
-      board.cells[r][c].note = smartTauntForCell(board, r, c, flv);
-    });
-  }
-
-  function autoFillRemainingOnBoard(board) {
-    const { keys, traps } = countBoardItems(board);
-    const empties = [];
-    board.cells.forEach((row) =>
-      row.forEach((cell) => {
-        if (cell.type === "empty") empties.push(cell);
-      })
-    );
-    const pool = shuffle(empties);
-    let cursor = 0;
-
-    const needKeys = Math.max(0, KEYS_QUOTA - keys);
-    for (let i = 0; i < needKeys && cursor < pool.length; i++, cursor++) {
-      pool[cursor].type = "key";
-    }
-
-    const needTraps = Math.max(0, state.trapQuota - traps);
-    const flvs = ["feather", "heavy", "interrogate", "foot"];
-    for (let i = 0; i < needTraps && cursor < pool.length; i++, cursor++) {
-      const cell = pool[cursor];
-      const flv = flvs[i % flvs.length];
-      cell.type = "trap";
-      cell.flavor = flv;
-      cell.note = smartTauntForCell(board, cell.r, cell.c, flv);
-    }
-  }
-
-  function hasAnyKeyAdjacent(board, r, c, onlyUnfound = true) {
-    const N = board.size;
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (dr === 0 && dc === 0) continue;
-        const nr = r + dr;
-        const nc = c + dc;
-        if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
-        const neighbor = board.cells[nr][nc];
-        if (neighbor.type === "key" && (!onlyUnfound || !neighbor.opened)) {
-          return true;
+        if (cell.type === "treasure") {
+          treasures++;
+          treasurePos = { r: cell.r, c: cell.c };
+        } else if (cell.type === "trap") {
+          traps++;
         }
-      }
-    }
-    return false;
+      })
+    );
+    return { treasures, traps, treasurePos };
   }
 
-  /* ---------------- 防偷看交接幕布 ---------------- */
-  function showPrivacyCurtain({ eyebrow, title, descHtml, btnText, phaseBadge, onProceed }) {
-    $("#phase-placement").hidden = true;
-    $("#phase-hunt").hidden = true;
-    $("#privacy-curtain").hidden = false;
+  function computeHint(board, r, c) {
+    const { treasurePos } = countItems(board);
+    if (!treasurePos) {
+      return { word: "冰", cls: "hint-cold aura-cold", iconKey: "hintCold", msg: `${coordName(r, c)}：冰，离得很远。` };
+    }
+    const d = Math.max(Math.abs(r - treasurePos.r), Math.abs(c - treasurePos.c));
+    const coord = coordName(r, c);
+    if (d <= 1) {
+      return { word: "烫", cls: "hint-hot aura-warm", iconKey: "hintHot", msg: `${coord}：烫！宝藏就在旁边一圈里。` };
+    }
+    if (d === 2) {
+      return { word: "热", cls: "hint-warm aura-warm", iconKey: "hintWarm", msg: `${coord}：热，再靠近点。` };
+    }
+    if (d === 3) {
+      return { word: "凉", cls: "hint-cool aura-cold", iconKey: "hintCool", msg: `${coord}：凉，有点远。` };
+    }
+    return { word: "冰", cls: "hint-cold aura-cold", iconKey: "hintCold", msg: `${coord}：冰，离得很远。` };
+  }
 
-    $("#phase-badge").textContent = phaseBadge || "秘密交接";
-    $("#curtain-eyebrow").textContent = eyebrow;
+  function visibleTaunts() {
+    const list = filterByRelation(TAUNT_PRESETS);
+    return list.length ? list : TAUNT_PRESETS.slice(0, 8);
+  }
+
+  function pickDefaultTaunt() {
+    return pick(visibleTaunts()).text;
+  }
+
+  function pickTruthQuestion() {
+    const pool = filterByRelation(TRUTH_QUESTIONS);
+    const usable = pool.length ? pool : TRUTH_QUESTIONS.slice(0, 11);
+    let unused = usable.filter((q) => !state.usedQuestionIds.has(q.id));
+    if (!unused.length) {
+      state.usedQuestionIds.clear();
+      unused = usable;
+    }
+    const chosen = pick(unused);
+    state.usedQuestionIds.add(chosen.id);
+    return chosen;
+  }
+
+  function renderTauntPresetChips() {
+    const wrap = $("#taunt-presets");
+    if (!wrap) return;
+    const list = visibleTaunts();
+    wrap.innerHTML = list.map((item) => `<button type="button" class="taunt-chip" data-tid="${esc(item.id)}">${esc(item.text)}</button>`).join("");
+    wrap.querySelectorAll(".taunt-chip").forEach((chip, idx) => {
+      chip.addEventListener("click", () => {
+        const text = list[idx].text;
+        $("#input-taunt-note").value = text;
+        applySelectedTrapNote(text);
+        AudioFX.tick();
+      });
+    });
+  }
+
+  /* ---------------- 传手机遮挡页（硬性清空隐私 DOM） ---------------- */
+  function clearSensitivePlacementDOM() {
+    const pg = $("#placement-grid");
+    if (pg) pg.innerHTML = "";
+    const noteEl = $("#input-taunt-note");
+    if (noteEl) noteEl.value = "";
+    setShown($("#trap-editor-panel"), false);
+    state.selectedTrapCoord = null;
+  }
+
+  function showPrivacyCurtain({ title, desc, btnText, phaseBadge, onProceed }) {
+    clearSensitivePlacementDOM();
+    setShown($("#phase-placement"), false);
+    setShown($("#phase-hunt"), false);
+    setShown($("#privacy-curtain"), true);
+
+    $("#phase-badge").textContent = phaseBadge || "传手机";
     $("#curtain-title").textContent = title;
-    $("#curtain-desc").innerHTML = descHtml;
+    $("#curtain-desc").textContent = desc;
     $("#btn-curtain-proceed span").textContent = btnText;
     state.curtainNext = onProceed;
   }
 
-  /* ---------------- 第一幕：奇门秘密布阵渲染与交互 ---------------- */
-  function enterPlacementPhase(boardIdx) {
-    state.placingBoardIdx = boardIdx;
+  /* ---------------- 藏宝界面 ---------------- */
+  function enterPlacementPhase() {
+    const round = getCurrentRound();
+    if (!round) return;
+
     state.selectedTrapCoord = null;
-    state.activeBrush = "key";
+    setShown($("#privacy-curtain"), false);
+    setShown($("#phase-hunt"), false);
+    setShown($("#phase-placement"), true);
+    setShown($("#trap-editor-panel"), false);
+    $("#input-taunt-note").value = "";
 
-    const board = state.boards[boardIdx];
-    $("#privacy-curtain").hidden = true;
-    $("#phase-hunt").hidden = true;
-    $("#phase-placement").hidden = false;
+    const roundLabel = config.gameMode === "turns" ? `第 ${state.roundIdx + 1} 轮 · ` : "";
+    $("#phase-badge").textContent = `${roundLabel}${round.trapperName} 藏宝`;
+    $("#placement-title").textContent = `${round.trapperName} 来藏宝`;
 
-    const isDuel = config.gameMode === "duel";
-    $("#phase-badge").textContent = isDuel
-      ? `第一幕 (${boardIdx + 1}/2) · ${board.trapperName} 秘密布阵`
-      : `第一幕 · ${board.trapperName} 秘密布阵`;
+    renderTauntPresetChips();
+    renderPlacementGrid();
+    AudioFX.ding();
+  }
 
-    $("#placement-eyebrow").textContent = isDuel
-      ? `SECRET MATRIX ${boardIdx + 1} OF 2 · 背屏设局`
-      : `SECRET MATRIX · 背屏设局`;
-    $("#placement-title").textContent = `${board.trapperName} 正在为 ${board.seekerName} 布设暗匣`;
+  function renderPlacementGrid() {
+    const round = getCurrentRound();
+    if (!round) return;
+    const board = round.board;
+    const quota = trapQuotaFor(board.size);
+    const { treasures, traps } = countItems(board);
 
-    $("#btn-seal-label").textContent =
-      isDuel && boardIdx === 0
-        ? `封印此阵 · 移交 ${board.seekerName} 布设第二阵`
-        : "落锁封印暗匣 · 开启冷暖寻宝";
+    // 指引文案（§4.2 两步清晰指引）
+    const guideEl = $("#placement-guide");
+    if (treasures < 1) {
+      guideEl.textContent = "先点一格，把宝藏藏进去。";
+    } else if (traps < quota) {
+      guideEl.textContent = `再放 ${quota} 个陷阱（还差 ${quota - traps} 个）。点陷阱可以写纸条。`;
+    } else {
+      guideEl.textContent = "都放好了！点任意陷阱可以写纸条，确认好就点「藏好了」。";
+    }
+
+    // 确认按钮状态（未放齐置灰并提示差几个，不再弹窗补齐）
+    const sealBtn = $("#btn-seal-board");
+    const sealLbl = $("#btn-seal-label");
+    const needT = Math.max(0, 1 - treasures);
+    const needTrap = Math.max(0, quota - traps);
+    if (needT === 0 && needTrap === 0) {
+      sealBtn.disabled = false;
+      sealLbl.textContent = "藏好了";
+    } else {
+      sealBtn.disabled = true;
+      const parts = [];
+      if (needT > 0) parts.push(`${needT} 个宝藏`);
+      if (needTrap > 0) parts.push(`${needTrap} 个陷阱`);
+      sealLbl.textContent = `还差 ${parts.join("、")}`;
+    }
 
     const gridEl = $("#placement-grid");
     gridEl.className = `lockbox-grid size-${board.size}`;
 
-    renderPlacementWorkspace();
-    AudioFX.magic();
-  }
-
-  function renderPlacementWorkspace() {
-    const board = state.boards[state.placingBoardIdx];
-    if (!board) return;
-
-    const { keys, traps } = countBoardItems(board);
-    $("#quota-keys").textContent = `${keys} / ${KEYS_QUOTA}`;
-    $("#quota-traps").textContent = `${traps} / ${state.trapQuota}`;
-
-    $$(".brush-pill").forEach((b) => {
-      b.classList.toggle("active", b.dataset.brush === state.activeBrush);
-    });
-
-    const gridEl = $("#placement-grid");
     let html = "";
     for (let r = 0; r < board.size; r++) {
       for (let c = 0; c < board.size; c++) {
@@ -449,273 +511,242 @@
           cell.type === "trap";
 
         let cls = "casket";
-        let ico = ICONS.casketClosed;
-        let lbl = "空暗匣";
+        let ico = "";
+        let lbl = "";
         let noteDot = "";
 
-        if (cell.type === "key") {
+        if (cell.type === "treasure") {
           cls += " placed-key";
-          ico = ICONS.goldenKey;
-          lbl = "金钥匙";
+          ico = `<span class="casket-ico">${ICONS.treasure}</span>`;
+          lbl = `<span class="casket-label">宝藏</span>`;
         } else if (cell.type === "trap") {
-          cls += " placed-trap";
-          if (isSel) cls += " selected-trap";
-          const fMeta = TRAP_FLAVORS[cell.flavor] || TRAP_FLAVORS.feather;
-          ico = ICONS[fMeta.iconKey];
-          lbl = fMeta.short;
+          cls += " placed-trap" + (isSel ? " selected-trap" : "");
+          const isTruth = cell.trapKind === "truth";
+          ico = `<span class="casket-ico">${isTruth ? ICONS.truth : ICONS.tickle}</span>`;
+          lbl = `<span class="casket-label">${isTruth ? "真心话" : "挨挠"}</span>`;
           if (cell.note && cell.note.trim()) {
-            noteDot = `<span class="casket-note-dot" title="已附挑衅密笺"></span>`;
+            noteDot = `<span class="casket-note-dot" title="已写纸条"></span>`;
           }
         }
 
         html +=
-          `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" aria-label="暗匣 ${cell.coord} ${lbl}">` +
+          `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" aria-label="格子 ${cell.coord}">` +
           `<span class="casket-coord">${cell.coord}</span>` +
           noteDot +
-          `<span class="casket-ico">${ico}</span>` +
-          `<span class="casket-label">${esc(lbl)}</span>` +
+          ico +
+          lbl +
           `</button>`;
       }
     }
     gridEl.innerHTML = html;
 
     gridEl.querySelectorAll(".casket").forEach((btn) => {
-      btn.onclick = () => {
-        const r = Number(btn.dataset.r);
-        const c = Number(btn.dataset.c);
-        onPlacementCellClick(r, c);
-      };
+      btn.onclick = () => onPlacementCellClick(Number(btn.dataset.r), Number(btn.dataset.c));
     });
 
-    renderTrapInspector();
+    renderTrapEditor();
   }
 
   function onPlacementCellClick(r, c) {
-    const board = state.boards[state.placingBoardIdx];
+    const round = getCurrentRound();
+    if (!round) return;
+    const board = round.board;
     const cell = board.cells[r][c];
-    const { keys, traps } = countBoardItems(board);
+    const quota = trapQuotaFor(board.size);
+    const { treasures, traps } = countItems(board);
 
-    if (cell.type === "key") {
-      // 点击已有金钥匙 → 取回重放
+    if (cell.type === "treasure") {
       cell.type = "empty";
-      state.activeBrush = "key";
       AudioFX.tick();
-      renderPlacementWorkspace();
+      renderPlacementGrid();
       return;
     }
 
     if (cell.type === "trap") {
-      // 初次点击已放陷阱 → 选中编辑风味与纸条；再次点击同一选中陷阱 → 移除
-      if (
-        state.selectedTrapCoord &&
-        state.selectedTrapCoord.r === r &&
-        state.selectedTrapCoord.c === c
-      ) {
-        cell.type = "empty";
-        cell.note = "";
-        state.selectedTrapCoord = null;
-        state.activeBrush = "trap";
-        AudioFX.tick();
-      } else {
-        state.selectedTrapCoord = { r, c };
-        state.activeBrush = "trap";
-        AudioFX.tick();
-      }
-      renderPlacementWorkspace();
+      state.selectedTrapCoord = { r, c };
+      AudioFX.tick();
+      renderPlacementGrid();
       return;
     }
 
-    // 点击空暗匣
-    if (state.activeBrush === "key") {
-      if (keys < KEYS_QUOTA) {
-        cell.type = "key";
-        AudioFX.ding();
-        haptic(14);
-        // 摆满 3 把金钥匙后自动贴心切到陷阱画笔！
-        if (keys + 1 >= KEYS_QUOTA && traps < state.trapQuota) {
-          state.activeBrush = "trap";
-        }
-      } else if (traps < state.trapQuota) {
-        state.activeBrush = "trap";
-        placeTrapAt(board, cell);
-      } else {
-        AudioFX.fail();
-      }
+    // 点空格
+    if (treasures < 1) {
+      cell.type = "treasure";
+      state.selectedTrapCoord = null;
+      AudioFX.ding();
+      haptic(14);
+    } else if (traps < quota) {
+      cell.type = "trap";
+      cell.trapKind = "tickle";
+      cell.note = "";
+      state.selectedTrapCoord = null;
+      AudioFX.tick();
+      haptic(14);
     } else {
-      if (traps < state.trapQuota) {
-        placeTrapAt(board, cell);
-      } else if (keys < KEYS_QUOTA) {
-        state.activeBrush = "key";
-        cell.type = "key";
-        AudioFX.ding();
-      } else {
-        AudioFX.fail();
-      }
+      AudioFX.fail();
     }
-    renderPlacementWorkspace();
+    renderPlacementGrid();
   }
 
-  function placeTrapAt(board, cell) {
-    cell.type = "trap";
-    cell.flavor = state.defaultFlavor;
-    cell.note = smartTauntForCell(board, cell.r, cell.c, cell.flavor);
-    state.selectedTrapCoord = { r: cell.r, c: cell.c };
-    AudioFX.tick();
-    haptic(18);
-  }
+  function renderTrapEditor() {
+    const panel = $("#trap-editor-panel");
+    const round = getCurrentRound();
+    if (!round || !state.selectedTrapCoord) {
+      setShown(panel, false);
+      return;
+    }
+    const { r, c } = state.selectedTrapCoord;
+    const cell = round.board.cells[r][c];
+    if (!cell || cell.type !== "trap") {
+      state.selectedTrapCoord = null;
+      setShown(panel, false);
+      return;
+    }
 
-  function renderTrapInspector() {
-    const board = state.boards[state.placingBoardIdx];
-    const sel =
-      state.selectedTrapCoord &&
-      board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c].type === "trap"
-        ? board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c]
-        : null;
-
-    const titleEl = $("#inspector-target-title");
-    const subEl = $("#inspector-target-sub");
-    const noteInput = $("#input-taunt-note");
-    const actionsRow = $("#inspector-trap-actions");
-
-    const currentFlavor = sel ? sel.flavor : state.defaultFlavor;
-    $$("#flavor-grid .flavor-chip").forEach((chip) => {
-      chip.classList.toggle("active", chip.dataset.flavor === currentFlavor);
+    setShown(panel, true);
+    $$("#trap-type-group .flavor-chip").forEach((chip) => {
+      const on = chip.dataset.kind === cell.trapKind;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-checked", String(on));
     });
+    $("#input-taunt-note").value = cell.note || "";
+  }
 
-    if (sel) {
-      const fMeta = TRAP_FLAVORS[sel.flavor];
-      titleEl.textContent = `定制暗匣【${sel.coord}】· ${fMeta.name}`;
-      subEl.textContent = "修改下方风味或挑衅留书即时生效（再次点击该格可移除）";
-      noteInput.value = sel.note || "";
-      actionsRow.hidden = false;
-    } else {
-      titleEl.textContent = "默认新陷阱风味与留书模板";
-      subEl.textContent = "点击棋盘放置陷阱，或点选已有陷阱匣单独改写坏心眼密笺";
-      noteInput.value = state.defaultNote || "";
-      actionsRow.hidden = true;
+  function applySelectedTrapNote(val) {
+    const round = getCurrentRound();
+    if (!round || !state.selectedTrapCoord) return;
+    const cell = round.board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c];
+    if (!cell || cell.type !== "trap") return;
+    cell.note = String(val || "").slice(0, 30);
+
+    const btn = $(`#placement-grid .casket[data-r="${cell.r}"][data-c="${cell.c}"]`);
+    if (btn) {
+      const hasDot = !!btn.querySelector(".casket-note-dot");
+      const needDot = !!cell.note.trim();
+      if (hasDot !== needDot) renderPlacementGrid();
     }
   }
 
-  async function handleSealBoard() {
-    const board = state.boards[state.placingBoardIdx];
-    const { keys, traps } = countBoardItems(board);
-
-    if (keys < KEYS_QUOTA || traps < state.trapQuota) {
-      const autoFill = await Biomech.showModal(
-        Biomech.cardHTML({
-          icon: "mystery",
-          tag: "暗匣尚未装满",
-          tagCls: "tag-gamble",
-          title: `尚缺 ${KEYS_QUOTA - keys} 把金钥匙 · ${state.trapQuota - traps} 座陷阱`,
-          desc: "是否由系统为你随机补齐剩余的金钥匙与秘境陷阱（含挑衅密笺）并立即落锁封印？",
-        }),
-        [
-          { text: "返回亲手摆满", cls: "btn-outline", value: false },
-          { text: "一键补齐并封印", cls: "btn-gold", value: true },
-        ]
-      );
-      if (!autoFill) return;
-      autoFillRemainingOnBoard(board);
+  function randomizePlacement() {
+    const round = getCurrentRound();
+    if (!round) return;
+    const board = round.board;
+    const quota = trapQuotaFor(board.size);
+    const coords = [];
+    for (let r = 0; r < board.size; r++) {
+      for (let c = 0; c < board.size; c++) {
+        const cell = board.cells[r][c];
+        cell.type = "empty";
+        cell.trapKind = "tickle";
+        cell.note = "";
+        coords.push([r, c]);
+      }
     }
+
+    const picked = shuffle(coords);
+    const [tr, tc] = picked[0];
+    board.cells[tr][tc].type = "treasure";
+
+    const taunts = shuffle(visibleTaunts());
+    // 随机分配 挨挠 与 真心话（保证至少 1 个真心话、多数为挨挠）
+    const kinds = [];
+    for (let i = 0; i < quota; i++) {
+      kinds.push(i === 0 ? "truth" : i === 1 && quota >= 4 && Math.random() < 0.45 ? "truth" : "tickle");
+    }
+    const shuffledKinds = shuffle(kinds);
+
+    for (let i = 0; i < quota; i++) {
+      const [r, c] = picked[i + 1];
+      const cell = board.cells[r][c];
+      cell.type = "trap";
+      cell.trapKind = shuffledKinds[i];
+      cell.note = taunts[i % taunts.length].text;
+    }
+
+    // §5-4：随机后不自动选中任何陷阱
+    state.selectedTrapCoord = null;
+    $("#input-taunt-note").value = "";
+    AudioFX.magic();
+    haptic(18);
+    renderPlacementGrid();
+  }
+
+  function clearPlacement() {
+    const round = getCurrentRound();
+    if (!round) return;
+    round.board.cells.forEach((row) =>
+      row.forEach((cell) => {
+        cell.type = "empty";
+        cell.trapKind = "tickle";
+        cell.note = "";
+      })
+    );
+    state.selectedTrapCoord = null;
+    $("#input-taunt-note").value = "";
+    AudioFX.tick();
+    renderPlacementGrid();
+  }
+
+  function handleSealBoard() {
+    const round = getCurrentRound();
+    if (!round) return;
+    const quota = trapQuotaFor(round.board.size);
+    const { treasures, traps } = countItems(round.board);
+    if (treasures < 1 || traps < quota) return;
 
     AudioFX.magic();
-
-    if (config.gameMode === "duel" && state.placingBoardIdx === 0) {
-      const nextBoard = state.boards[1];
-      showPrivacyCurtain({
-        eyebrow: "SECOND MATRIX HANDOFF · 轮换设阵",
-        title: `请将屏幕交给【${nextBoard.trapperName}】`,
-        descHtml: `<b>${esc(board.trapperName)}</b> 的暗匣已彻底落锁封印！<br>现在请 <b>${esc(board.trapperName)}</b> 转身回避，由 <b>${esc(nextBoard.trapperName)}</b> 亲手为对方埋设 3 把金钥匙与挑衅陷阱！`,
-        btnText: `我是 ${nextBoard.trapperName} · 开始布设反击阵`,
-        phaseBadge: "秘密交接 · 第二阵",
-        onProceed: () => enterPlacementPhase(1),
-      });
-    } else {
-      const firstSeeker = state.boards[0].seekerName;
-      showPrivacyCurtain({
-        eyebrow: "ALL CASKETS SEALED · 奇门落锁",
-        title: config.gameMode === "duel" ? "双阵封印完毕 · 准备同台对决！" : `请将屏幕交给寻宝者【${firstSeeker}】`,
-        descHtml:
-          config.gameMode === "duel"
-            ? `双方布下的金钥匙与挑衅密笺均已隐入黑曜丝绒暗匣！<br>由 <b>${esc(firstSeeker)}</b> 率先开匣，双方轮流挖掘，先集齐 <b>3 把金钥匙</b>或炸空对方红心者获胜！`
-            : `全部丝绒暗匣已落锁封印！<br>请 <b>${esc(firstSeeker)}</b> 接过屏幕，凭<b>暖金/冷蓝微光罗盘</b>在红心耗尽前寻齐 3 把金钥匙！`,
-        btnText: "揭幕 · 开启冷暖罗盘寻宝",
-        phaseBadge: "第二幕 · 秘境寻宝",
-        onProceed: () => enterHuntPhase(),
-      });
-    }
+    showPrivacyCurtain({
+      title: `藏好了！把手机给 ${round.seekerName}`,
+      desc: `${round.trapperName} 可以在旁边看着 TA 踩坑。`,
+      btnText: `我是 ${round.seekerName}，开始找`,
+      phaseBadge: "准备找宝",
+      onProceed: () => enterHuntPhase(),
+    });
   }
 
-  /* ---------------- 第二幕：冷暖罗盘寻宝舞台 ---------------- */
+  /* ---------------- 找宝界面 ---------------- */
   function enterHuntPhase() {
-    state.turnIdx = 0;
-    state.digMode = "dig";
-    $("#btn-mode-dig").classList.add("active");
-    $("#btn-mode-mark").classList.remove("active");
+    const round = getCurrentRound();
+    if (!round) return;
 
-    $("#privacy-curtain").hidden = true;
-    $("#phase-placement").hidden = true;
-    $("#phase-hunt").hidden = false;
+    setShown($("#privacy-curtain"), false);
+    setShown($("#phase-placement"), false);
+    setShown($("#phase-hunt"), true);
 
     renderHuntHUD();
-    renderHuntGrid();
-
-    const cur = state.boards[state.turnIdx];
-    setHuntStatus(
-      config.gameMode === "duel"
-        ? `轮到【${cur.seekerName}】开匣！正在挖掘【${cur.trapperName}】布下的丝绒暗阵…`
-        : `【${cur.seekerName}】请轻触暗匣开启寻宝；暖金微光代表八邻藏有金钥匙！`
-    );
+    renderHuntGrid(false);
+    setHuntStatus("点一格翻开，找找宝藏在哪儿。");
     AudioFX.ding();
   }
 
   function renderHuntHUD() {
-    const hud = $("#hunt-hud");
-    const isDuel = config.gameMode === "duel";
-    hud.className = `hunt-hud ${isDuel ? "duel-hud" : "solo-hud"}`;
+    const round = getCurrentRound();
+    if (!round) return;
 
-    $("#phase-badge").textContent = isDuel
-      ? `第二幕 · 轮到 ${state.boards[state.turnIdx].seekerName} 开匣`
-      : `第二幕 · ${state.boards[0].seekerName} 寻宝闯关`;
+    const roundTag = config.gameMode === "turns" ? `第 ${state.roundIdx + 1} 轮 · ` : "";
+    $("#phase-badge").textContent = `${roundTag}${round.seekerName} 找宝`;
 
-    hud.innerHTML = state.boards
-      .map((b, idx) => {
-        const isTurn = idx === state.turnIdx;
-        let keyIcons = "";
-        for (let k = 0; k < KEYS_QUOTA; k++) {
-          const lit = k < b.keysFound;
-          keyIcons += `<span class="slot-icon ${lit ? "lit" : "dim"}" title="金钥匙">${ICONS.goldenKey}</span>`;
-        }
-        let heartIcons = "";
-        for (let h = 0; h < b.maxHearts; h++) {
-          const lit = h < b.hearts;
-          heartIcons += `<span class="slot-icon ${lit ? "heart-lit" : "dim"}" title="耐受红心">${ICONS.rubyHeart}</span>`;
-        }
+    let extra = "";
+    if (config.gameMode === "solo") {
+      extra = `<span class="hud-role-tag">${soloStepLimitFor(round.board.size)} 步内找到算赢</span>`;
+    } else if (state.roundIdx === 1 && state.rounds[0]) {
+      const r0 = state.rounds[0];
+      extra = `<span class="hud-role-tag">上一轮：${esc(r0.seekerName)} 用了 ${r0.steps} 步</span>`;
+    }
 
-        const roleLabel = isDuel
-          ? isTurn
-            ? `当前执铲 · 挖 ${esc(b.trapperName)} 的阵`
-            : `候场 · 挖 ${esc(b.trapperName)} 的阵`
-          : `寻宝受试者（破解 ${esc(b.trapperName)} 的奇门暗阵）`;
-
-        return (
-          `<div class="player-hud-card ${isTurn ? "active-turn" : ""}">` +
-          `<div class="hud-who">` +
-          `<span class="hud-role-tag">${roleLabel}</span>` +
-          `<strong>${esc(b.seekerName)}</strong>` +
-          `</div>` +
-          `<div class="hud-meters">` +
-          `<div class="key-slots" aria-label="已寻获金钥匙 ${b.keysFound}/${KEYS_QUOTA}">${keyIcons}</div>` +
-          `<div class="heart-slots" aria-label="剩余红心 ${b.hearts}/${b.maxHearts}">${heartIcons}</div>` +
-          `</div>` +
-          `</div>`
-        );
-      })
-      .join("");
+    $("#hunt-hud").innerHTML =
+      `<div class="player-hud-card active-turn" style="justify-content:space-between">` +
+      `<div class="hud-who">` +
+      `<strong>${esc(round.seekerName)} 在找 ${esc(round.trapperName)} 藏的宝藏 · 第 ${round.steps} 步</strong>` +
+      extra +
+      `</div>` +
+      `</div>`;
   }
 
-  function renderHuntGrid(revealAll = false) {
-    const board = state.boards[state.turnIdx];
+  function renderHuntGrid(revealTraps = false) {
+    const round = getCurrentRound();
+    if (!round) return;
+    const board = round.board;
     const gridEl = $("#hunt-grid");
     gridEl.className = `lockbox-grid size-${board.size}`;
 
@@ -723,35 +754,33 @@
     for (let r = 0; r < board.size; r++) {
       for (let c = 0; c < board.size; c++) {
         const cell = board.cells[r][c];
-        const showOpen = cell.opened || revealAll;
+        const showTrapReveal = revealTraps && cell.type === "trap" && !cell.opened;
 
-        if (!showOpen) {
-          const flagged = cell.flagged;
+        if (!cell.opened && !showTrapReveal) {
+          // 未翻开格：只显示坐标，不泄露任何隐藏类型
           html +=
-            `<button type="button" class="casket unopened ${flagged ? "flagged" : ""}" data-r="${r}" data-c="${c}" aria-label="未开暗匣 ${cell.coord}">` +
+            `<button type="button" class="casket unopened" data-r="${r}" data-c="${c}" aria-label="格子 ${cell.coord}">` +
             `<span class="casket-coord">${cell.coord}</span>` +
-            `<span class="casket-ico">${flagged ? ICONS.flagPin : ICONS.casketClosed}</span>` +
-            `<span class="casket-label">${flagged ? "疑为陷阱" : "未启封"}</span>` +
             `</button>`;
         } else {
           let cls = "casket opened";
           let ico = "";
           let lbl = "";
 
-          if (cell.type === "key") {
+          if (cell.type === "treasure") {
             cls += " found-key";
-            ico = ICONS.goldenKey;
-            lbl = cell.opened ? "金钥匙" : "未寻金钥";
+            ico = ICONS.treasure;
+            lbl = "宝藏";
           } else if (cell.type === "trap") {
             cls += " hit-trap";
-            const fMeta = TRAP_FLAVORS[cell.flavor] || TRAP_FLAVORS.feather;
-            ico = ICONS[fMeta.iconKey];
-            lbl = fMeta.short;
+            const isTruth = cell.trapKind === "truth";
+            ico = isTruth ? ICONS.truth : ICONS.tickle;
+            lbl = isTruth ? "真心话" : "挨挠";
           } else {
-            const warm = hasAnyKeyAdjacent(board, r, c, true);
-            cls += warm ? " aura-warm" : " aura-cold";
-            ico = warm ? ICONS.warmCompass : ICONS.coldCompass;
-            lbl = warm ? "暖金有钥" : "冷蓝无钥";
+            const h = cell.hint || computeHint(board, r, c);
+            cls += ` ${h.cls}`;
+            ico = ICONS[h.iconKey];
+            lbl = h.word;
           }
 
           html +=
@@ -765,15 +794,11 @@
     }
     gridEl.innerHTML = html;
 
-    gridEl.querySelectorAll(".casket.unopened").forEach((btn) => {
-      const r = Number(btn.dataset.r);
-      const c = Number(btn.dataset.c);
-      btn.onclick = () => onHuntCellClick(r, c, false);
-      btn.oncontextmenu = (e) => {
-        e.preventDefault();
-        onHuntCellClick(r, c, true);
-      };
-    });
+    if (!revealTraps) {
+      gridEl.querySelectorAll(".casket.unopened").forEach((btn) => {
+        btn.onclick = () => onHuntCellClick(Number(btn.dataset.r), Number(btn.dataset.c));
+      });
+    }
   }
 
   function setHuntStatus(text) {
@@ -781,414 +806,429 @@
     if (el) el.textContent = text;
   }
 
-  /* ---- 冷暖色温专属竖琴和弦与冰晶声效 ---- */
-  function playWarmHarpChime() {
+  function playHintSound(word) {
     if (!AudioFX.enabled) return;
-    AudioFX.tone(523.25, 0.28, "triangle", 0.09, 0);
-    AudioFX.tone(659.25, 0.3, "triangle", 0.085, 0.07);
-    AudioFX.tone(783.99, 0.34, "sine", 0.08, 0.14);
-    AudioFX.tone(987.77, 0.4, "sine", 0.065, 0.21);
+    if (word === "烫") {
+      AudioFX.tone(659.25, 0.22, "triangle", 0.09, 0);
+      AudioFX.tone(880.0, 0.28, "sine", 0.08, 0.08);
+    } else if (word === "热") {
+      AudioFX.tone(523.25, 0.22, "triangle", 0.08, 0);
+      AudioFX.tone(659.25, 0.24, "sine", 0.07, 0.08);
+    } else if (word === "凉") {
+      AudioFX.tone(440.0, 0.2, "sine", 0.06, 0);
+    } else {
+      AudioFX.tone(329.63, 0.24, "sine", 0.06, 0, 293.66);
+    }
   }
 
-  function playColdCrystalChime() {
-    if (!AudioFX.enabled) return;
-    AudioFX.tone(698.46, 0.2, "sine", 0.065, 0, 660);
-    AudioFX.tone(466.16, 0.28, "sine", 0.055, 0.09, 440);
-  }
-
-  async function onHuntCellClick(r, c, rightClickFlag = false) {
+  async function onHuntCellClick(r, c) {
     if (state.busy || state.over) return;
+    const round = getCurrentRound();
+    if (!round) return;
+    const cell = round.board.cells[r][c];
+    if (!cell || cell.opened) return;
+
     AudioFX.ensure();
-
-    const board = state.boards[state.turnIdx];
-    const cell = board.cells[r][c];
-    if (cell.opened) return;
-
-    // 标疑插旗模式或右键标疑
-    if (rightClickFlag || state.digMode === "mark") {
-      cell.flagged = !cell.flagged;
-      AudioFX.tick();
-      haptic(12);
-      renderHuntGrid();
-      return;
-    }
-
-    // 若该格已插疑点旗，先保护防误点（轻触移除旗标提示）
-    if (cell.flagged) {
-      cell.flagged = false;
-      AudioFX.tick();
-      setHuntStatus(`已解除暗匣【${cell.coord}】的疑点标记，再次点击即可开匣。`);
-      renderHuntGrid();
-      return;
-    }
-
+    const sid = state.sessionId;
     state.busy = true;
     cell.opened = true;
+    round.steps++;
 
-    if (cell.type === "key") {
-      // 1. 挖出金钥匙！
-      board.keysFound++;
+    if (cell.type === "treasure") {
       AudioFX.fanfare();
       haptic([30, 25, 60]);
       renderHuntHUD();
-      renderHuntGrid();
-      setHuntStatus(`璀璨金光！【${board.seekerName}】在【${cell.coord}】寻获第 ${board.keysFound} / ${KEYS_QUOTA} 把金钥匙！`);
+      renderHuntGrid(false);
+      setHuntStatus(`找到了！${round.seekerName} 在 ${cell.coord} 找到了宝藏！`);
 
-      if (board.keysFound >= KEYS_QUOTA) {
-        state.over = true;
-        await Biomech.showVictory({
-          title: `${board.seekerName} 集齐三钥 · 秘境夺魁`,
-          desc: `<b>${esc(board.seekerName)}</b> 识破了 <b>${esc(board.trapperName)}</b> 的重重暗匣迷阵，集齐全部 <b>3 把金钥匙</b>华丽通关！`,
-          winReward: config.winReward,
-          replayText: "再战一局",
-          lobbyHref: "../../index.html",
-          onReplay: () => startGame(),
-        });
-        state.busy = false;
-        return;
-      }
+      const isDuelRound1 = config.gameMode === "turns" && state.roundIdx === 0;
+      const nextRound = isDuelRound1 ? state.rounds[1] : null;
+      const btnText = isDuelRound1 ? `换人：${nextRound.trapperName} 来藏` : "看结果";
 
-      await Biomech.showAutoModal(
+      const choice = await Biomech.showModal(
         Biomech.cardHTML({
           icon: "reward",
-          tag: `金钥匙 ${board.keysFound} / ${KEYS_QUOTA}`,
+          tag: "找到宝藏",
           tagCls: "tag-reward",
-          title: `寻获【${cell.coord}】璀璨金钥匙！`,
-          desc: `已成功收入第 <b>${board.keysFound}</b> 把金钥匙！注意观察周围已开空匣的余温变化，继续锁定剩余钥匙！`,
+          title: "找到了！",
+          desc: `<b>${esc(round.seekerName)}</b> 用了 <b>${round.steps}</b> 步（踩了 <b>${round.trapsHit}</b> 个陷阱）。`,
         }),
-        1450
+        [{ text: esc(btnText), cls: "btn-gold btn-primary", value: "next" }]
       );
-    } else if (cell.type === "trap") {
-      // 2. 踩中伴侣亲手埋设的挑衅陷阱！
-      board.hearts = Math.max(0, board.hearts - 1);
-      AudioFX.danger();
-      haptic([55, 35, 95]);
-      renderHuntHUD();
-      renderHuntGrid();
 
-      const fMeta = TRAP_FLAVORS[cell.flavor] || TRAP_FLAVORS.feather;
-      const tauntText = (cell.note || "").trim() || "直觉真准——准准地踩进我埋的坑里了！";
-      setHuntStatus(`中计了！【${board.seekerName}】踩爆【${cell.coord}】${fMeta.name}，红心 -1！`);
-
-      const aborted = await executeTrapWithTaunt(board, cell, fMeta, tauntText);
-      if (aborted) {
+      if (!state.active || state.sessionId !== sid || choice === null) {
         state.busy = false;
         return;
       }
 
-      // 检查耐受红心是否归零
-      if (board.hearts <= 0) {
-        state.over = true;
+      if (isDuelRound1) {
+        // 轮次结束弹窗之后，把剩余陷阱亮出约 1.8 秒，再进入第 2 轮遮挡页
         renderHuntGrid(true);
-        if (config.gameMode === "duel") {
-          AudioFX.fanfare();
-          await Biomech.showVictory({
-            title: `${board.trapperName} 奇门反杀 · 完胜夺魁`,
-            desc: `<b>${esc(board.seekerName)}</b> 连续踩中陷阱致耐受红心耗尽！设阵大师 <b>${esc(board.trapperName)}</b> 凭绝妙心理预判赢得本局大奖！`,
-            winReward: config.winReward,
-            replayText: "互换再战",
-            lobbyHref: "../../index.html",
-            onReplay: () => startGame(),
-          });
-        } else {
-          await handleSoloHeartDepleted(board);
+        setHuntStatus("亮出剩下的陷阱位置！");
+        await new Promise((res) => setTimeout(res, 1800));
+        if (!state.active || state.sessionId !== sid) {
+          state.busy = false;
+          return;
         }
-        state.busy = false;
-        return;
+        $("#hunt-grid").innerHTML = "";
+        state.roundIdx = 1;
+        const r2 = getCurrentRound();
+        showPrivacyCurtain({
+          title: `换人！把手机给 ${r2.trapperName}`,
+          desc: `${r2.seekerName} 转过去，轮到 ${r2.trapperName} 藏了。`,
+          btnText: `我是 ${r2.trapperName}，开始藏`,
+          phaseBadge: "换人藏宝",
+          onProceed: () => enterPlacementPhase(),
+        });
+      } else {
+        renderHuntGrid(true);
+        await showFinalSettlement(sid);
       }
-    } else {
-      // 3. 平安空匣 —— 散发冷暖色温微光罗盘！
-      const warm = hasAnyKeyAdjacent(board, r, c, true);
-      if (warm) playWarmHarpChime();
-      else playColdCrystalChime();
-      haptic(14);
-      renderHuntGrid();
 
-      setHuntStatus(
-        warm
-          ? `【${cell.coord}】泛起暖金琥珀微光 —— 周围八邻暗匣中藏有未寻获的金钥匙！`
-          : `【${cell.coord}】散出冷蓝星雾 —— 周围八邻空无一钥，钥匙在更远处。`
-      );
+      state.busy = false;
+      return;
     }
 
-    // 双人互藏对决模式下，若未分胜负则平滑轮换至对方挖掘！
-    if (config.gameMode === "duel" && !state.over) {
-      await new Promise((res) => setTimeout(res, 850));
-      state.turnIdx = state.turnIdx === 0 ? 1 : 0;
+    if (cell.type === "trap") {
+      round.trapsHit++;
+      AudioFX.danger();
+      haptic([45, 30, 70]);
       renderHuntHUD();
-      renderHuntGrid();
-      const nextB = state.boards[state.turnIdx];
-      setHuntStatus(`攻守轮换！现在轮到【${nextB.seekerName}】开匣挖掘【${nextB.trapperName}】的暗阵！`);
+      renderHuntGrid(false);
+      setHuntStatus(`踩到 ${cell.coord} 的陷阱了！`);
+
+      await handleTrapTrigger(round, cell, sid);
+      state.busy = false;
+      return;
     }
 
+    // 空格：翻开时计算一次距离提示并保存，之后绝不再变
+    const hint = computeHint(round.board, r, c);
+    cell.hint = hint;
+    playHintSound(hint.word);
+    haptic(12);
+    renderHuntHUD();
+    renderHuntGrid(false);
+    setHuntStatus(hint.msg);
     state.busy = false;
   }
 
-  /* ---- 弹出伴侣挑衅纸条并执行对应风味刑罚 ---- */
-  async function executeTrapWithTaunt(board, cell, fMeta, tauntText) {
-    const scrollHtml =
+  /* ---------------- 陷阱触发（§6） ---------------- */
+  async function handleTrapTrigger(round, cell, sid) {
+    const noteText = (cell.note || "").trim() || pickDefaultTaunt();
+    const noteBoxHtml =
       `<div class="taunt-scroll-box">` +
-      `<div class="taunt-quote">“${esc(tauntText)}”</div>` +
-      `<div class="taunt-author">—— 来自 ${esc(board.trapperName)} 藏于【${cell.coord}】的挑衅密笺</div>` +
+      `<div class="taunt-quote">“${esc(noteText)}”</div>` +
+      `<div class="taunt-author">—— ${esc(round.trapperName)}</div>` +
       `</div>`;
 
-    await Biomech.showModal(
-      Biomech.cardHTML({
-        icon: "punish",
-        tag: `踩中暗匣 · ${fMeta.name}`,
-        tagCls: fMeta.tagCls,
-        title: `红心 -1 · 拆阅伴侣密笺！`,
-        desc:
-          `<b>${esc(board.seekerName)}</b> 掀开了 <b>${esc(board.trapperName)}</b> 精心伪装的【${cell.coord}】陷阱匣！` +
-          scrollHtml,
-        sub: `剩余耐受红心：${board.hearts} / ${board.maxHearts} 颗 · 即将执行【${fMeta.name}】裁决`,
-      }),
-      [{ text: `领受【${fMeta.name}】裁决`, cls: "btn-danger", value: "go" }]
-    );
-
-    if (cell.flavor === "feather") {
-      const res = await Biomech.executePunishment({
-        tier: 0,
-        minCruelty: 1,
-        durMult: 0.55,
-        title: "轻羽陷阱 · 温柔试探",
-        prefix: `轻羽陷阱（暗匣 ${cell.coord}）`,
-        victim: board.seekerName,
-        master: board.trapperName,
-        autoSurrender: false,
-      });
-      if (res && res.result === "surrender") {
-        await triggerSurrender(board.seekerName);
-        return true;
-      }
-    } else if (cell.flavor === "heavy") {
-      const res = await Biomech.executePunishment({
-        tier: 2,
-        minCruelty: 2,
-        durMult: 1.3,
-        title: "极刑重雷 · 暗匣爆破",
-        prefix: `极刑重雷（暗匣 ${cell.coord}）`,
-        victim: board.seekerName,
-        master: board.trapperName,
-        autoSurrender: false,
-      });
-      if (res && res.result === "surrender") {
-        await triggerSurrender(board.seekerName);
-        return true;
-      }
-    } else if (cell.flavor === "interrogate") {
-      const q = Biomech.pickInterrogation
-        ? Biomech.pickInterrogation()
-        : "老实交代：今晚哪一秒你最怕自己憋不住笑出声？";
-
+    if (cell.trapKind === "truth") {
+      const q = pickTruthQuestion();
       const ans = await Biomech.showModal(
         Biomech.cardHTML({
           icon: "interrogate",
-          tag: "羞耻拷问匣",
+          tag: "踩到陷阱！",
           tagCls: "tag-interrogate",
-          title: "30秒挠痒干扰 · 真言拷问",
-          desc: `请 <b>${esc(board.seekerName)}</b> 一边承受 <b>${esc(board.trapperName)}</b> 30 秒轻挠干扰，一边老实回答：<br><br>「<b>${esc(q)}</b>」`,
-          sub: "拒绝回答将改判为完整四连抽重罚！",
+          title: "真心话",
+          desc: noteBoxHtml + `<p style="margin-top:12px"><b>${esc(round.seekerName)}</b>，老实回答：<br>「<b>${esc(q.text)}</b>」</p>`,
         }),
         [
-          { text: "老实回答 + 30秒计时", cls: "btn-gold", value: "yes" },
-          { text: "拒绝回答 · 改受重罚", cls: "btn-danger", value: "no" },
+          { text: "答完了", cls: "btn-gold btn-primary", value: "done" },
+          { text: "不想答，改成挨挠", cls: "btn-danger", value: "refuse" },
         ]
       );
-
-      if (ans === "yes") {
-        const tRes = await Biomech.runTimer({
-          icon: "interrogate",
-          title: "羞耻拷问匣 · 30秒行刑",
-          desc: `由 <b>${esc(board.trapperName)}</b> 边挠边审问：<br>「<b>${esc(q)}</b>」`,
-          minutes: 0.5,
-          failAddsMinutes: 0.5,
-          canEarlyFinish: true,
-        });
-        if (tRes && tRes.result === "surrender") {
-          await triggerSurrender(board.seekerName);
-          return true;
-        }
-      } else {
-        const pRes = await Biomech.executePunishment({
-          tier: 1,
-          minCruelty: 2,
-          durMult: 1.15,
-          title: "拒答密令 · 升级裁决",
-          prefix: "拒答拷问 · 升级重罚",
-          victim: board.seekerName,
-          master: board.trapperName,
-          autoSurrender: false,
-        });
-        if (pRes && pRes.result === "surrender") {
-          await triggerSurrender(board.seekerName);
-          return true;
-        }
+      if (!state.active || state.sessionId !== sid || ans === null) return;
+      if (ans === "refuse") {
+        await runTicklePunishment(round, [30], sid);
       }
-    } else if (cell.flavor === "foot") {
-      const blocked = ProfileStore ? ProfileStore.loadShared().blockedParts || [] : [];
-      const footBlocked = blocked.includes("脚心");
-      const res = await Biomech.executePunishment({
-        tier: 1,
-        minCruelty: 1,
-        durMult: 1.0,
-        reqs: footBlocked ? {} : { requireFeet: true, fixedPart: "脚心" },
-        fixedPart: footBlocked ? "" : "脚心",
-        title: "足底专攻匣 · 锁足裁决",
-        prefix: footBlocked ? "足底专攻匣（禁区保护改判）" : `足底专攻匣（暗匣 ${cell.coord}）`,
-        victim: board.seekerName,
-        master: board.trapperName,
-        autoSurrender: false,
-      });
-      if (res && res.result === "surrender") {
-        await triggerSurrender(board.seekerName);
-        return true;
-      }
+      return;
     }
-    return false;
+
+    // 挨挠陷阱：先展示纸条，再转轮盘并计时
+    const go = await Biomech.showModal(
+      Biomech.cardHTML({
+        icon: "punish",
+        tag: "踩到陷阱！",
+        tagCls: "tag-punish",
+        title: "踩到挨挠陷阱",
+        desc: noteBoxHtml,
+      }),
+      [{ text: "转轮盘", cls: "btn-danger", value: "go" }]
+    );
+    if (!state.active || state.sessionId !== sid || go === null) return;
+    await runTicklePunishment(round, TICKLE_DUR_POOL, sid);
   }
 
-  async function handleSoloHeartDepleted(board) {
-    const choice = await Biomech.showModal(
+  async function runTicklePunishment(round, durPool, sid) {
+    let draw = {
+      part: "腰侧",
+      tool: { name: "羽毛", cruelty: 1 },
+      seconds: pick(durPool),
+      spank: false,
+      massager: false,
+    };
+
+    if (Biomech && typeof Biomech.drawCombo === "function") {
+      const res = await Biomech.drawCombo(0, {
+        withPosture: false,
+        durationPool: durPool,
+        silent: durPool.length === 1,
+        minCruelty: 1,
+        title: "转轮盘",
+      });
+      if (!state.active || state.sessionId !== sid || (res && res.cancelled)) return;
+      if (res && res.tool) {
+        draw = res;
+      }
+    }
+
+    const sec = durPool.includes(draw.seconds) ? draw.seconds : pick(durPool);
+    const hits = Math.max(4, Math.round(sec / 5));
+    let sentence = "";
+    if (draw.spank) {
+      sentence = `${round.trapperName} 轻拍 ${round.seekerName} 的脚心 ${hits} 下。`;
+    } else if (draw.massager) {
+      sentence = `${round.trapperName} 用 ${draw.tool.name} 贴 ${round.seekerName} 的脚心，${sec} 秒。`;
+    } else {
+      sentence = `${round.trapperName} 用 ${draw.tool.name} 挠 ${round.seekerName} 的 ${draw.part}，${sec} 秒。`;
+    }
+
+    const go = await Biomech.showModal(
       Biomech.cardHTML({
-        icon: "warn",
-        tag: "耐受红心耗尽",
-        tagCls: "tag-danger",
-        title: `${board.seekerName} 寻宝折戟 · 奇门守擂成功！`,
-        desc: `<b>${esc(board.seekerName)}</b> 连踩 ${board.maxHearts} 座暗匣陷阱，未能寻齐全部 3 把金钥匙（棋盘已揭晓全部剩余钥匙位置）！<br>设阵师 <b>${esc(board.trapperName)}</b> 守擂大捷，可对闯关失败者执行一轮败北终局加罚！`,
+        icon: draw.spank ? "spank" : draw.massager ? "massager" : "punish",
+        tag: "挨挠",
+        tagCls: "tag-punish",
+        title: "就这么挠",
+        desc: `<b>${esc(sentence)}</b>`,
       }),
+      [{ text: draw.spank ? "开始数" : "开始计时", cls: "btn-danger", value: "go" }]
+    );
+    if (!state.active || state.sessionId !== sid || go === null) return;
+
+    if (draw.spank && Biomech && typeof Biomech.runCounter === "function") {
+      await Biomech.runCounter({
+        title: "轻拍脚心",
+        desc: esc(sentence),
+        count: hits,
+      });
+    } else if (Biomech && typeof Biomech.runTimer === "function") {
+      await Biomech.runTimer({
+        icon: draw.massager ? "massager" : "chrono",
+        title: "挠痒中",
+        desc: esc(sentence),
+        seconds: sec,
+        failAddsSeconds: 0,
+        failAddsMinutes: 0,
+        canEarlyFinish: true,
+      });
+    }
+  }
+
+  /* ---------------- 结算（§4.4） ---------------- */
+  async function showFinalSettlement(sid) {
+    state.over = true;
+    AudioFX.fanfare();
+    if (Biomech && typeof Biomech.launchConfetti === "function") {
+      Biomech.launchConfetti();
+    }
+
+    let title = "";
+    let desc = "";
+    let hasWinner = true;
+
+    if (config.gameMode === "solo") {
+      const r0 = state.rounds[0];
+      const limit = soloStepLimitFor(r0.board.size);
+      if (r0.steps <= limit) {
+        title = `${r0.seekerName} 赢了！`;
+        desc = `<b>${esc(r0.seekerName)}</b> ${r0.steps} 步就找到了（目标 ${limit} 步内，踩了 ${r0.trapsHit} 个陷阱）。`;
+      } else {
+        title = `${r0.trapperName} 赢了！`;
+        desc = `<b>${esc(r0.seekerName)}</b> 用了 ${r0.steps} 步（超过 ${limit} 步，踩了 ${r0.trapsHit} 个陷阱）。`;
+      }
+    } else {
+      const r0 = state.rounds[0];
+      const r1 = state.rounds[1];
+      const p1Name = getPlayerName("victim");
+      const p2Name = getPlayerName("master");
+      const rP1 = r0.seekerRole === "victim" ? r0 : r1;
+      const rP2 = r0.seekerRole === "master" ? r0 : r1;
+
+      let winnerName = "";
+      if (rP1.steps < rP2.steps) winnerName = p1Name;
+      else if (rP2.steps < rP1.steps) winnerName = p2Name;
+      else if (rP1.trapsHit < rP2.trapsHit) winnerName = p1Name;
+      else if (rP2.trapsHit < rP1.trapsHit) winnerName = p2Name;
+
+      const scoreLine = `${esc(p1Name)}：${rP1.steps} 步 · 踩坑 ${rP1.trapsHit} 次｜${esc(p2Name)}：${rP2.steps} 步 · 踩坑 ${rP2.trapsHit} 次`;
+
+      if (winnerName) {
+        title = `${winnerName} 赢了！`;
+        desc = scoreLine;
+      } else {
+        hasWinner = false;
+        title = "平局！";
+        desc = `${scoreLine}<br>平局！石头剪刀布决定谁赢吧。`;
+      }
+    }
+
+    const reward = (config.winReward || "").trim();
+    const rewardHtml =
+      hasWinner && reward
+        ? `<div class="final-plaque"><b>赢家奖励</b><br>${esc(reward)}</div>`
+        : "";
+
+    const choice = await Biomech.showModal(
+      `<div class="final-screen">` +
+        (Biomech.renderEmblem ? Biomech.renderEmblem("goal") : "") +
+        `<span class="modal-tag tag-reverse">本局结果</span>` +
+        `<h2>${esc(title)}</h2>` +
+        `<p class="modal-desc">${desc}</p>` +
+        rewardHtml +
+        `</div>`,
       [
-        { text: "执行败北终局加罚", cls: "btn-danger", value: "punish" },
-        { text: "再来一局", cls: "btn-gold", value: "replay" },
-        { text: "返回沙龙总厅", cls: "btn-outline", value: "lobby" },
+        { text: "再来一局", cls: "btn-gold btn-primary", value: "replay" },
+        { text: "回大厅", cls: "btn-outline", value: "lobby" },
       ]
     );
 
-    if (choice === "punish") {
-      const pRes = await Biomech.executePunishment({
-        tier: 2,
-        minCruelty: 2,
-        durMult: 1.4,
-        title: "寻宝败北 · 守擂者终局大刑",
-        prefix: "寻宝败北 · 守擂终局加罚",
-        victim: board.seekerName,
-        master: board.trapperName,
-        autoSurrender: false,
-      });
-      if (pRes && pRes.result === "surrender") {
-        await triggerSurrender(board.seekerName);
-        return;
-      }
-      const after = await Biomech.showModal(
-        Biomech.cardHTML({
-          icon: "trophy",
-          tag: "本局圆满落幕",
-          tagCls: "tag-reverse",
-          title: `${board.trapperName} 守擂完胜！`,
-          desc: `恭喜 <b>${esc(board.trapperName)}</b> 赢得本局博弈约定：<b>${esc(config.winReward)}</b>`,
-        }),
-        [
-          { text: "返回沙龙总厅", cls: "btn-outline", value: "lobby" },
-          { text: "再设一局", cls: "btn-gold", value: "replay" },
-        ]
-      );
-      if (after === "lobby") window.location.href = "../../index.html";
-      else startGame();
-    } else if (choice === "lobby") {
+    if (state.sessionId !== sid) return;
+    if (choice === "lobby") {
       window.location.href = "../../index.html";
-    } else {
-      startGame();
+    } else if (choice === "replay") {
+      if (config.gameMode === "turns") {
+        // §4.4：下一局由上一局的第 2 位先藏
+        state.firstHiderIdx = 1 - state.firstHiderIdx;
+      }
+      startGame(false);
     }
   }
 
-  async function triggerSurrender(whoName) {
-    state.over = true;
-    const loser = whoName || (state.boards[state.turnIdx] ? state.boards[state.turnIdx].seekerName : config.victim);
-    if (Biomech && Biomech.showSurrender) {
-      await Biomech.showSurrender({
-        victim: loser,
-        ultimate: config.ultimate,
-        replayText: "重新布阵",
-        lobbyHref: "../../index.html",
-        onReplay: () => startGame(),
-      });
-    }
-  }
-
-  /* ---------------- 开局与事件绑定 ---------------- */
-  function startGame() {
+  /* ---------------- 开局与重开 ---------------- */
+  function startGame(resetFirstHider = true) {
     saveSharedFields();
     saveGameFields();
     if (ProfileStore) ProfileStore.markPlayed(SLUG);
+    if (resetFirstHider) state.firstHiderIdx = 0;
 
+    state.sessionId++;
     state.active = true;
     state.over = false;
     state.busy = false;
-    state.trapQuota = config.gridSize === 4 ? 5 : 7;
+    state.roundIdx = 0;
+    state.selectedTrapCoord = null;
+    state.usedQuestionIds.clear();
 
-    if (config.gameMode === "duel") {
-      state.boards = [
-        createBoard(config.master, config.victim),
-        createBoard(config.victim, config.master),
+    const p1 = getPlayerName("victim");
+    const p2 = getPlayerName("master");
+
+    if (config.gameMode === "solo") {
+      const seekerRole = config.soloSeeker === "master" ? "master" : "victim";
+      const trapperRole = seekerRole === "victim" ? "master" : "victim";
+      state.rounds = [
+        {
+          trapperRole,
+          seekerRole,
+          trapperName: getPlayerName(trapperRole),
+          seekerName: getPlayerName(seekerRole),
+          board: createEmptyBoard(config.gridSize),
+          steps: 0,
+          trapsHit: 0,
+        },
       ];
     } else {
-      state.boards = [createBoard(config.master, config.victim)];
+      const firstRole = state.firstHiderIdx === 0 ? "victim" : "master";
+      const secondRole = firstRole === "victim" ? "master" : "victim";
+      state.rounds = [
+        {
+          trapperRole: firstRole,
+          seekerRole: secondRole,
+          trapperName: getPlayerName(firstRole),
+          seekerName: getPlayerName(secondRole),
+          board: createEmptyBoard(config.gridSize),
+          steps: 0,
+          trapsHit: 0,
+        },
+        {
+          trapperRole: secondRole,
+          seekerRole: firstRole,
+          trapperName: getPlayerName(secondRole),
+          seekerName: getPlayerName(firstRole),
+          board: createEmptyBoard(config.gridSize),
+          steps: 0,
+          trapsHit: 0,
+        },
+      ];
     }
 
-    $("#header-players").textContent = `${config.victim} · ${config.master}`;
+    $("#header-players").textContent = `${p1} · ${p2}`;
     $("#screen-setup").classList.remove("active");
     $("#screen-game").classList.add("active");
+    mountPauseControl();
 
-    const b0 = state.boards[0];
+    const r0 = state.rounds[0];
     showPrivacyCurtain({
-      eyebrow: config.gameMode === "duel" ? "FIRST MATRIX HANDOFF · 双人互藏" : "SECRET HANDOFF · 背屏设套",
-      title: `请将屏幕交给设阵者【${b0.trapperName}】`,
-      descHtml: `请 <b>${esc(b0.seekerName)}</b> 暂时移开视线勿偷看！<br>由 <b>${esc(b0.trapperName)}</b> 在 ${b0.size}×${b0.size} 丝绒暗匣中秘密埋下 <b>3 把金钥匙</b>与 <b>${state.trapQuota} 座挑衅纸条陷阱</b>！`,
-      btnText: `我是 ${b0.trapperName} · 开启奇门布阵`,
-      phaseBadge: "第一幕 · 准备布阵",
-      onProceed: () => enterPlacementPhase(0),
+      title: `把手机给 ${r0.trapperName}`,
+      desc: `${r0.seekerName} 先转过去，别偷看哦。`,
+      btnText: `我是 ${r0.trapperName}，开始藏`,
+      phaseBadge: "准备藏宝",
+      onProceed: () => enterPlacementPhase(),
     });
-
     AudioFX.magic();
   }
 
-  function returnToSetup() {
-    state.active = false;
-    $("#screen-game").classList.remove("active");
-    $("#screen-setup").classList.add("active");
-    syncSetupUI();
+  function restartCurrentMatch() {
+    if (Biomech && typeof Biomech.closeModal === "function") Biomech.closeModal();
+    startGame(false);
   }
 
+  function returnToSetup() {
+    state.sessionId++;
+    state.active = false;
+    state.over = false;
+    state.busy = false;
+    clearSensitivePlacementDOM();
+    if ($("#hunt-grid")) $("#hunt-grid").innerHTML = "";
+    if (Biomech && typeof Biomech.closeModal === "function") Biomech.closeModal();
+    unmountPauseControl();
+    $("#screen-game").classList.remove("active");
+    $("#screen-setup").classList.add("active");
+    loadAllSettings();
+  }
+
+  /* ---------------- 初始化事件绑定 ---------------- */
   function init() {
     if (Biomech && Biomech.initAmbientCanvas) {
       Biomech.initAmbientCanvas("#ambient-canvas");
     }
 
-    // 渲染挑衅预设词条筹码
-    const presetsWrap = $("#taunt-presets");
-    presetsWrap.innerHTML = TAUNT_PRESETS.map(
-      (t) => `<button type="button" class="taunt-chip">${esc(t)}</button>`
-    ).join("");
-    presetsWrap.querySelectorAll(".taunt-chip").forEach((chip, idx) => {
-      chip.addEventListener("click", () => {
-        const txt = TAUNT_PRESETS[idx];
-        $("#input-taunt-note").value = txt;
-        applyInspectorNoteChange(txt);
-        AudioFX.tick();
-      });
-    });
-
     loadAllSettings();
 
-    // 设置页监听
     $("#input-victim").addEventListener("input", saveSharedFields);
     $("#input-master").addEventListener("input", saveSharedFields);
-    $("#input-ultimate").addEventListener("input", saveSharedFields);
     $("#input-win-reward").addEventListener("input", saveGameFields);
+
+    $$("#relation-group .preset-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        config.relation = btn.dataset.rel;
+        AudioFX.tick();
+        saveSharedFields();
+        syncSetupUI();
+      });
+    });
 
     $$("#mode-group .preset-card").forEach((btn) => {
       btn.addEventListener("click", () => {
         config.gameMode = btn.dataset.mode;
+        AudioFX.tick();
+        syncSetupUI();
+        saveGameFields();
+      });
+    });
+
+    $$("#solo-seeker-group .preset-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        config.soloSeeker = btn.dataset.seeker;
         AudioFX.tick();
         syncSetupUI();
         saveGameFields();
@@ -1204,24 +1244,6 @@
       });
     });
 
-    $$("#hearts-group .preset-card").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        config.maxHearts = Number(btn.dataset.hearts);
-        AudioFX.tick();
-        syncSetupUI();
-        saveGameFields();
-      });
-    });
-
-    const secretBtn = $("#btn-toggle-secret");
-    const ultArea = $("#input-ultimate");
-    secretBtn.addEventListener("click", () => {
-      const masked = ultArea.classList.toggle("secret-masked");
-      secretBtn.setAttribute("aria-pressed", String(masked));
-      secretBtn.textContent = masked ? "已遮蔽防偷看" : "遮蔽防偷看";
-      AudioFX.tick();
-    });
-
     const onToggleSound = () => {
       const enabled = AudioFX.toggle ? AudioFX.toggle() : (AudioFX.enabled = !AudioFX.enabled);
       if (ProfileStore) ProfileStore.saveShared({ soundEnabled: enabled });
@@ -1231,13 +1253,8 @@
     $("#btn-sound-setup").addEventListener("click", onToggleSound);
     $("#btn-sound").addEventListener("click", onToggleSound);
 
-    $("#btn-start").addEventListener("click", startGame);
-    $("#btn-back-setup").addEventListener("click", () => {
-      AudioFX.tick();
-      returnToSetup();
-    });
+    $("#btn-start").addEventListener("click", () => startGame(true));
 
-    // 幕布确认按钮
     $("#btn-curtain-proceed").addEventListener("click", () => {
       AudioFX.tick();
       if (typeof state.curtainNext === "function") {
@@ -1247,140 +1264,45 @@
       }
     });
 
-    // 布阵工坊交互
-    $$(".brush-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeBrush = btn.dataset.brush;
-        AudioFX.tick();
-        renderPlacementWorkspace();
-      });
-    });
+    $("#btn-random-layout").addEventListener("click", randomizePlacement);
+    $("#btn-clear-layout").addEventListener("click", clearPlacement);
+    $("#btn-seal-board").addEventListener("click", handleSealBoard);
 
-    $("#btn-random-layout").addEventListener("click", () => {
-      const board = state.boards[state.placingBoardIdx];
-      if (!board) return;
-      randomizeBoardLayout(board);
-      // 自动选中第一座陷阱方便玩家一眼看到可改纸条
-      let firstTrap = null;
-      board.cells.forEach((row) =>
-        row.forEach((cell) => {
-          if (!firstTrap && cell.type === "trap") firstTrap = { r: cell.r, c: cell.c };
-        })
-      );
-      state.selectedTrapCoord = firstTrap;
-      AudioFX.magic();
-      haptic(20);
-      renderPlacementWorkspace();
-    });
-
-    $("#btn-clear-layout").addEventListener("click", () => {
-      const board = state.boards[state.placingBoardIdx];
-      if (!board) return;
-      board.cells.forEach((row) =>
-        row.forEach((cell) => {
-          cell.type = "empty";
-          cell.note = "";
-        })
-      );
-      state.selectedTrapCoord = null;
-      state.activeBrush = "key";
-      AudioFX.tick();
-      renderPlacementWorkspace();
-    });
-
-    $$("#flavor-grid .flavor-chip").forEach((chip) => {
+    $$("#trap-type-group .flavor-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        const flv = chip.dataset.flavor;
-        state.defaultFlavor = flv;
-        const board = state.boards[state.placingBoardIdx];
-        if (
-          board &&
-          state.selectedTrapCoord &&
-          board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c].type === "trap"
-        ) {
-          board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c].flavor = flv;
-        }
+        const round = getCurrentRound();
+        if (!round || !state.selectedTrapCoord) return;
+        const cell = round.board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c];
+        if (!cell || cell.type !== "trap") return;
+        cell.trapKind = chip.dataset.kind;
         AudioFX.tick();
-        renderPlacementWorkspace();
+        renderPlacementGrid();
       });
     });
 
     $("#input-taunt-note").addEventListener("input", (e) => {
-      applyInspectorNoteChange(e.target.value);
+      applySelectedTrapNote(e.target.value);
     });
 
-    $("#btn-remove-selected-trap").addEventListener("click", () => {
-      const board = state.boards[state.placingBoardIdx];
-      if (!board || !state.selectedTrapCoord) return;
-      const cell = board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c];
-      if (cell.type === "trap") {
+    $("#btn-remove-trap").addEventListener("click", () => {
+      const round = getCurrentRound();
+      if (!round || !state.selectedTrapCoord) return;
+      const cell = round.board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c];
+      if (cell && cell.type === "trap") {
         cell.type = "empty";
         cell.note = "";
       }
       state.selectedTrapCoord = null;
+      $("#input-taunt-note").value = "";
       AudioFX.tick();
-      renderPlacementWorkspace();
+      renderPlacementGrid();
     });
 
-    $("#btn-seal-board").addEventListener("click", handleSealBoard);
-
-    // 第二幕开匣/标疑切换
-    $("#btn-mode-dig").addEventListener("click", () => {
-      state.digMode = "dig";
-      $("#btn-mode-dig").classList.add("active");
-      $("#btn-mode-mark").classList.remove("active");
+    $("#btn-close-trap-editor").addEventListener("click", () => {
+      state.selectedTrapCoord = null;
       AudioFX.tick();
+      renderPlacementGrid();
     });
-    $("#btn-mode-mark").addEventListener("click", () => {
-      state.digMode = "mark";
-      $("#btn-mode-mark").classList.add("active");
-      $("#btn-mode-dig").classList.remove("active");
-      AudioFX.tick();
-    });
-
-    // 认输按钮
-    $("#btn-surrender").addEventListener("click", async () => {
-      if (state.over || state.busy) return;
-      state.busy = true;
-      const curWho =
-        !$("#phase-hunt").hidden && state.boards[state.turnIdx]
-          ? state.boards[state.turnIdx].seekerName
-          : config.victim;
-      const sure = await Biomech.showModal(
-        Biomech.cardHTML({
-          icon: "warn",
-          tag: "认输裁定",
-          tagCls: "tag-danger",
-          title: `确定由【${curWho}】认输？`,
-          desc: "一旦认输将立即终止本局寻宝，并揭晓保密的【认输终极惩罚】。",
-        }),
-        [
-          { text: "继续对局", cls: "btn-outline", value: false },
-          { text: "确认认输", cls: "btn-danger", value: true },
-        ]
-      );
-      state.busy = false;
-      if (sure) await triggerSurrender(curWho);
-    });
-  }
-
-  function applyInspectorNoteChange(val) {
-    state.defaultNote = val;
-    const board = state.boards[state.placingBoardIdx];
-    if (
-      board &&
-      state.selectedTrapCoord &&
-      board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c].type === "trap"
-    ) {
-      board.cells[state.selectedTrapCoord.r][state.selectedTrapCoord.c].note = val;
-      // 同步更新暗匣右上角纸条指示点
-      const dotBtn = $(`#placement-grid .casket[data-r="${state.selectedTrapCoord.r}"][data-c="${state.selectedTrapCoord.c}"]`);
-      if (dotBtn) {
-        const hasDot = !!dotBtn.querySelector(".casket-note-dot");
-        const shouldDot = !!(val && val.trim());
-        if (hasDot !== shouldDot) renderPlacementWorkspace();
-      }
-    }
   }
 
   if (document.readyState === "loading") {

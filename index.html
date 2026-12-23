@@ -2,428 +2,183 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#07060a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15110d">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>金羽秘境 · 典藏游艺厅 | La Plume d'Or Grand Salon</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309070e'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.72'/%3E%3Cpath d='M45 14c-11 2-20 11-24 22l-5 14 2 1 5-10c4 1 9 0 13-3-3-1-5-3-5-3s6-1 10-5c-3-1-4-2-4-2s7-4 8-14z' fill='%23edd49b'/%3E%3C/svg%3E">
+<title>金羽</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110d'/%3E%3Cpath d='M45 12c-11 2-20 11-24 22l-6 16 2 1 6-11c4 1 9 0 13-3-3-1-5-3-5-3s6-1 10-5c-3-1-4-2-4-2s7-4 8-15z' fill='none' stroke='%23efe6d7' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="shared/theme.css?v=1">
-<link rel="stylesheet" href="lobby.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap"></noscript>
+<link rel="stylesheet" href="shared/theme.css?v=2">
+<link rel="stylesheet" href="lobby.css?v=2">
 </head>
-<body class="tier-ambient-0 salon-body">
+<body class="lobby">
 
-<!-- ========== 奢华沙龙天幕背景：星尘丝绒画布 + 旋转星盘水印 ========== -->
-<div id="lobby-bg" aria-hidden="true">
-  <div class="salon-ambient-aurora"></div>
-  <canvas id="lobby-canvas"></canvas>
-
-  <!-- 旋转多层 Art Deco 鎏金星盘暗纹 -->
-  <div class="astrolabe-stage">
-    <svg class="astrolabe-svg" viewBox="0 0 880 880" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="astroGold" x1="120" y1="80" x2="760" y2="800" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#fff4d4" stop-opacity="0.7"/>
-          <stop offset="50%" stop-color="#d4af6a" stop-opacity="0.45"/>
-          <stop offset="100%" stop-color="#8b6523" stop-opacity="0.2"/>
-        </linearGradient>
-      </defs>
-      <g class="astro-ring-outer">
-        <circle cx="440" cy="440" r="412" stroke="url(#astroGold)" stroke-width="1"/>
-        <circle cx="440" cy="440" r="396" stroke="url(#astroGold)" stroke-width="0.8" stroke-dasharray="3 9"/>
-        <circle cx="440" cy="440" r="356" stroke="url(#astroGold)" stroke-width="1" stroke-opacity="0.65"/>
-        <polygon points="440,20 447,36 433,36" fill="#d4af6a" fill-opacity="0.45"/>
-        <polygon points="440,860 447,844 433,844" fill="#d4af6a" fill-opacity="0.45"/>
-        <polygon points="20,440 36,433 36,447" fill="#d4af6a" fill-opacity="0.45"/>
-        <polygon points="860,440 844,433 844,447" fill="#d4af6a" fill-opacity="0.45"/>
-        <rect x="188" y="188" width="504" height="504" stroke="url(#astroGold)" stroke-width="0.75" stroke-opacity="0.45"/>
-        <rect x="188" y="188" width="504" height="504" transform="rotate(45 440 440)" stroke="url(#astroGold)" stroke-width="0.75" stroke-opacity="0.45"/>
-      </g>
-      <g class="astro-ring-inner">
-        <circle cx="440" cy="440" r="286" stroke="url(#astroGold)" stroke-width="1.1" stroke-dasharray="10 8"/>
-        <circle cx="440" cy="440" r="228" stroke="url(#astroGold)" stroke-width="0.9"/>
-        <path d="M440 154L464 416L726 440L464 464L440 726L416 464L154 440L416 416Z" stroke="url(#astroGold)" stroke-width="0.85" stroke-opacity="0.55"/>
-        <circle cx="440" cy="440" r="142" stroke="url(#astroGold)" stroke-width="0.9" stroke-dasharray="2 6"/>
-      </g>
-    </svg>
-  </div>
-
-  <div class="ambient-vignette"></div>
-  <div class="silk-grain"></div>
-</div>
-
-<!-- ========== 典藏游艺厅主舞台 ========== -->
-<div class="salon-shell">
-
-  <!-- 顶部皇冠铭牌与全局名帖礼宾台 -->
-  <header class="salon-masthead">
-    <div class="salon-crest" aria-hidden="true">
-      <svg viewBox="0 0 220 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="crestLineL" x1="8" y1="29" x2="78" y2="29" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#d4af6a" stop-opacity="0"/>
-            <stop offset="1" stop-color="#edd49b" stop-opacity="0.85"/>
-          </linearGradient>
-          <linearGradient id="crestLineR" x1="142" y1="29" x2="212" y2="29" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#edd49b" stop-opacity="0.85"/>
-            <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="crestGold" x1="92" y1="8" x2="128" y2="50" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fff8e4"/>
-            <stop offset="52%" stop-color="#e5c075"/>
-            <stop offset="100%" stop-color="#966e2a"/>
-          </linearGradient>
-        </defs>
-        <path d="M8 29H76" stroke="url(#crestLineL)" stroke-width="1"/>
-        <path d="M144 29H212" stroke="url(#crestLineR)" stroke-width="1"/>
-        <path d="M26 23H68" stroke="url(#crestLineL)" stroke-width="0.65" stroke-opacity="0.6"/>
-        <path d="M152 23H194" stroke="url(#crestLineR)" stroke-width="0.65" stroke-opacity="0.6"/>
-        <rect x="77" y="26" width="6" height="6" transform="rotate(45 80 29)" fill="#d4af6a"/>
-        <rect x="137" y="26" width="6" height="6" transform="rotate(45 140 29)" fill="#d4af6a"/>
-        <path d="M110 6L131 29L110 52L89 29L110 6Z" fill="rgba(212,175,106,0.1)" stroke="url(#crestGold)" stroke-width="1.35"/>
-        <path d="M110 11L126 29L110 47L94 29L110 11Z" stroke="rgba(255,244,214,0.35)" stroke-width="0.8"/>
-        <path d="M119 17C112.8 18.2 107.2 23.8 105 31.2L102.2 39.6L103.8 40.2L106.8 34.1C109.3 34.5 112.4 33.9 114.7 31.9C113 31.4 111.8 30.2 111.8 30.2C111.8 30.2 115.5 29.5 117.7 27C116 26.5 115.2 25.8 115.2 25.8C115.2 25.8 118.7 23.1 119 17Z" fill="url(#crestGold)"/>
-      </svg>
+<div class="lobby-shell">
+  <header class="lobby-head">
+    <div class="topbar" data-in style="--d:0">
+      <a class="brand" href="./" aria-label="金羽">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <span class="brand-cn">金羽</span>
+      </a>
+      <div class="top-actions">
+        <button id="btn-lobby-sound" class="btn-icon btn-sound" type="button" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        </button>
+        <button id="btn-open-profile" class="settings-trigger" type="button" aria-haspopup="dialog">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="k">玩家设置</span>
+          <span class="s" id="profile-summary">玩家1 · 玩家2 · 初识</span>
+        </button>
+      </div>
     </div>
 
-    <div class="salon-eyebrow">LA PLUME D'OR · GRAND SALON</div>
-    <h1 class="salon-title">金羽秘境 · 典藏游艺厅</h1>
-    <p class="salon-subtitle">九座高定丝绒秘境 · 全馆名帖一脉相承 · 执羽落子皆成今夜私语</p>
-
-    <!-- 全局名帖礼宾通行证吧台 -->
-    <section class="salon-pass-bar" aria-label="沙龙全局名帖与礼宾通行证">
-      <span class="pass-corner tl" aria-hidden="true"></span>
-      <span class="pass-corner tr" aria-hidden="true"></span>
-      <span class="pass-corner bl" aria-hidden="true"></span>
-      <span class="pass-corner br" aria-hidden="true"></span>
-
-      <div class="pass-info">
-        <span class="pass-seal" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L15 8L21 9L16.5 13.5L17.8 20L12 16.8L6.2 20L7.5 13.5L3 9L9 8L12 2Z" fill="currentColor" fill-opacity="0.16"/>
-          </svg>
-        </span>
-        <div class="pass-copy">
-          <span class="pass-kicker">GRAND SALON PASS · 全馆九游共享名帖</span>
-          <p id="pass-summary-text" class="pass-summary">执骰/受试：宝贝 × 司刑：主人 ｜ 器具 7 件 ｜ 姿态 26 种 ｜ 禁区 0 处</p>
-        </div>
-      </div>
-
-      <div class="pass-actions">
-        <button id="btn-open-profile" class="btn btn-gold salon-pass-btn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="8" cy="15" r="4"/>
-            <path d="M10.85 12.15L19 4"/>
-            <path d="M18 5l2 2"/>
-            <path d="M15 8l2 2"/>
-          </svg>
-          <span>全局名帖与器具陈列</span>
-        </button>
-
-        <button id="btn-lobby-sound" class="btn btn-icon salon-sound-btn" type="button" title="全局音效开关" aria-label="全局音效开关" data-sound="on">
-          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
-          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <line x1="23" y1="9" x2="17" y2="15"/>
-            <line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-        </button>
-      </div>
+    <section class="hero">
+      <figure class="hero-fig" aria-hidden="true" data-in style="--d:1"><div class="float"><div class="rot" id="hero-feather"></div></div></figure>
+      <h1 data-in style="--d:2">金羽</h1>
+      <p class="en" data-in style="--d:3">La Plume d'Or</p>
+      <p class="lede" data-in style="--d:4"><span>五个小游戏，</span><br><span>替你们定好谁挠谁、</span><span>挠哪里、挠多久。</span></p>
     </section>
   </header>
 
-  <!-- 馆藏分类筛选胶囊栏 -->
-  <nav class="salon-filter-bar" aria-label="典藏游艺分类筛选">
-    <div id="filter-capsules" class="filter-capsules" role="tablist">
-      <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="all">
-        <span>全部典藏 · 9</span>
-      </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="初见破冰">
-        <span>初见破冰</span>
-        <em class="pill-count" data-count-for="初见破冰">3</em>
-      </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="贪心踩坑">
-        <span>贪心踩坑</span>
-        <em class="pill-count" data-count-for="贪心踩坑">4</em>
-      </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="熟人博弈">
-        <span>熟人博弈</span>
-        <em class="pill-count" data-count-for="熟人博弈">6</em>
-      </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="黑科技">
-        <span>黑科技</span>
-        <em class="pill-count" data-count-for="黑科技">3</em>
-      </button>
-      <button type="button" id="filter-recent-pill" class="filter-pill filter-pill-recent" role="tab" aria-selected="false" data-filter="recent" hidden>
-        <span>最近常玩</span>
-        <em id="recent-pill-count" class="pill-count">0</em>
-      </button>
+  <main id="games" class="games">
+    <div class="index-row" data-in style="--d:5">
+      <h2>今晚玩哪个</h2>
+      <span class="c">共五款</span>
     </div>
-  </nav>
-
-  <!-- 九大秘境典藏画廊 (3x3 Museum Gallery Grid) -->
-  <main id="games-gallery" class="salon-gallery" aria-live="polite">
-    <noscript>
-      <p class="noscript-hint">请启用浏览器 JavaScript 以品鉴金羽秘境九大互动典藏馆。</p>
-    </noscript>
+    <ul id="games-list" class="list" aria-label="游戏列表">
+      <noscript>
+        <li class="row-g"><a href="games/feixingqi/index.html"><span class="num">01</span><div class="t"><h3>飞行棋</h3></div></a></li>
+        <li class="row-g"><a href="games/minesweeper/index.html"><span class="num">02</span><div class="t"><h3>扫雷</h3></div></a></li>
+        <li class="row-g"><a href="games/scratch-card/index.html"><span class="num">03</span><div class="t"><h3>刮刮乐</h3></div></a></li>
+        <li class="row-g"><a href="games/treasure-hunt/index.html"><span class="num">04</span><div class="t"><h3>暗棋寻宝</h3></div></a></li>
+        <li class="row-g"><a href="games/laugh-meter/index.html"><span class="num">05</span><div class="t"><h3>憋笑挑战</h3></div></a></li>
+      </noscript>
+    </ul>
   </main>
 
-  <!-- 沙龙页脚铭文 -->
-  <footer class="salon-footer">
-    <div class="footer-rule" aria-hidden="true">
-      <span></span>
-      <i>◆</i>
-      <span></span>
-    </div>
-    <p class="footer-whisper">LA PLUME D'OR PRIVÉ · 九大典藏均纯静态本地运行，名帖与禁区偏好仅保存在您的设备之中</p>
-    <p class="footer-motto">愿每一次试探与博弈，皆在安全、自愿与宠溺中落幕</p>
+  <footer class="foot">
+    <span>喊停就停，玩得开心最要紧。</span><i aria-hidden="true">·</i><span>名字和设置只存在这台设备上。</span>
   </footer>
 </div>
 
-<!-- ========== 弹窗一：馆藏游戏奢华简介预览幕 (选游戏看简介 -> 进设置页 -> 开玩) ========== -->
-<div id="intro-sheet-overlay" class="salon-sheet-overlay" hidden aria-hidden="true">
-  <div id="intro-sheet" class="salon-intro-sheet" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-    <div class="sheet-drag-handle" aria-hidden="true"><span></span></div>
-
-    <div class="intro-top-bar">
-      <div class="intro-archive-badge">
-        <span class="archive-kicker">SALON ARCHIVE</span>
-        <strong id="intro-roman">NO. I</strong>
-      </div>
-      <div class="intro-nav-controls">
-        <button type="button" id="btn-intro-prev" class="btn-sheet-icon" title="上一馆藏" aria-label="上一馆藏">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <button type="button" id="btn-intro-next" class="btn-sheet-icon" title="下一馆藏" aria-label="下一馆藏">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-        <button type="button" id="btn-close-intro" class="btn-sheet-icon btn-sheet-close" title="关闭预览" aria-label="关闭预览">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
+<!-- ============ intro sheet: pick a game → read 3 lines → start ============ -->
+<div id="intro-sheet" class="sheet-wrap" aria-hidden="true">
+  <div class="sheet-scrim" data-close-intro></div>
+  <section class="sheet intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <button class="sheet-close" type="button" data-close-intro aria-label="关闭">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+    </button>
+    <div class="intro-art" id="intro-art"></div>
+    <div class="intro-head">
+      <span class="num" id="intro-num">01</span>
+      <h2 id="intro-title">飞行棋</h2>
     </div>
-
-    <div class="intro-scroll-body">
-      <div class="intro-hero-showcase">
-        <div id="intro-art-stage" class="intro-art-stage" aria-hidden="true"></div>
-        <div class="intro-hero-meta">
-          <p id="intro-en-title" class="intro-en-title">LA PLUME LUDO</p>
-          <h2 id="intro-title" class="intro-title">《金羽飞行棋 · 多维秘境》</h2>
-          <div id="intro-tags" class="intro-tag-row"></div>
-        </div>
-      </div>
-
-      <div class="intro-specs-strip">
-        <div class="spec-cell">
-          <span class="spec-label">建议时长</span>
-          <strong id="intro-duration">20–45 分钟</strong>
-        </div>
-        <div class="spec-cell">
-          <span class="spec-label">互动范式</span>
-          <strong id="intro-players">双人同屏</strong>
-        </div>
-        <div class="spec-cell">
-          <span class="spec-label">戏剧张力</span>
-          <strong id="intro-intensity">层层递进</strong>
-        </div>
-      </div>
-
-      <div class="intro-dossier">
-        <article class="dossier-block">
-          <div class="dossier-head">
-            <span class="dossier-num">01</span>
-            <h3>核心玩法</h3>
-            <span class="dossier-en">CORE MECHANICS</span>
-          </div>
-          <p id="intro-gameplay"></p>
-        </article>
-
-        <article class="dossier-block dossier-thrill">
-          <div class="dossier-head">
-            <span class="dossier-num">02</span>
-            <h3>踩坑与刺激点</h3>
-            <span class="dossier-en">THRILL &amp; TRAPS</span>
-          </div>
-          <p id="intro-thrill"></p>
-        </article>
-
-        <article class="dossier-block dossier-reward">
-          <div class="dossier-head">
-            <span class="dossier-num">03</span>
-            <h3>适合人群 &amp; 默认通关大奖</h3>
-            <span class="dossier-en">CROWN REWARD</span>
-          </div>
-          <p id="intro-reward"></p>
-        </article>
-      </div>
-
-      <div id="intro-profile-whisper" class="intro-profile-whisper"></div>
+    <p class="intro-meta" id="intro-meta">两人 · 约 20 分钟</p>
+    <ol class="intro-rules" id="intro-rules"></ol>
+    <div class="intro-actions">
+      <a class="btn btn-primary btn-big" id="intro-start" href="#">开始</a>
+      <button class="btn btn-quiet" type="button" data-close-intro>换一个看看</button>
     </div>
-
-    <div class="intro-cta-dock">
-      <a id="intro-enter-btn" class="btn btn-gold btn-big intro-primary-cta" href="games/feixingqi/index.html">
-        <span>步入陈设厅（调整设置并开局）→</span>
-      </a>
-    </div>
-  </div>
+  </section>
 </div>
 
-<!-- ========== 弹窗二：全局名帖与器具陈列 (ProfileStore 实时全馆同步) ========== -->
-<div id="profile-modal-overlay" class="salon-sheet-overlay" hidden aria-hidden="true">
-  <div id="profile-modal" class="salon-profile-drawer" role="dialog" aria-modal="true" aria-labelledby="profile-drawer-title">
-    <div class="sheet-drag-handle" aria-hidden="true"><span></span></div>
-
-    <header class="drawer-header">
-      <div>
-        <span class="drawer-eyebrow">ATELIER CONCIERGE · 全馆九游一脉同步</span>
-        <h2 id="profile-drawer-title" class="drawer-title">全局名帖与器具陈列</h2>
-      </div>
-      <button type="button" id="btn-close-profile" class="btn-sheet-icon btn-sheet-close" title="关闭" aria-label="关闭">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+<!-- ============ player settings ============ -->
+<div id="profile-sheet" class="sheet-wrap drawer" aria-hidden="true">
+  <div class="sheet-scrim" data-close-profile></div>
+  <section class="sheet profile" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <header class="profile-head">
+      <h2 id="profile-title">玩家设置</h2>
+      <p class="sub">所有游戏共用这一份，改完自动保存。</p>
+      <button class="sheet-close" type="button" data-close-profile aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
       </button>
     </header>
 
-    <div class="drawer-scroll-body">
-      <!-- 01 席位名帖 -->
-      <section class="drawer-section">
-        <div class="drawer-sec-head">
-          <span class="sec-num">01</span>
-          <div class="sec-head-text">
-            <h3>双人席位名帖</h3>
-            <p>全馆 9 款游戏自动带入双方专属称呼，随时可一键互换攻守席位</p>
-          </div>
-          <button type="button" id="btn-swap-roles" class="btn-ghost-mini">⇄ 互换席位</button>
+    <div class="profile-body">
+      <section class="p-sec">
+        <h3>名字</h3>
+        <div class="p-field">
+          <label for="prof-victim">被挠方</label>
+          <input id="prof-victim" type="text" placeholder="玩家1" maxlength="10" autocomplete="off">
         </div>
-        <div class="drawer-name-grid">
-          <div class="field-group">
-            <label for="prof-victim">执骰 / 受试者 <span class="label-note">默认：宝贝</span></label>
-            <input type="text" id="prof-victim" maxlength="10" placeholder="默认：宝贝" autocomplete="off">
-          </div>
-          <div class="field-group">
-            <label for="prof-master">司刑 / 协助者 <span class="label-note">默认：主人</span></label>
-            <input type="text" id="prof-master" maxlength="10" placeholder="默认：主人" autocomplete="off">
-          </div>
+        <div class="p-field">
+          <label for="prof-master">挠方</label>
+          <input id="prof-master" type="text" placeholder="玩家2" maxlength="10" autocomplete="off">
         </div>
+        <button id="btn-swap-roles" class="link-btn" type="button">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 2v12M1.5 4.5L4 2l2.5 2.5M12 14V2M9.5 11.5L12 14l2.5-2.5"/></svg>
+          两人互换
+        </button>
       </section>
 
-      <!-- 02 全局禁区部位 -->
-      <section class="drawer-section drawer-section-ruby">
-        <div class="drawer-sec-head">
-          <span class="sec-num">02</span>
-          <div class="sec-head-text">
-            <div class="sec-title-inline">
-              <h3>全局禁区部位</h3>
-              <span id="prof-blocked-badge" class="count-pill pill-ruby">禁区 0 处</span>
-            </div>
-            <p>点击点亮红印即列为绝对禁区，全馆所有轮盘与《红黄绿绘卷》将自动物理屏蔽该部位</p>
-          </div>
-          <button type="button" id="btn-clear-blocked" class="btn-ghost-mini">全部解禁</button>
+      <section class="p-sec">
+        <h3>你们的关系</h3>
+        <div class="seg rel-seg" role="radiogroup" aria-label="关系">
+          <button type="button" role="radio" data-rel="stranger" aria-checked="true">初识</button>
+          <button type="button" role="radio" data-rel="friend" aria-checked="false">熟人</button>
+          <button type="button" role="radio" data-rel="couple" aria-checked="false">情侣</button>
         </div>
-        <div id="prof-blocked-grid" class="blocked-parts-grid"></div>
+        <p class="p-hint" id="rel-hint">刚认识，内容会温和一些。</p>
       </section>
 
-      <!-- 03 器具陈列与特别刑具 -->
-      <section class="drawer-section">
-        <div class="drawer-sec-head">
-          <span class="sec-num">03</span>
-          <div class="sec-head-text">
-            <div class="sec-title-inline">
-              <h3>器具陈列库</h3>
-              <span id="prof-tools-badge" class="count-pill">7 件</span>
-            </div>
-            <p>按手边真实道具自由增删，残忍度（I 温和 / II 残忍 / III 极刑）决定高阶惩罚抽中权重</p>
-          </div>
-        </div>
-        <div id="prof-tools-list" class="chip-grid"></div>
-        <div class="add-row">
-          <input type="text" id="prof-tool-input" maxlength="10" placeholder="新增器具名称（如：丝绒羽拍）…" autocomplete="off">
-          <select id="prof-tool-cruelty" aria-label="器具残忍度">
-            <option value="1">温和 · I</option>
-            <option value="2">残忍 · II</option>
-            <option value="3">极刑 · III</option>
+      <section class="p-sec">
+        <h3>禁区 <span class="count" id="blocked-count">没有</span></h3>
+        <p class="p-hint">点一下设为不能碰，游戏里不会抽到。</p>
+        <div class="part-grid" id="part-grid"></div>
+      </section>
+
+      <section class="p-sec">
+        <h3>工具 <span class="count" id="tool-count">6 件</span></h3>
+        <p class="p-hint">分轻、中、狠三档，越往后的回合越可能抽到狠的。</p>
+        <ul class="tool-list" id="tool-list"></ul>
+        <div class="tool-add">
+          <input id="prof-tool-input" type="text" placeholder="加一件工具，比如：软毛笔" maxlength="12" autocomplete="off">
+          <select id="prof-tool-level" aria-label="档位">
+            <option value="1">轻</option>
+            <option value="2" selected>中</option>
+            <option value="3">狠</option>
           </select>
-          <button type="button" id="btn-prof-add-tool" class="btn btn-outline btn-small">添加</button>
-        </div>
-
-        <div class="toggle-stack">
-          <label class="lux-toggle">
-            <input type="checkbox" id="prof-massager" checked>
-            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-            <span class="toggle-copy">
-              <strong>启用「脚心按摩仪」特别刑具</strong>
-              <span>仅在露脚姿势且未封禁脚心时进入轮盘；在《秘境扫雷》等馆藏中联动常开找电源机制</span>
-            </span>
-          </label>
-          <label class="lux-toggle">
-            <input type="checkbox" id="prof-spank">
-            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-            <span class="toggle-copy">
-              <strong>启用「打脚心」特别器具</strong>
-              <span>仅在露脚姿势且未封禁脚心时进入轮盘；抽中则按裁决时长折算拍打下数</span>
-            </span>
-          </label>
+          <button id="btn-add-tool" class="btn btn-outline" type="button">添加</button>
         </div>
       </section>
 
-      <!-- 04 姿态典库 -->
-      <section class="drawer-section">
-        <div class="drawer-sec-head">
-          <span class="sec-num">04</span>
-          <div class="sec-head-text">
-            <div class="sec-title-inline">
-              <h3>姿态典库</h3>
-              <span id="prof-postures-badge" class="count-pill">26 种</span>
-            </div>
-            <p>人体工学引擎自动根据姿势过滤不可触及部位与足部器具</p>
-          </div>
-          <button type="button" id="btn-restore-postures" class="btn-ghost-mini">恢复26姿</button>
-        </div>
-        <div id="prof-postures-list" class="chip-grid scrollable"></div>
-        <div class="add-row">
-          <input type="text" id="prof-posture-input" maxlength="12" placeholder="新增自定义受刑姿势…" autocomplete="off">
-          <button type="button" id="btn-prof-add-posture" class="btn btn-outline btn-small">添加</button>
-        </div>
-      </section>
-
-      <!-- 05 认输终极密令 -->
-      <section class="drawer-section">
-        <div class="drawer-sec-head">
-          <span class="sec-num">05</span>
-          <div class="sec-head-text">
-            <h3>认输终极惩罚密令</h3>
-            <p>全馆通用的底牌密约——对局途中严格保密，唯有受试者主动举白旗认输时当场揭晓</p>
-          </div>
-          <button type="button" id="btn-prof-secret-mask" class="btn-ghost-mini" aria-pressed="true">已遮蔽防偷看</button>
-        </div>
-        <textarea id="prof-ultimate" class="secret-masked" rows="3" maxlength="300" placeholder="输入认输后的终极惩罚密令…"></textarea>
+      <section class="p-sec toggles">
+        <label class="lux-toggle">
+          <input type="checkbox" id="prof-massager">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-copy"><strong>脚心按摩仪</strong><span>手边有按摩仪再打开。</span></span>
+        </label>
+        <label class="lux-toggle" id="row-spank">
+          <input type="checkbox" id="prof-spank">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-copy"><strong>打脚心</strong><span>只在情侣模式出现，拍打几下代替挠。</span></span>
+        </label>
+        <label class="lux-toggle">
+          <input type="checkbox" id="prof-sound">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-copy"><strong>音效</strong><span>骰子、轮盘和倒计时的声音。</span></span>
+        </label>
       </section>
     </div>
 
-    <footer class="drawer-footer">
-      <button type="button" id="btn-prof-reset" class="btn btn-outline btn-small">重置默认</button>
-      <button type="button" id="btn-prof-save" class="btn btn-gold btn-big drawer-save-btn">
-        <span>封存全局名帖（同步全馆 9 款游戏）</span>
-      </button>
+    <footer class="profile-foot">
+      <button class="btn btn-primary btn-big" type="button" data-close-profile>好了</button>
+      <p class="safe">任何时候喊停，游戏马上暂停。</p>
     </footer>
-  </div>
+  </section>
 </div>
 
-<!-- 丝绒鎏金轻提示 -->
-<div id="salon-toast" class="salon-toast" role="status" aria-live="polite" hidden></div>
+<div id="lobby-toast" class="lp-toast" role="status" aria-live="polite"></div>
 
-<!-- 核心共享模块与大厅脚本（纯静态经典标签，零 ES Module 跨域限制） -->
-<script src="shared/audio-fx.js?v=1"></script>
-<script src="shared/profile-store.js?v=1"></script>
-<script src="shared/biomech-engine.js?v=1"></script>
-<script src="games-manifest.js?v=1"></script>
-<script src="lobby.js?v=1"></script>
+<script src="shared/audio-fx.js?v=2"></script>
+<script src="shared/profile-store.js?v=2"></script>
+<script src="games-manifest.js?v=2"></script>
+<script src="lobby.js?v=2"></script>
 </body>
 </html>

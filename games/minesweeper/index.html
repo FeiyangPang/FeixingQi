@@ -3,339 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#07060a">
+<meta name="theme-color" content="#15110d">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>秘境扫雷 · 步步惊心 — 金羽秘境</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.65'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23e7c888' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23c43656'/%3E%3Cpath d='M32 11v6M32 47v6M11 32h6M47 32h6M17.5 17.5l4.2 4.2M42.3 42.3l4.2 4.2M46.5 17.5l-4.2 4.2M21.7 42.3l-4.2 4.2' stroke='%23e7c888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>扫雷</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110d'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23cdac70' stroke-width='1.5' stroke-opacity='.65'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23efe6d7' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d25a5f'/%3E%3Cpath d='M32 11v6M32 47v6M11 32h6M47 32h6M17.5 17.5l4.2 4.2M42.3 42.3l4.2 4.2M46.5 17.5l-4.2 4.2M21.7 42.3l-4.2 4.2' stroke='%23cdac70' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../../shared/theme.css?v=1">
-<link rel="stylesheet" href="style.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="tier-ambient-0">
 
-<!-- 氛围背景层：丝绒质感 + 鎏金微尘 -->
+<!-- 背景层 -->
 <div id="bg-decor" aria-hidden="true">
   <canvas id="ambient-canvas"></canvas>
   <div class="ambient-vignette"></div>
   <div class="silk-grain"></div>
 </div>
 
-<!-- ========== 设置界面（排雷陈设厅） ========== -->
+<!-- ========== 设置界面 ========== -->
 <div id="screen-setup" class="screen active">
   <div class="setup-shell">
     <nav class="setup-topbar" aria-label="顶部导航">
       <a href="../../index.html" class="btn-back-lobby">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        <span>沙龙总厅</span>
+        <span>返回大厅</span>
       </a>
-      <button id="btn-setup-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+      <button id="btn-setup-sound" class="btn btn-icon btn-sound" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
         <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
       </button>
     </nav>
 
     <header class="hero-masthead">
-      <div class="hero-crest" aria-hidden="true">
-        <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 26H46" stroke="url(#msLineL)" stroke-width="1"/>
-          <path d="M94 26H132" stroke="url(#msLineR)" stroke-width="1"/>
-          <circle cx="70" cy="26" r="18" stroke="#d4af6a" stroke-width="1.2" fill="rgba(212,175,106,0.06)"/>
-          <circle cx="70" cy="26" r="11.5" stroke="#d4af6a" stroke-width="0.9" stroke-dasharray="2.5 2.5" stroke-opacity="0.7"/>
-          <path d="M70 5V11M70 41V47M49 26H55M85 26H91M55.8 11.8L59.5 15.5M80.5 36.5L84.2 40.2M84.2 11.8L80.5 15.5M59.5 36.5L55.8 40.2" stroke="#edd49b" stroke-width="1.3" stroke-linecap="round"/>
-          <circle cx="70" cy="26" r="4.2" fill="url(#msRuby)"/>
-          <circle cx="46" cy="26" r="2" fill="#d4af6a"/>
-          <circle cx="94" cy="26" r="2" fill="#d4af6a"/>
-          <defs>
-            <linearGradient id="msLineL" x1="8" y1="26" x2="46" y2="26" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#d4af6a" stop-opacity="0"/>
-              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
-            </linearGradient>
-            <linearGradient id="msLineR" x1="94" y1="26" x2="132" y2="26" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
-              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
-            </linearGradient>
-            <radialGradient id="msRuby" cx="38%" cy="35%" r="68%">
-              <stop offset="0%" stop-color="#ff9ab0"/>
-              <stop offset="55%" stop-color="#d63a5c"/>
-              <stop offset="100%" stop-color="#691227"/>
-            </radialGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="hero-eyebrow">LA PLUME D'OR · TACTICAL EDITION · II</div>
-      <h1 class="game-title">秘境扫雷</h1>
-      <p class="game-title-sub">步步惊心 · 真人肉身销雷棋局</p>
-      <p class="subtitle">首击必开净土 · 踩雷不重开而以肉身扛雷销雷 · 五大诡雷与声呐符文交锋</p>
+      <h1 class="game-title">扫雷</h1>
+      <p class="game-title-sub">踩到雷就挨挠，然后接着扫</p>
     </header>
 
     <div class="setup-grid">
       <main class="setup-main">
-        <!-- 01 席位与全局器具继承 -->
+        <!-- 规则说明（三句话，直出） -->
+        <section class="atelier-card rules-intro-card" aria-label="玩法规则">
+          <div class="rules-box" id="setup-rules">
+            <p id="rule-line-1">和普通扫雷一样：点开格子，数字是它周围的雷数，手机长按、电脑右键可以插旗。</p>
+            <p id="rule-line-2">踩到雷不会输，转一次轮盘挨一轮挠，挠完接着扫；踩到按摩仪雷，要开着按摩仪再翻开 6 个格子才能关。</p>
+            <p id="rule-line-3">把所有没雷的格子都翻开就赢，赢的人兑现奖励。</p>
+          </div>
+        </section>
+
+        <!-- 01 谁和谁玩 + 关系 -->
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">01</span>
             <div class="card-head-body">
               <div class="card-title-row">
-                <h2>席位名帖</h2>
-                <span id="shared-arsenal-pill" class="count-pill">已同步沙龙器具库</span>
+                <h2>谁和谁玩</h2>
               </div>
-              <p class="card-sub">设定排雷受试者与司刑监督官称呼，自动与沙龙总厅全局名帖保持同步</p>
+              <p class="card-sub">
+                <span id="shared-arsenal-summary">工具 6 件 · 禁区 0 处</span>（<a href="../../index.html" class="inline-lobby-link">去大厅修改</a>）
+              </p>
             </div>
           </div>
+
           <div class="name-grid">
             <div class="field-group">
-              <label for="input-victim">排雷受试者 <span class="label-note">探格 · 肉身扛雷</span></label>
-              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="8" autocomplete="off">
+              <label for="input-victim">被挠方</label>
+              <input type="text" id="input-victim" placeholder="玩家1" maxlength="10" autocomplete="off">
             </div>
             <div class="field-group">
-              <label for="input-master">司刑监督官 <span class="label-note">监督 · 执器行刑</span></label>
-              <input type="text" id="input-master" placeholder="默认：主人" maxlength="8" autocomplete="off">
+              <label for="input-master">挠方</label>
+              <input type="text" id="input-master" placeholder="玩家2" maxlength="10" autocomplete="off">
             </div>
           </div>
-          <div class="toggle-stack">
-            <label class="lux-toggle">
-              <input type="checkbox" id="input-massager" checked>
-              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              <span class="toggle-copy">
-                <strong>启用「脚心按摩仪」特别刑具</strong>
-                <span>配合「极刑震荡雷」将在露脚姿态下激活【脚心按摩仪常开状态】，须在震动中继续排雷寻获隐藏电源关闭符！</span>
-              </span>
-            </label>
-            <label class="lux-toggle">
-              <input type="checkbox" id="input-spank">
-              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              <span class="toggle-copy">
-                <strong>启用「打脚心」特别器具</strong>
-                <span>加入露脚姿势下的销雷轮盘，抽中按时长折算拍打下数</span>
-              </span>
-            </label>
+
+          <div class="field-group relation-field">
+            <label>关系</label>
+            <div id="relation-chips" class="chip-grid relation-chips" role="radiogroup" aria-label="双方关系">
+              <button type="button" class="btn btn-small btn-outline relation-chip" data-rel="stranger" role="radio" aria-checked="true">初识</button>
+              <button type="button" class="btn btn-small btn-outline relation-chip" data-rel="friend" role="radio" aria-checked="false">熟人</button>
+              <button type="button" class="btn btn-small btn-outline relation-chip" data-rel="couple" role="radio" aria-checked="false">情侣</button>
+            </div>
+            <p id="relation-hint" class="field-note">初识：只抽大家都放心的内容。熟人：多一点熟人之间的问题。情侣：全部内容都会出现。</p>
           </div>
         </section>
 
-        <!-- 02 四档雷区难度 -->
+        <!-- 02 选难度 -->
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">02</span>
             <div>
-              <h2>雷区规格</h2>
-              <p class="card-sub">首击及其周围九宫格 100% 必为无雷绿洲；棋盘越深，特种诡雷密度与刑期倍率越高</p>
+              <h2>选难度</h2>
+              <p class="card-sub">雷越多越容易踩到</p>
             </div>
           </div>
-          <div id="diff-grid" class="diff-grid" role="radiogroup" aria-label="难度档位">
-            <button type="button" class="diff-card" data-diff="breeze" role="radio" aria-checked="false">
+          <div id="diff-grid" class="diff-grid" role="radiogroup" aria-label="难度">
+            <button type="button" class="diff-card" data-diff="easy" role="radio" aria-checked="false">
               <div class="diff-top">
-                <span class="diff-name">微风福利</span>
-                <span class="diff-spec">7×7 · 5 雷</span>
+                <span class="diff-name">轻松</span>
+                <span class="diff-spec">9×9 · 8 颗雷</span>
               </div>
-              <p class="diff-desc">几乎不踩雷，三两分钟轻松排空拿大餐；适合初次试水热身。</p>
-              <span class="diff-tag gentle">特种雷占比 45% · 轻柔短刑</span>
+              <p class="diff-desc">很少踩雷，适合先热热身。</p>
             </button>
 
-            <button type="button" class="diff-card active" data-diff="standard" role="radio" aria-checked="true">
+            <button type="button" class="diff-card active" data-diff="normal" role="radio" aria-checked="true">
               <div class="diff-top">
-                <span class="diff-name">暧昧标准</span>
-                <span class="diff-spec">9×9 · 13 雷</span>
+                <span class="diff-name">普通</span>
+                <span class="diff-spec">9×9 · 13 颗雷</span>
               </div>
-              <p class="diff-desc">经典推演密度，偶遇二选一盲猜失手，肉身扛雷销雷节奏张弛有度。</p>
-              <span class="diff-tag balanced">特种雷占比 68% · 标准推荐</span>
+              <p class="diff-desc">偶尔要猜一把，踩到一两颗很正常。</p>
             </button>
 
-            <button type="button" class="diff-card" data-diff="abyss" role="radio" aria-checked="false">
+            <button type="button" class="diff-card" data-diff="spicy" role="radio" aria-checked="false">
               <div class="diff-top">
-                <span class="diff-name">老手深渊</span>
-                <span class="diff-spec">10×10 · 22 雷</span>
+                <span class="diff-name">刺激</span>
+                <span class="diff-spec">9×9 · 19 颗雷</span>
               </div>
-              <p class="diff-desc">高比例定姿枷锁与极刑震荡雷交错，戴枷排雷压迫感层层递进。</p>
-              <span class="diff-tag intense">特种雷占比 82% · 进阶刺激</span>
+              <p class="diff-desc">经常得猜，大概会踩好几颗。</p>
             </button>
 
             <button type="button" class="diff-card" data-diff="hell" role="radio" aria-checked="false">
               <div class="diff-top">
-                <span class="diff-name">地狱满雷</span>
-                <span class="diff-spec">12×12 · 36 雷</span>
+                <span class="diff-name">地狱</span>
+                <span class="diff-spec">9×9 · 26 颗雷</span>
               </div>
-              <p class="diff-desc">步步惊心！稍菜或插错一面旗强开，当场触发连环踩雷殉爆地狱！</p>
-              <span class="diff-tag deadly">特种雷占比 92% · 极限抗压</span>
+              <p class="diff-desc">几乎每局都要挨好几轮挠。</p>
             </button>
           </div>
         </section>
 
-        <!-- 03 特种诡雷配置 -->
+        <!-- 03 玩法与按摩仪雷 -->
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">03</span>
-            <div class="card-head-body">
-              <div class="card-title-row">
-                <h2>特种诡雷编制</h2>
-                <span id="mine-type-badge" class="count-pill">5 种启用</span>
-              </div>
-              <p class="card-sub">踩雷绝不重置棋局！黑曜石砖碎裂揭晓诡雷属性，执行线下惩罚后即刻化为「已肉身销雷」</p>
+            <div>
+              <h2>玩法</h2>
             </div>
           </div>
 
-          <div class="mine-type-list">
-            <div class="mine-type-item base-locked">
-              <div class="mine-type-icon gold" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8C15.5 4.2 10.6 7.8 8.3 13.5L5.2 20.5"/><path d="M18.6 9.2c-2.6 1.4-5.2 2.2-8.2 2.2"/><path d="M19.8 4.2c-.4 4.8-3.8 10.5-10.2 12.1L7.3 17.5"/></svg>
-              </div>
-              <div class="mine-type-copy">
-                <div class="mine-type-title">
-                  <strong>金羽挠痒雷</strong>
-                  <span class="mine-pill-fixed">核心基准雷</span>
-                </div>
-                <p>启动四维轮盘抽取兼容「姿势 × 部位 × 器具 × 时长」（若处于定姿枷锁中则严格沿用锁定姿势），捱完即销雷。</p>
-              </div>
+          <div class="field-group">
+            <label>谁来扫</label>
+            <div id="mode-grid" class="chip-grid mode-chips" role="radiogroup" aria-label="谁来扫">
+              <button type="button" class="btn btn-small btn-gold mode-chip active" data-mode="solo" role="radio" aria-checked="true">被挠方一个人扫</button>
+              <button type="button" class="btn btn-small btn-outline mode-chip" data-mode="turns" role="radio" aria-checked="false">两人轮流扫</button>
             </div>
+          </div>
 
-            <label class="mine-type-item">
-              <div class="mine-type-icon amber" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8.5" y1="21" x2="15.5" y2="21"/></svg>
-              </div>
-              <div class="mine-type-copy">
-                <div class="mine-type-title">
-                  <strong>真言拷问雷</strong>
-                </div>
-                <p>弹出私密真心话拷问，须边受 30 秒轻柔挠痒边诚实回答；若羞耻拒答则直接升级为全额重刑销雷！</p>
-              </div>
-              <span class="lux-switch">
-                <input type="checkbox" id="mine-truth" checked>
-                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              </span>
-            </label>
-
-            <label class="mine-type-item">
-              <div class="mine-type-icon amethyst" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>
-              </div>
-              <div class="mine-type-copy">
-                <div class="mine-type-title">
-                  <strong>定姿枷锁雷</strong>
-                </div>
-                <p>立即抽取高暴露受刑姿态加以锁定！接下来必须保持该姿势连续排开 6 格安全区方可解锁。</p>
-              </div>
-              <span class="lux-switch">
-                <input type="checkbox" id="mine-shackle" checked>
-                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              </span>
-            </label>
-
-            <label class="mine-type-item">
-              <div class="mine-type-icon teal" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M4.6 4.6a10.5 10.5 0 0 0 0 14.8"/><path d="M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>
-              </div>
-              <div class="mine-type-copy">
-                <div class="mine-type-title">
-                  <strong>极刑震荡雷</strong>
-                </div>
-                <p>强制提升器具残忍度至 II 级以上；若已启用脚心按摩仪且姿态露脚，将激活<strong>「脚心按摩仪常开状态」</strong>，直至挖出隐藏发光的<strong>「电源关闭符」</strong>（或连开 8 格安全区）才能断电！</p>
-              </div>
-              <span class="lux-switch">
-                <input type="checkbox" id="mine-shock" checked>
-                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-              </span>
-            </label>
-
-            <label class="mine-type-item">
-              <div class="mine-type-icon ruby" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </div>
-              <div class="mine-type-copy">
-                <div class="mine-type-title">
-                  <strong>连锁殉爆雷</strong>
-                </div>
-                <p>剧烈冲击波当场引爆相邻 1 颗未插旗暗雷双雷同炸，并直接触发时长 ×1.5 的升级重刑！</p>
-              </div>
-              <span class="lux-switch">
-                <input type="checkbox" id="mine-chain" checked>
-                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <div class="toggle-stack">
+            <label class="lux-toggle" id="massager-mine-toggle-wrap">
+              <input type="checkbox" id="input-massager-mine" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <strong>加一颗按摩仪雷</strong>
+                <span id="massager-mine-note">本局随机藏 1 颗按摩仪雷，踩到要开着按摩仪再翻开 6 格（最多开 3 分钟）。</span>
               </span>
             </label>
           </div>
         </section>
 
-        <!-- 04 赏罚秘约 -->
+        <!-- 04 奖励 -->
         <section class="atelier-card">
           <div class="card-head">
             <span class="card-num">04</span>
             <div>
-              <h2>赏罚秘约</h2>
-              <p class="card-sub">排空全部非雷安全格即刻加冕兑奖；半途崩溃认输则揭晓保密终极密令</p>
+              <h2>奖励</h2>
             </div>
           </div>
           <div class="contract-fields">
             <div class="field-group">
-              <label for="input-win-reward">排雷通关大奖 <span class="label-note">排空所有安全格兑现</span></label>
-              <input type="text" id="input-win-reward" value="对方请客大餐一顿" placeholder="默认：对方请客大餐一顿" maxlength="80">
-            </div>
-            <div class="field-group secret-field">
-              <div class="label-bar">
-                <label for="input-ultimate">认输终极惩罚 <span class="label-note">局内严格保密，认输后方揭晓</span></label>
-                <button type="button" id="btn-toggle-secret" class="btn-ghost-mini" aria-pressed="false">遮蔽防偷看</button>
-              </div>
-              <textarea id="input-ultimate" rows="2" maxlength="300" placeholder="自定义扛不住雷区认输后的终极惩罚密令…"></textarea>
+              <label for="input-win-reward">通关奖励</label>
+              <input type="text" id="input-win-reward" value="被请客吃饭一次" placeholder="可自由填写，也可留空" maxlength="80">
             </div>
           </div>
         </section>
-
-        <!-- 05 战术规约折叠卡 -->
-        <details class="atelier-card rules-accordion">
-          <summary class="card-head accordion-summary">
-            <span class="card-num">05</span>
-            <div>
-              <h2>排雷战术与符文速览</h2>
-              <p class="card-sub">展开查阅九宫格双键强开、献祭探路与三大秘境符文用法</p>
-            </div>
-            <span class="accordion-caret" aria-hidden="true"></span>
-          </summary>
-          <div class="rules-box">
-            <ul>
-              <li><b>首击净土保障</b>：第一下点击落点及其周围 8 邻格必定无雷，自动展开一片清爽起始绿洲。</li>
-              <li><b>肉身扛雷销雷</b>：踩中暗雷棋局不会失败重开！承受完对应诡雷惩罚后，该格标记为「已肉身销雷」（等同于已确认地雷，计入周围数字的排雷数）。</li>
-              <li><b>插旗与九宫格强开（Chord）</b>：电脑端右键插「金羽警戒旗」，手机端可切换底部「插金羽旗」模式或<b>直接长按格子 0.26 秒</b>插旗。点击已翻开的数字格，若其周围「金羽旗 + 已销雷」数量恰好等于该数字，将瞬间强开周围其余暗格——<b>若插错旗将当场引爆多颗真雷！</b></li>
-              <li><b>献祭探路</b>：遇到死局二选一不敢赌？点击底部「献祭探路」，甘愿接受 30 秒轻挠计时，系统将为你精准点亮并安全翻开 1 格前沿净土！</li>
-              <li><b>三大秘境符文</b>：安全格中随机暗藏<b>「声呐透视 3×3」</b>（点击激活后扫描任意 3×3 区域暗雷轮廓 4 秒）、<b>「免死拆弹护盾」</b>（自动无伤抵消并拆除下一颗踩中的暗雷）、<b>「净身解除符」</b>（一键解除定姿枷锁与脚心按摩仪常开状态）。</li>
-            </ul>
-          </div>
-        </details>
       </main>
 
-      <!-- 右侧总览与开局台 -->
+      <!-- 右侧摘要与开始按钮 -->
       <aside class="setup-aside">
         <div class="salon-summary-card">
-          <div class="corner-ornament tl"></div>
-          <div class="corner-ornament tr"></div>
-          <div class="corner-ornament bl"></div>
-          <div class="corner-ornament br"></div>
-          <div class="summary-eyebrow">MINEFIELD DOSSIER</div>
-          <h3 class="summary-title">本局雷区档案</h3>
+          <h3 class="summary-title">这一局</h3>
           <div class="summary-roster">
             <div class="roster-pill">
-              <span class="roster-role">排雷受试</span>
-              <strong id="sum-victim">宝贝</strong>
+              <span class="roster-role">被挠方</span>
+              <strong id="sum-victim">玩家1</strong>
             </div>
             <span class="roster-amp">&amp;</span>
             <div class="roster-pill">
-              <span class="roster-role">司刑监督</span>
-              <strong id="sum-master">主人</strong>
+              <span class="roster-role">挠方</span>
+              <strong id="sum-master">玩家2</strong>
             </div>
           </div>
           <dl class="summary-metrics">
-            <div><dt>雷区规模</dt><dd id="sum-grid">暧昧标准 · 9×9 (13 雷)</dd></div>
-            <div><dt>诡雷编制</dt><dd id="sum-mines">5 种特种雷全开</dd></div>
-            <div><dt>特别刑具</dt><dd id="sum-modules">脚心按摩仪已就绪</dd></div>
-            <div><dt>通关犒赏</dt><dd id="sum-reward">对方请客大餐一顿</dd></div>
+            <div><dt>难度</dt><dd id="sum-grid">普通 · 9×9（13 颗雷）</dd></div>
+            <div><dt>玩法</dt><dd id="sum-mode">被挠方一个人扫</dd></div>
+            <div><dt>按摩仪雷</dt><dd id="sum-massager">开</dd></div>
+            <div><dt>奖励</dt><dd id="sum-reward">被请客吃饭一次</dd></div>
           </dl>
-          <p class="summary-whisper">每一次盲猜都是心跳赌注；愿两位在绝对安全与默契中步步惊心。</p>
         </div>
 
         <div class="setup-actions">
-          <button id="btn-start" class="btn btn-gold btn-big" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg>
-            <span>开始排雷</span>
+          <button id="btn-start" class="btn btn-gold btn-primary btn-big" type="button">
+            <span>开始</span>
           </button>
         </div>
       </aside>
@@ -343,127 +214,87 @@
   </div>
 </div>
 
-<!-- ========== 游戏界面（黑曜石雷区） ========== -->
+<!-- ========== 游戏界面 ========== -->
 <div id="screen-game" class="screen">
   <header class="game-header">
     <div class="header-main">
       <div class="header-brand">
-        <a href="../../index.html" class="btn-back-lobby compact" title="返回沙龙总厅">
+        <a href="../../index.html" class="btn-back-lobby compact" title="返回大厅">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>沙龙总厅</span>
+          <span>返回大厅</span>
         </a>
         <div class="brand-text">
-          <span class="header-title">秘境扫雷</span>
-          <span id="header-players" class="header-players">宝贝 · 主人</span>
+          <span class="header-title">扫雷</span>
+          <span id="header-players" class="header-players">玩家1 · 玩家2</span>
         </div>
       </div>
 
       <div class="header-center-badges">
-        <span id="badge-diff" class="lux-badge">暧昧标准 9×9</span>
-        <span id="badge-mines" class="lux-badge badge-mine-count">余雷 13 · 已销 0</span>
-        <span id="badge-safe" class="lux-badge badge-posture">净土 0 / 68</span>
+        <span id="badge-turn" class="lux-badge" hidden>轮到：玩家1</span>
+        <span id="badge-mines" class="lux-badge badge-mine-count">还剩 13 颗雷 · 踩过 0 颗</span>
+        <span id="badge-safe" class="lux-badge badge-posture">已翻开 0 / 68</span>
       </div>
 
       <div class="header-right">
-        <button id="btn-edit-setup" class="btn btn-icon" type="button" title="调整设置" aria-label="调整设置">
+        <button id="btn-edit-setup" class="btn btn-icon" type="button" title="回到设置" aria-label="回到设置">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         </button>
-        <button id="btn-help" class="btn btn-icon" type="button" title="战术说明" aria-label="战术说明">
+        <button id="btn-help" class="btn btn-icon" type="button" title="怎么玩" aria-label="怎么玩">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 0 1 5.3 1c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
         </button>
-        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+        <button id="btn-sound" class="btn btn-icon btn-sound" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
           <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-        </button>
-        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="认输">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span class="surrender-text">认输</span>
         </button>
       </div>
     </div>
 
-    <!-- 动态枷锁 / 按摩仪常开警报状态带 -->
+    <!-- 按摩仪雷倒数提示条 -->
     <div id="debuff-strip" class="debuff-strip" hidden aria-live="polite"></div>
   </header>
 
   <main class="ms-stage">
-    <!-- 顶部符文与实时战况条 -->
-    <section class="ms-tactical-bar" aria-label="秘境符文与战况">
-      <div class="rune-slots">
-        <button type="button" id="rune-sonar" class="rune-btn" disabled title="点击激活 3×3 声呐透视扫描">
-          <span class="rune-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2.5 2"/><line x1="12" y1="12" x2="18.3" y2="5.7"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-          </span>
-          <span class="rune-label">声呐透视</span>
-          <strong id="count-sonar" class="rune-count">0</strong>
-        </button>
-
-        <div id="rune-shield" class="rune-btn passive" title="自动无伤抵消下一颗踩中的暗雷">
-          <span class="rune-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8-7.5 9.5C7.7 20 4.5 16.6 4.5 12V6L12 3z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <span class="rune-label">免死护盾</span>
-          <strong id="count-shield" class="rune-count">0</strong>
-        </div>
-
-        <button type="button" id="rune-cleanse" class="rune-btn" disabled title="立即解除定姿枷锁、常开按摩仪与极刑余威">
-          <span class="rune-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.4 5.6 5.9.6-4.4 4 1.3 5.8L12 15.5 6.8 18.5l1.3-5.8-4.4-4 5.9-.6L12 2.5z"/></svg>
-          </span>
-          <span class="rune-label">净身解咒</span>
-          <strong id="count-cleanse" class="rune-count">0</strong>
-        </button>
-      </div>
-
+    <!-- 移动端紧凑状态条 -->
+    <section class="ms-tactical-bar" aria-label="当前进度">
       <div class="mobile-mini-metrics">
-        <span id="mob-mines-stat">余雷 13</span>
+        <span id="mob-turn-stat" hidden>轮到：玩家1</span>
+        <span id="mob-turn-sep" class="dot-sep" hidden>·</span>
+        <span id="mob-mines-stat">还剩 13 颗雷</span>
         <span class="dot-sep">·</span>
-        <span id="mob-cleared-stat">销雷 0</span>
+        <span id="mob-cleared-stat">踩过 0 颗</span>
         <span class="dot-sep">·</span>
-        <span id="mob-safe-stat">净土 0/68</span>
+        <span id="mob-safe-stat">已翻开 0/68</span>
       </div>
     </section>
 
-    <!-- 棋盘核心舞台 -->
+    <!-- 棋盘区 -->
     <section class="ms-board-arena">
       <div id="board-toast" class="board-toast" aria-live="polite">
         <span class="toast-dot"></span>
-        <span id="board-toast-text">首击必开 3×3 无雷绿洲 · 左键翻开 / 右键或长按插金羽旗</span>
+        <span id="board-toast-text">第一下随便点，肯定没雷。长按（电脑右键）插旗。</span>
       </div>
 
       <div id="board-frame" class="ms-board-frame">
-        <div class="corner-ornament tl"></div>
-        <div class="corner-ornament tr"></div>
-        <div class="corner-ornament bl"></div>
-        <div class="corner-ornament br"></div>
         <div id="blast-flash" class="blast-flash" aria-hidden="true"></div>
-        <div id="ms-grid" class="ms-grid" role="grid" aria-label="秘境扫雷棋盘"></div>
+        <div id="ms-grid" class="ms-grid" role="grid" aria-label="扫雷棋盘"></div>
       </div>
     </section>
 
-    <!-- 底部拇指操控坞：探雷/插旗切换 + 献祭探路 + 重开 -->
+    <!-- 底部操作条：翻开/插旗切换 + 重开 -->
     <footer class="ms-control-dock">
       <div class="thumb-mode-switch" role="group" aria-label="点击操作模式">
         <button type="button" id="mode-reveal" class="mode-seg active" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polygon points="12 6.5 14.2 12 12 17.5 9.8 12 12 6.5" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
-          <span>翻开探雷</span>
+          <span>翻开</span>
         </button>
         <button type="button" id="mode-flag" class="mode-seg" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4c4.5-1 8 1.5 13.5 0l-2.6 5.2L18.5 14c-5.5 1.5-9-1-13.5 0" fill="currentColor" fill-opacity=".22"/></svg>
-          <span>插金羽旗</span>
+          <span>插旗</span>
         </button>
       </div>
 
       <div class="dock-actions">
-        <button type="button" id="btn-sacrifice" class="btn btn-warn dock-btn-sacrifice" title="甘愿受痒 30 秒，由系统安全点亮 1 格前沿净土">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1.5 4.2 5 6.3 5 10.8a5 5 0 0 1-10 0C7 8.3 10.5 6.2 12 2z"/><path d="M12 11.5c.8 1.6 2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 1.2-2.4 2-4z" fill="currentColor" fill-opacity=".35"/></svg>
-          <span class="sac-copy">
-            <strong>献祭探路</strong>
-            <small>捱痒30s稳开1格</small>
-          </span>
-        </button>
-
-        <button type="button" id="btn-restart" class="btn btn-outline dock-btn-restart" title="以当前难度重新布雷">
+        <button type="button" id="btn-restart" class="btn btn-outline dock-btn-restart" title="重新开一局">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           <span class="restart-label">重开</span>
         </button>
@@ -472,15 +303,15 @@
   </main>
 </div>
 
-<!-- 通用典藏弹窗容器 -->
+<!-- 弹窗容器 -->
 <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
   <div id="modal" class="modal"></div>
 </div>
 <canvas id="confetti-canvas"></canvas>
 
-<script src="../../shared/audio-fx.js?v=1"></script>
-<script src="../../shared/profile-store.js?v=1"></script>
-<script src="../../shared/biomech-engine.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="../../shared/audio-fx.js?v=2"></script>
+<script src="../../shared/profile-store.js?v=2"></script>
+<script src="../../shared/biomech-engine.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

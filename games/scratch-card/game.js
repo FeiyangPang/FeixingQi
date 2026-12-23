@@ -1,118 +1,121 @@
 "use strict";
 
 /* ==========================================================================
- *  《鎏金刮刮乐 · 秘境盲盒卡》 (La Plume d'Or · Foil Blind Box III)
- *  拉丝香槟金箔 Canvas 擦除 · 搓牌眯角偷瞄 · 贪婪翻倍押注 · 三冠加冕
+ *  刮刮乐 (scratch-card)
+ *  两人轮流刮同一张卡，先刮出 3 个皇冠的人赢（可选单人被挠方模式）
  * ========================================================================== */
 (function () {
   const SLUG = "scratch-card";
-  const FOIL_RES = 200;        // 恒定高精度金箔内部分辨率，免疫窗口缩放丢失进度
-  const BRUSH_RADIUS = 23;     // 指尖擦刮半径
-  const PEEK_THRESHOLD = 0.16; // 擦开 16% 触发「搓牌眯角 · 揭开此格」
-  const SNAP_THRESHOLD = 0.52; // 擦开 52% 自动全开结算
+  const FOIL_RES = 200;
+  const BRUSH_RADIUS = 23;
+  const PEEK_THRESHOLD = 0.16;
+  const SNAP_THRESHOLD = 0.52;
+  const DEFAULT_WIN_REWARD = "被请客吃饭一次";
+  const LEGACY_REWARDS = ["对方请喝最贵的奶茶 / 吃大餐", "对方请客大餐一顿"];
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-  const SIZE_LABELS = {
-    3: "3×3 微醺速战 · 9 格",
-    4: "4×4 经典盲盒 · 16 格",
-    5: "5×5 恶魔深渊 · 25 格",
+  // 固定配比（保底 5 个皇冠，双人必有人先到 3 冠）
+  const CARD_RECIPES = {
+    9: { cols: 3, rows: 3, counts: { crown: 5, tickle: 2, truth: 1, pass: 1, blank: 0 } },
+    12: { cols: 3, rows: 4, counts: { crown: 5, tickle: 3, truth: 2, pass: 1, blank: 1 } },
   };
 
-  const DENSITY_META = {
-    gentle: { name: "温柔福利", tier: 0 },
-    balanced: { name: "刺激均衡", tier: 1 },
-    deadly: { name: "步步陷阱", tier: 2 },
+  // 挨挠时长池（秒）
+  const DUR_POOLS = {
+    short: [20, 30, 45],
+    medium: [30, 45, 60, 90],
   };
 
-  // 每档尺寸 × 密度的精确底印配比（每张卡严格保底 >= 3 顶皇冠！）
-  const DECK_RECIPES = {
-    3: {
-      gentle:   { crown: 4, shield: 1, clairvoyance: 1, safe: 1, tickle: 1, truth: 1, burst: 0 },
-      balanced: { crown: 3, shield: 1, clairvoyance: 1, safe: 1, tickle: 1, truth: 1, burst: 1 },
-      deadly:   { crown: 3, shield: 0, clairvoyance: 1, safe: 0, tickle: 2, truth: 1, burst: 2 },
-    },
-    4: {
-      gentle:   { crown: 5, shield: 2, clairvoyance: 2, safe: 3, tickle: 2, truth: 1, burst: 1 },
-      balanced: { crown: 4, shield: 1, clairvoyance: 2, safe: 2, tickle: 3, truth: 2, burst: 2 },
-      deadly:   { crown: 3, shield: 1, clairvoyance: 1, safe: 1, tickle: 4, truth: 3, burst: 3 },
-    },
-    5: {
-      gentle:   { crown: 6, shield: 3, clairvoyance: 3, safe: 5, tickle: 4, truth: 2, burst: 2 },
-      balanced: { crown: 5, shield: 2, clairvoyance: 2, safe: 3, tickle: 5, truth: 4, burst: 4 },
-      deadly:   { crown: 4, shield: 1, clairvoyance: 2, safe: 2, tickle: 7, truth: 4, burst: 5 },
-    },
-  };
+  // 本地真心话列表（只开口回答，不含任何身体动作与时长）
+  const TRUTH_QUESTIONS = [
+    { id: "T1", text: "你身上最怕痒的三个地方，按怕的程度排一下？" },
+    { id: "T2", text: "小时候谁最爱挠你？你那时候什么反应？" },
+    { id: "T3", text: "你是什么时候发现自己喜欢挠痒这件事的？" },
+    { id: "T4", text: "你更喜欢挠别人还是被挠？大概几比几？" },
+    { id: "T5", text: "今天来之前，你心里最担心的是什么？" },
+    { id: "T6", text: "工具里你最受不了哪一样？为什么？" },
+    { id: "T7", text: "被挠的时候你最常喊的一句话是什么？" },
+    { id: "T8", text: "如果只能选一个地方被挠一会儿，你选哪里？" },
+    { id: "T9", text: "你有没有假装过不怕痒？后来露馅了吗？" },
+    { id: "T10", text: "见面之前你想象中的我，和现在一样吗？" },
+    { id: "T11", text: "你见过最怕痒的人，怕到什么程度？" },
+    { id: "T12", text: "被挠时你最怕别人看到你哪种样子？" },
+    { id: "T13", text: "我身上哪个地方你最想挠？", rel: ["friend", "couple"] },
+    { id: "T14", text: "你觉得我们俩谁更怕痒？凭什么这么说？", rel: ["friend", "couple"] },
+    { id: "T15", text: "跟我玩的哪一次你笑得最惨？", rel: ["friend", "couple"] },
+    { id: "T16", text: "你有没有偷偷想挠我但忍住了？是什么时候？", rel: ["friend", "couple"] },
+    { id: "T17", text: "我有什么小习惯让你一直想笑？", rel: ["friend", "couple"] },
+    { id: "T18", text: "你最喜欢我挠你哪里？", rel: ["couple"] },
+    { id: "T19", text: "你还记得我们第一次互相挠是什么时候吗？", rel: ["couple"] },
+    { id: "T20", text: "我被挠的时候，哪个样子你觉得最可爱？", rel: ["couple"] },
+    { id: "T21", text: "有没有哪次你本来很认真，结果被我挠笑破功了？", rel: ["couple"] },
+    { id: "T22", text: "有什么跟挠痒有关的小心思，你一直没告诉我？", rel: ["couple"] },
+  ];
 
+  // 5 种格子卡面定义
   const SEAL_TYPES = {
     crown: {
       key: "crown",
-      name: "金羽皇冠",
-      sub: "集满3冠即胜",
+      styleKey: "crown",
+      name: "皇冠",
+      sub: "+1",
       pip: "♛",
       svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 23L7.5 10l6 5.5L16 7l2.5 8.5L24.5 10 27 23H5z" fill="currentColor" fill-opacity=".35"/><line x1="6" y1="26.5" x2="26" y2="26.5" stroke-width="2.2"/><circle cx="16" cy="6" r="1.4" fill="currentColor"/></svg>`,
     },
     tickle: {
       key: "tickle",
-      name: "痒刑羽印",
-      sub: "速决短罚",
+      styleKey: "tickle",
+      name: "挨挠",
+      sub: "被挠一下",
       pip: "✕",
       svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M26 5.5C19.8 6.2 13.8 11 11 18.2L7 27"/><path d="M24.2 12c-3.4 1.8-6.8 2.8-10.6 2.8"/><path d="M20.2 17.8c-2.6 1-5.1 1.4-7.8 1.2"/><path d="M25.5 6c-.6 6.2-4.9 13.6-13.2 15.6L9.5 23" fill="currentColor" fill-opacity=".22"/></svg>`,
     },
     truth: {
       key: "truth",
-      name: "真言唇印",
-      sub: "私密逼供",
-      pip: "◈",
-      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16c3.2-3.8 6.4-4.8 9-2.8 1.2.9 1.8.9 2.5.9s1.3 0 2.5-.9c2.6-2 5.8-1 9 2.8-3.4 4.8-7.2 6.8-11.5 6.8S7.9 20.8 4.5 16z" fill="currentColor" fill-opacity=".28"/><path d="M5 16c4 .8 7.6 1.2 11 1.2S23 16.8 27 16"/></svg>`,
+      styleKey: "truth",
+      name: "真心话",
+      sub: "老实回答",
+      pip: "?",
+      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11" fill="currentColor" fill-opacity=".18"/><path d="M12.5 12.2a3.6 3.6 0 0 1 6.8 1.3c0 2.2-3.3 2.8-3.3 5"/><circle cx="16" cy="22.5" r="1.2" fill="currentColor"/></svg>`,
     },
-    burst: {
-      key: "burst",
-      name: "赤金连爆印",
-      sub: "连炸邻格",
-      pip: "✹",
-      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="16 3.5 19.5 11 27.5 8.5 22.5 15.5 28.5 21.5 20.2 21.2 18 28.5 14 21.5 5.5 23.5 10.5 16.2 4.5 10.5 12.6 11.2 16 3.5" fill="currentColor" fill-opacity=".34"/></svg>`,
-    },
-    shield: {
-      key: "shield",
-      name: "免死护盾印",
-      sub: "抵消一劫",
-      pip: "❖",
+    pass: {
+      key: "pass",
+      styleKey: "shield",
+      name: "免罚卡",
+      sub: "留着用",
+      pip: "◇",
       svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l10 4v7.8c0 6-4.3 10.5-10 12.5-5.7-2-10-6.5-10-12.5V8l10-4z" fill="currentColor" fill-opacity=".26"/><path d="M11.8 16.2l2.8 2.8 5.6-5.6"/></svg>`,
     },
-    clairvoyance: {
-      key: "clairvoyance",
-      name: "透视金瞳印",
-      sub: "显影暗格3s",
-      pip: "◉",
-      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16S8.5 8.5 16 8.5 28.5 16 28.5 16 23.5 23.5 16 23.5 3.5 16 3.5 16z" fill="currentColor" fill-opacity=".2"/><circle cx="16" cy="16" r="4.2"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>`,
-    },
-    safe: {
-      key: "safe",
-      name: "平安空羽印",
-      sub: "风平浪静",
-      pip: "◇",
-      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8c-6.5 1.2-11.5 6.2-13.5 13l-2 5 7-2.5c5.5-2.2 8.8-7.5 8.5-15.5z" fill="currentColor" fill-opacity=".18"/><path d="M9.5 23.5L19 13"/></svg>`,
+    blank: {
+      key: "blank",
+      styleKey: "safe",
+      name: "谢谢惠顾",
+      sub: "什么也没有",
+      pip: "·",
+      svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="9.5" stroke-dasharray="3 3" fill="currentColor" fill-opacity=".1"/><path d="M12.5 16h7"/></svg>`,
     },
   };
 
   const GAME_DEFAULTS = {
-    gridSize: 4,
-    density: "balanced",
-    greedyDefault: false,
-    winReward: "对方请喝最贵的奶茶 / 吃大餐",
+    mode: "turns", // "turns" | "solo"
+    soloVictimIdx: 0,
+    cellCount: 12, // 9 | 12
+    durMode: "short", // "short" | "medium"
+    winReward: DEFAULT_WIN_REWARD,
   };
 
   let gameCfg = Object.assign({}, GAME_DEFAULTS);
   let state = null;
   let lastScratchSoundAt = 0;
+  const usedTruthIds = new Set();
 
-  // 金粉粒子池
+  // 粒子池
   const sparks = [];
   let sparkRaf = null;
 
-  /* ---------------- 桥接 LaPlume 共享核心 ---------------- */
+  /* ---------------- 桥接共享核心 ---------------- */
   const LP = () => window.LaPlume || {};
   const Audio = () => (LP().AudioFX || {});
   const Store = () => (LP().ProfileStore || {});
@@ -134,7 +137,7 @@
 
   function esc(s) {
     if (Bio().esc) return Bio().esc(s);
-    return String(s).replace(/[&<>"']/g, (c) =>
+    return String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
     );
   }
@@ -152,7 +155,66 @@
     return a;
   }
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function getSharedProfile() {
+    return Store().loadShared ? Store().loadShared() : {};
+  }
+
+  function getDisplayName(role, profile) {
+    const p = profile || getSharedProfile();
+    if (typeof Store().displayName === "function") {
+      return Store().displayName(role, p);
+    }
+    const raw = String((p && p[role]) || "").trim();
+    if (raw) return raw;
+    return role === "victim" ? "玩家1" : "玩家2";
+  }
+
+  function filterByRelationSafe(list) {
+    const B = Bio();
+    if (typeof B.filterByRelation === "function") {
+      return B.filterByRelation(list);
+    }
+    const rel = getSharedProfile().relation || "stranger";
+    return list.filter((it) => {
+      const r = it && it.rel;
+      return !Array.isArray(r) || !r.length || r.includes(rel);
+    });
+  }
+
+  /* ---------------- 全局暂停按钮管理 ---------------- */
+  function showPauseButton() {
+    const B = Bio();
+    if (typeof B.mountPauseButton === "function") {
+      B.mountPauseButton({
+        extraButtons: [
+          {
+            text: "重新发一张卡",
+            cls: "btn-outline",
+            onClick: () => {
+              if (state) state.finished = true;
+              dealFreshCard();
+            },
+          },
+        ],
+        onEnd: () => {
+          if (state) state.finished = true;
+          returnToSetup();
+        },
+      });
+    }
+  }
+
+  function hidePauseButton() {
+    const B = Bio();
+    if (typeof B.unmountPauseButton === "function") {
+      B.unmountPauseButton();
+      return;
+    }
+    const btn = document.getElementById("safe-pause");
+    if (btn) btn.hidden = true;
+    const sheet = document.getElementById("pause-sheet");
+    if (sheet) sheet.hidden = true;
+  }
 
   /* ---------------- 设置界面加载与持久化 ---------------- */
   function syncSoundButtons() {
@@ -163,93 +225,140 @@
     });
   }
 
+  function normalizeReward(saved) {
+    if (!saved || typeof saved.winReward !== "string") return DEFAULT_WIN_REWARD;
+    const trimmed = saved.winReward.trim();
+    if (LEGACY_REWARDS.includes(trimmed)) return DEFAULT_WIN_REWARD;
+    return saved.winReward;
+  }
+
+  function updateSetupRules() {
+    const l1 = gameCfg.mode === "solo"
+      ? "被挠方一个人刮，刮出 3 个皇冠就赢。"
+      : "两人轮流刮一格，先刮出 3 个皇冠的人赢。";
+    $("#rule-line-1").textContent = l1;
+    $("#rule-line-2").textContent = "刮到「挨挠」就被对方挠一会儿；刮到「真心话」就老实回答，不想答就改成挨挠。";
+    $("#rule-line-3").textContent = "刮到「免罚卡」先留着，下次倒霉时可以抵掉一次。";
+  }
+
+  function refreshSoloVictimLabels() {
+    const n1 = ($("#input-victim").value || "").trim() || "玩家1";
+    const n2 = ($("#input-master").value || "").trim() || "玩家2";
+    const chips = $$("#solo-victim-grid .solo-victim-chip");
+    if (chips[0]) chips[0].textContent = n1;
+    if (chips[1]) chips[1].textContent = n2;
+  }
+
+  function selectRelationChip(rel, save = true) {
+    const safeRel = ["stranger", "friend", "couple"].includes(rel) ? rel : "stranger";
+    $$("#relation-chips .relation-chip").forEach((btn) => {
+      const active = btn.dataset.rel === safeRel;
+      btn.classList.toggle("active", active);
+      btn.classList.toggle("btn-gold", active);
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    if (save) {
+      if (typeof Store().setRelation === "function") Store().setRelation(safeRel);
+      else if (Store().saveShared) Store().saveShared({ relation: safeRel });
+    }
+  }
+
+  function selectModeChip(mode, save = true) {
+    gameCfg.mode = mode === "solo" ? "solo" : "turns";
+    $$("#mode-grid .mode-chip").forEach((btn) => {
+      const active = btn.dataset.mode === gameCfg.mode;
+      btn.classList.toggle("active", active);
+      btn.classList.toggle("btn-gold", active);
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    $("#solo-victim-row").hidden = gameCfg.mode !== "solo";
+    updateSetupRules();
+    if (save) persistSettings();
+  }
+
+  function selectSoloVictim(idx, save = true) {
+    gameCfg.soloVictimIdx = Number(idx) === 1 ? 1 : 0;
+    $$("#solo-victim-grid .solo-victim-chip").forEach((btn) => {
+      const active = Number(btn.dataset.idx) === gameCfg.soloVictimIdx;
+      btn.classList.toggle("active", active);
+      btn.classList.toggle("btn-gold", active);
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    if (save) persistSettings();
+  }
+
+  function selectCountChip(cnt, save = true) {
+    gameCfg.cellCount = Number(cnt) === 9 ? 9 : 12;
+    $$("#count-grid .count-chip").forEach((btn) => {
+      const active = Number(btn.dataset.count) === gameCfg.cellCount;
+      btn.classList.toggle("active", active);
+      btn.classList.toggle("btn-gold", active);
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    if (save) persistSettings();
+  }
+
+  function selectDurChip(dur, save = true) {
+    gameCfg.durMode = dur === "medium" ? "medium" : "short";
+    $$("#dur-grid .dur-chip").forEach((btn) => {
+      const active = btn.dataset.dur === gameCfg.durMode;
+      btn.classList.toggle("active", active);
+      btn.classList.toggle("btn-gold", active);
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    if (save) persistSettings();
+  }
+
   function loadSettingsToUI() {
-    const shared = Store().loadShared ? Store().loadShared() : {};
-    const saved = Store().loadGame ? Store().loadGame(SLUG, GAME_DEFAULTS) : GAME_DEFAULTS;
+    const shared = getSharedProfile();
+    const saved = Store().loadGame ? Store().loadGame(SLUG, {}) : {};
 
     gameCfg = {
-      gridSize: [3, 4, 5].includes(Number(saved.gridSize)) ? Number(saved.gridSize) : 4,
-      density: DENSITY_META[saved.density] ? saved.density : "balanced",
-      greedyDefault: Boolean(saved.greedyDefault),
-      winReward: saved.winReward || GAME_DEFAULTS.winReward,
+      mode: saved.mode === "solo" ? "solo" : "turns",
+      soloVictimIdx: Number(saved.soloVictimIdx) === 1 ? 1 : 0,
+      cellCount: Number(saved.cellCount) === 9 ? 9 : 12,
+      durMode: saved.durMode === "medium" ? "medium" : "short",
+      winReward: normalizeReward(saved),
     };
 
-    $("#input-victim").value = shared.victim || "宝贝";
-    $("#input-master").value = shared.master || "主人";
-    $("#input-massager").checked = shared.massager !== false;
-    $("#input-spank").checked = Boolean(shared.spank);
-    $("#input-ultimate").value = shared.ultimate || "";
-
-    $("#input-greedy-default").checked = gameCfg.greedyDefault;
+    $("#input-victim").value = shared.victim || "";
+    $("#input-master").value = shared.master || "";
     $("#input-win-reward").value = gameCfg.winReward;
 
-    const toolCount = Array.isArray(shared.tools) ? shared.tools.length : 6;
-    const postureCount = Array.isArray(shared.postures) ? shared.postures.length : 26;
-    $("#shared-arsenal-pill").textContent = `已同步 ${toolCount} 件器具 · ${postureCount} 种姿态`;
-
-    selectSizeCard(gameCfg.gridSize, false);
-    selectDensityCard(gameCfg.density, false);
+    refreshSoloVictimLabels();
+    const currentRel = typeof Store().getRelation === "function"
+      ? Store().getRelation(shared)
+      : (shared.relation || "stranger");
+    selectRelationChip(currentRel, false);
+    selectModeChip(gameCfg.mode, false);
+    selectSoloVictim(gameCfg.soloVictimIdx, false);
+    selectCountChip(gameCfg.cellCount, false);
+    selectDurChip(gameCfg.durMode, false);
     syncSoundButtons();
-    refreshSetupSummary();
-  }
-
-  function selectSizeCard(sz, save = true) {
-    gameCfg.gridSize = Number(sz);
-    $$("#size-grid .opt-card").forEach((btn) => {
-      const active = Number(btn.dataset.size) === gameCfg.gridSize;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-checked", active ? "true" : "false");
-    });
-    if (save) persistSettings();
-    refreshSetupSummary();
-  }
-
-  function selectDensityCard(den, save = true) {
-    if (!DENSITY_META[den]) return;
-    gameCfg.density = den;
-    $$("#density-grid .opt-card").forEach((btn) => {
-      const active = btn.dataset.density === den;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-checked", active ? "true" : "false");
-    });
-    if (save) persistSettings();
-    refreshSetupSummary();
   }
 
   function persistSettings() {
-    const victim = ($("#input-victim").value || "").trim() || "宝贝";
-    const master = ($("#input-master").value || "").trim() || "主人";
-    const massager = $("#input-massager").checked;
-    const spank = $("#input-spank").checked;
-    const ultimate = ($("#input-ultimate").value || "").trim();
+    const victim = ($("#input-victim").value || "").trim();
+    const master = ($("#input-master").value || "").trim();
 
     if (Store().saveShared) {
-      Store().saveShared({ victim, master, massager, spank, ultimate });
+      Store().saveShared({ victim, master });
     }
 
-    gameCfg.greedyDefault = $("#input-greedy-default").checked;
-    gameCfg.winReward = ($("#input-win-reward").value || "").trim() || GAME_DEFAULTS.winReward;
+    gameCfg.winReward = ($("#input-win-reward").value || "").trim();
 
     if (Store().saveGame) {
       Store().saveGame(SLUG, gameCfg);
     }
   }
 
-  function refreshSetupSummary() {
-    const victim = ($("#input-victim").value || "").trim() || "宝贝";
-    const master = ($("#input-master").value || "").trim() || "主人";
-    $("#sum-victim").textContent = victim;
-    $("#sum-master").textContent = master;
-    $("#sum-size").textContent = SIZE_LABELS[gameCfg.gridSize];
-    $("#sum-density").textContent = DENSITY_META[gameCfg.density].name;
-    $("#sum-greedy").textContent = $("#input-greedy-default").checked
-      ? "首格自动加持翻倍印"
-      : "局内自由点亮";
-    $("#sum-reward").textContent = ($("#input-win-reward").value || "").trim() || GAME_DEFAULTS.winReward;
-  }
-
-  /* ---------------- 鎏金拉丝涂层绘制与金粉粒子引擎 ---------------- */
-  function paintLuxuryChampagneFoil(canvas, indexNum) {
+  /* ---------------- 刮箔涂层绘制与金粉粒子引擎 ---------------- */
+  function paintChampagneFoil(canvas, indexNum) {
     canvas.width = FOIL_RES;
     canvas.height = FOIL_RES;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -267,7 +376,7 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 2. 细腻金属拉丝横纹
+    // 2. 金属拉丝横纹
     for (let y = 0; y < FOIL_RES; y += 2) {
       ctx.fillStyle =
         y % 4 === 0
@@ -276,7 +385,7 @@
       ctx.fillRect(0, y, FOIL_RES, 1);
     }
 
-    // 3. 斜向丝绸高光扫带
+    // 3. 斜向高光扫带
     const sheen = ctx.createLinearGradient(0, FOIL_RES * 0.15, FOIL_RES, FOIL_RES * 0.85);
     sheen.addColorStop(0.35, "rgba(255, 255, 255, 0)");
     sheen.addColorStop(0.5, "rgba(255, 252, 240, 0.24)");
@@ -284,7 +393,7 @@
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 4. 压印内边框与钢印菱章
+    // 4. 压印内边框与序号
     ctx.strokeStyle = "rgba(86, 56, 14, 0.36)";
     ctx.lineWidth = 2;
     ctx.strokeRect(11, 11, FOIL_RES - 22, FOIL_RES - 22);
@@ -293,7 +402,6 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(13, 13, FOIL_RES - 26, FOIL_RES - 26);
 
-    // 中央浮雕菱形金羽印
     const cx = FOIL_RES / 2;
     const cy = FOIL_RES / 2;
     ctx.save();
@@ -308,7 +416,7 @@
     ctx.closePath();
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(78, 50, 12, 0.34)";
+    ctx.fillStyle = "rgba(78, 50, 12, 0.38)";
     ctx.font = "600 18px 'Cormorant Garamond', Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -330,7 +438,6 @@
     ctx.lineTo(x1, y1);
     ctx.stroke();
 
-    // 边缘毛刺柔化质感
     ctx.fillStyle = "rgba(0,0,0,0.85)";
     ctx.beginPath();
     ctx.arc(x1, y1, BRUSH_RADIUS * 0.92, 0, Math.PI * 2);
@@ -344,7 +451,6 @@
     const data = ctx.getImageData(0, 0, FOIL_RES, FOIL_RES).data;
     let cleared = 0;
     let total = 0;
-    // 步长 6px 均匀网格采样（约 1156 个点，耗时 < 0.06ms）
     const step = 6;
     for (let y = 8; y < FOIL_RES - 8; y += step) {
       for (let x = 8; x < FOIL_RES - 8; x += step) {
@@ -431,76 +537,95 @@
     }
   }
 
-  /* ---------------- 盲盒卡面生成与交互 ---------------- */
+  /* ---------------- 卡面生成与单格锁 ---------------- */
   function createCardState() {
-    const shared = Store().loadShared ? Store().loadShared() : {};
-    const size = gameCfg.gridSize;
-    const recipe = DECK_RECIPES[size][gameCfg.density];
+    const shared = getSharedProfile();
+    const p1Name = getDisplayName("victim", shared);
+    const p2Name = getDisplayName("master", shared);
+    const recipe = CARD_RECIPES[gameCfg.cellCount] || CARD_RECIPES[12];
+
     const deck = [];
-    Object.keys(recipe).forEach((typeKey) => {
-      for (let i = 0; i < recipe[typeKey]; i++) deck.push(typeKey);
+    Object.keys(recipe.counts).forEach((typeKey) => {
+      for (let i = 0; i < recipe.counts[typeKey]; i++) deck.push(typeKey);
     });
     const shuffled = shuffle(deck);
 
     const cells = [];
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const idx = r * size + c;
-        const type = shuffled[idx] || "safe";
-        cells.push({
-          idx,
-          r,
-          c,
-          type,
-          scratchedRatio: 0,
-          started: false,
-          peeking: false,
-          revealed: false,
-          greedyLocked: false,
-          el: null,
-          canvas: null,
-          ctx: null,
-          snapBtn: null,
-        });
-      }
+    for (let idx = 0; idx < shuffled.length; idx++) {
+      const r = Math.floor(idx / recipe.cols);
+      const c = idx % recipe.cols;
+      cells.push({
+        idx,
+        r,
+        c,
+        type: shuffled[idx] || "blank",
+        scratchedRatio: 0,
+        started: false,
+        peeking: false,
+        revealed: false,
+        el: null,
+        canvas: null,
+        ctx: null,
+        snapBtn: null,
+      });
     }
 
     return {
-      victim: (shared.victim || "宝贝").trim() || "宝贝",
-      master: (shared.master || "主人").trim() || "主人",
-      winReward: gameCfg.winReward || GAME_DEFAULTS.winReward,
-      size,
-      density: gameCfg.density,
-      tier: DENSITY_META[gameCfg.density].tier,
+      mode: gameCfg.mode,
+      soloVictimIdx: gameCfg.soloVictimIdx,
+      durMode: gameCfg.durMode,
+      winReward: gameCfg.winReward,
+      cols: recipe.cols,
+      rows: recipe.rows,
+      players: [
+        { name: p1Name, crowns: 0, passes: 0 },
+        { name: p2Name, crowns: 0, passes: 0 },
+      ],
+      turnIdx: gameCfg.mode === "solo" ? gameCfg.soloVictimIdx : 0,
       cells,
-      crowns: 0,
-      shields: 0,
-      greedyArmed: Boolean(gameCfg.greedyDefault),
-      resolveQueue: [],
+      activeScratchCell: null,
       resolving: false,
       finished: false,
     };
   }
 
+  function setOtherCellsLocked(activeCell) {
+    if (!state) return;
+    state.activeScratchCell = activeCell;
+    state.cells.forEach((cell) => {
+      if (!cell.canvas || cell.revealed) return;
+      if (activeCell && cell.idx !== activeCell.idx) {
+        cell.canvas.style.pointerEvents = "none";
+      } else {
+        cell.canvas.style.pointerEvents = "";
+      }
+    });
+  }
+
   function buildCardDOM() {
     const grid = $("#sc-grid");
     grid.innerHTML = "";
-    grid.style.setProperty("--cols", String(state.size));
+    grid.style.setProperty("--cols", String(state.cols));
+    grid.style.setProperty("--rows", String(state.rows));
+    grid.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${state.rows}, minmax(0, 1fr))`;
+    grid.setAttribute("data-cols", String(state.cols));
+    grid.setAttribute("data-rows", String(state.rows));
     grid.classList.remove("grid-3", "grid-4", "grid-5");
-    grid.classList.add(`grid-${state.size}`);
+    grid.classList.add(state.rows === 3 ? "grid-3" : "grid-4");
 
     document.body.classList.remove("tier-ambient-0", "tier-ambient-1", "tier-ambient-2");
-    document.body.classList.add(`tier-ambient-${state.tier}`);
+    document.body.classList.add("tier-ambient-0");
 
     state.cells.forEach((cell, i) => {
       const meta = SEAL_TYPES[cell.type];
       const cellEl = document.createElement("div");
-      cellEl.className = `sc-cell is-${cell.type}`;
+      cellEl.className = `sc-cell is-${meta.styleKey}`;
       cellEl.setAttribute("role", "gridcell");
+      cellEl.dataset.idx = String(i);
 
-      // 底层宝石珐琅印记 + 四角微雕花色（支持搓牌眯角！）
       const underlay = document.createElement("div");
-      underlay.className = `sc-underlay type-${cell.type}`;
+      underlay.className = `sc-underlay type-${meta.styleKey}`;
       underlay.innerHTML =
         `<span class="corner-pip tl">${meta.pip}</span>` +
         `<span class="corner-pip tr">${meta.pip}</span>` +
@@ -508,42 +633,21 @@
         `<span class="corner-pip br">${meta.pip}</span>` +
         `<div class="seal-svg-wrap">${meta.svg}</div>` +
         `<strong class="seal-name">${esc(meta.name)}</strong>` +
-        `<span class="seal-sub" data-sub>${esc(meta.sub)}</span>`;
+        `<span class="seal-sub">${esc(meta.sub)}</span>`;
 
       const canvas = document.createElement("canvas");
       canvas.className = "foil-canvas";
-      paintLuxuryChampagneFoil(canvas, i + 1);
+      paintChampagneFoil(canvas, i + 1);
 
       cell.el = cellEl;
       cell.canvas = canvas;
       cell.ctx = canvas.getContext("2d", { willReadFrequently: true });
-      cell.subEl = underlay.querySelector("[data-sub]");
 
       cellEl.appendChild(underlay);
       cellEl.appendChild(canvas);
       bindFoilPointerEvents(cell);
       grid.appendChild(cellEl);
     });
-  }
-
-  function lockGreedyOnFirstTouch(cell) {
-    if (cell.started || cell.revealed) return;
-    cell.started = true;
-    if (state.greedyArmed) {
-      cell.greedyLocked = true;
-      state.greedyArmed = false;
-
-      const tag = document.createElement("span");
-      tag.className = "cell-greedy-tag";
-      tag.textContent = "翻倍 ×2";
-      cell.el.appendChild(tag);
-
-      if (cell.type === "crown" && cell.subEl) {
-        cell.subEl.textContent = "贪婪双冠 +2！";
-      }
-      updateHUD();
-      setToast("【贪婪翻倍印】已烙入此格！若为皇冠直夺 2 顶，若为陷阱刑期 ×1.8！", "gold");
-    }
   }
 
   function bindFoilPointerEvents(cell) {
@@ -562,11 +666,16 @@
 
     canvas.addEventListener("pointerdown", (e) => {
       if (cell.revealed || state.finished || state.resolving) return;
+      if (state.activeScratchCell && state.activeScratchCell.idx !== cell.idx) return;
       e.preventDefault();
       dragging = true;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 
-      lockGreedyOnFirstTouch(cell);
+      if (!cell.started) {
+        cell.started = true;
+        setOtherCellsLocked(cell);
+      }
+
       const pt = toFoilCoords(e);
       lastX = pt.x;
       lastY = pt.y;
@@ -634,7 +743,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-snap-open";
-      btn.textContent = "揭开此格";
+      btn.textContent = "直接翻开";
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (cell.revealed || state.finished || state.resolving) return;
@@ -643,352 +752,326 @@
       });
       cell.snapBtn = btn;
       cell.el.appendChild(btn);
-      setToast("搓牌眯角中…可继续擦至 52% 全开，或直接轻点「揭开此格」！");
+      setToast("再刮几下，或点「直接翻开」");
     }
   }
 
-  function snapRevealCell(cell, clientX, clientY, fromChain = false) {
-    if (cell.revealed || state.finished) return;
+  async function snapRevealCell(cell, clientX, clientY) {
+    if (!state || cell.revealed || state.finished || state.resolving) return;
+    const curState = state;
 
-    if (!cell.started && !fromChain) {
-      lockGreedyOnFirstTouch(cell);
-    }
-
+    cell.started = true;
     cell.revealed = true;
+    curState.resolving = true;
+
     if (cell.snapBtn) {
       cell.snapBtn.remove();
       cell.snapBtn = null;
     }
-    const xray = cell.el.querySelector(".xray-ghost");
-    if (xray) xray.remove();
-
     cell.el.classList.add("revealed");
 
     const rect = cell.el.getBoundingClientRect();
     const cx = clientX || rect.left + rect.width / 2;
     const cy = clientY || rect.top + rect.height / 2;
-    const palette =
-      cell.type === "tickle" || cell.type === "burst" ? "ruby" : "gold";
-    spawnGoldSparks(cx, cy, 20, palette);
-
-    enqueueResolution(cell, fromChain);
-  }
-
-  /* ---------------- 顺序结算队列（支持赤金连爆链式触发） ---------------- */
-  function enqueueResolution(cell, fromChain = false) {
-    state.resolveQueue.push({ cell, fromChain });
-    if (!state.resolving) {
-      drainResolutionQueue();
-    }
-  }
-
-  async function drainResolutionQueue() {
-    if (state.resolving) return;
-    state.resolving = true;
+    spawnGoldSparks(cx, cy, 20, cell.type === "tickle" ? "ruby" : "gold");
 
     try {
-      while (state.resolveQueue.length > 0 && !state.finished) {
-        const { cell, fromChain } = state.resolveQueue.shift();
-        await resolveSealEffect(cell, fromChain);
-        updateHUD();
-        if (checkGrandVictory()) break;
-        checkCardExhausted();
+      const outcome = await resolveSealEffect(cell, curState);
+      if (state !== curState || curState.finished) return;
+      updateHUD();
+      const won = checkGrandVictory();
+      if (!won && state === curState && !curState.finished) {
+        if (curState.mode === "turns") {
+          curState.turnIdx = 1 - curState.turnIdx;
+          updateHUD();
+          const nextName = curState.players[curState.turnIdx].name;
+          if (cell.type === "blank") {
+            setToast(`谢谢惠顾～ 换 ${nextName} 刮`);
+          } else if (outcome && outcome.text) {
+            setToast(`${outcome.text} · 换 ${nextName} 刮`, outcome.tone || "normal");
+          } else {
+            setToast(`换 ${nextName} 刮`);
+          }
+        }
       }
     } finally {
-      state.resolving = false;
+      if (state === curState) {
+        curState.resolving = false;
+        setOtherCellsLocked(null);
+      }
     }
   }
 
-  async function triggerCardSurrender() {
-    state.finished = true;
-    state.resolveQueue.length = 0;
-    const shared = Store().loadShared ? Store().loadShared() : {};
-    if (Bio().showSurrender) {
-      await Bio().showSurrender({
-        victim: state.victim,
-        ultimate: shared.ultimate || "",
-        replayText: "重开新盲盒",
-        lobbyHref: "../../index.html",
-        onReplay: () => returnToSetup(),
+  /* ---------------- 挨挠惩罚（只抽部位×工具×秒数，绝不抽姿势） ---------------- */
+  async function runScratchPunishment({ victim, master, durMode, curState }) {
+    const B = Bio();
+    const durPool = DUR_POOLS[durMode === "medium" ? "medium" : "short"] || DUR_POOLS.short;
+
+    // 经共享引擎转 3 座轮盘（部位 / 工具 / 秒数），按关系与禁区过滤，绝不抽姿势
+    let draw = null;
+    if (typeof B.drawCombo === "function") {
+      draw = await B.drawCombo(0, {
+        withPosture: false,
+        minCruelty: 1,
+        durationPool: durPool,
+        title: "转轮盘",
+      });
+    }
+    if (!draw || draw.cancelled || state !== curState || curState.finished) return;
+    if (!draw.tool || !draw.part) {
+      draw = {
+        tool: { name: "手指", cruelty: 1 },
+        part: "腰侧",
+        seconds: pick(durPool),
+        spank: false,
+        massager: false,
+      };
+    }
+
+    const sec = Math.max(20, Math.min(90, Math.round(Number(draw.seconds) || pick(durPool))));
+
+    // 结果卡与计时/计数（不加时）
+    if (draw.spank) {
+      const hits = Math.max(4, Math.round(sec / 5));
+      const desc = `${esc(master)} 轻拍 ${esc(victim)} 的脚心 ${hits} 下。`;
+      const go = await B.showModal(
+        B.cardHTML({
+          icon: "spank",
+          tag: "挨挠",
+          tagCls: "tag-punish",
+          title: "就这么来",
+          desc,
+        }),
+        [{ text: "开始数", cls: "btn-danger", value: true }]
+      );
+      if (!go || state !== curState || curState.finished) return;
+      if (typeof B.runCounter === "function") {
+        await B.runCounter({
+          title: "轻拍计数",
+          desc,
+          count: hits,
+          failAddsCount: 0,
+        });
+      }
+      return;
+    }
+
+    const desc = draw.massager
+      ? `把按摩仪贴在 ${esc(victim)} 的脚心，${sec} 秒。`
+      : `${esc(master)} 用 ${esc(draw.tool.name)} 挠 ${esc(victim)} 的 ${esc(draw.part)}，${sec} 秒。`;
+
+    const go = await B.showModal(
+      B.cardHTML({
+        icon: draw.massager ? "massager" : "punish",
+        tag: "挨挠",
+        tagCls: "tag-punish",
+        title: "就这么挠",
+        desc,
+      }),
+      [{ text: "开始计时", cls: "btn-danger", value: true }]
+    );
+
+    if (!go || state !== curState || curState.finished) return;
+    if (typeof B.runTimer === "function") {
+      await B.runTimer({
+        title: "挠痒中",
+        desc,
+        seconds: sec,
+        failAddsSeconds: 0,
+        failAddsMinutes: 0,
+        icon: draw.massager ? "massager" : "chrono",
       });
     }
   }
 
-  async function resolveSealEffect(cell, fromChain) {
-    const B = Bio();
-    const greedy = cell.greedyLocked;
-    const mult = greedy ? 1.8 : 1.0;
+  function pickTruthQuestion() {
+    const pool = filterByRelationSafe(TRUTH_QUESTIONS);
+    const list = pool.length ? pool : TRUTH_QUESTIONS.slice(0, 12);
+    let unused = list.filter((q) => !usedTruthIds.has(q.id));
+    if (!unused.length) {
+      list.forEach((q) => usedTruthIds.delete(q.id));
+      unused = list;
+    }
+    const chosen = pick(unused);
+    usedTruthIds.add(chosen.id);
+    return chosen;
+  }
 
-    // 1. 金羽皇冠
+  /* ---------------- 五种底印结算 ---------------- */
+  async function resolveSealEffect(cell, curState) {
+    const B = Bio();
+    const actorIdx = curState.mode === "solo" ? curState.soloVictimIdx : curState.turnIdx;
+    const otherIdx = 1 - actorIdx;
+    const actor = curState.players[actorIdx];
+    const other = curState.players[otherIdx];
+
+    // 1. 皇冠
     if (cell.type === "crown") {
-      const add = greedy ? 2 : 1;
-      state.crowns = Math.min(3, state.crowns + add);
-      playSfx(add === 2 ? "fanfare" : "success");
+      actor.crowns = Math.min(3, actor.crowns + 1);
+      playSfx("success");
       vibrate([20, 35, 25]);
       updateHUD();
-      setToast(
-        add === 2
-          ? `【贪婪暴击 · 双冠加冕】单格直接斩获 2 顶金羽皇冠！（当前 ${state.crowns}/3）`
-          : `刮出【金羽皇冠】+1！（当前 ${state.crowns}/3 顶皇冠）`,
-        "gold"
-      );
-      return;
+      const text = `${actor.name} 拿到一个皇冠！（${actor.crowns}/3）`;
+      setToast(text, "gold");
+      return { text, tone: "gold" };
     }
 
-    // 2. 免死护盾印
-    if (cell.type === "shield") {
-      state.shields++;
+    // 2. 免罚卡
+    if (cell.type === "pass") {
+      actor.passes = Math.min(2, actor.passes + 1);
       playSfx("magic", "ding");
       vibrate(18);
       updateHUD();
-      setToast(
-        `刮出【免死护盾印】！护盾 +1（当前 ${state.shields} 枚，将自动抵消下一次陷阱刑罚）`,
-        "gold"
-      );
-      return;
+      const text = `${actor.name} 拿到一张免罚卡，倒霉时可以用`;
+      setToast(`${text}。`, "gold");
+      return { text, tone: "gold" };
     }
 
-    // 3. 透视金瞳印
-    if (cell.type === "clairvoyance") {
-      playSfx("radarPing", "magic");
-      vibrate(18);
-      triggerClairvoyancePeek();
-      return;
-    }
-
-    // 4. 平安空羽印
-    if (cell.type === "safe") {
+    // 3. 谢谢惠顾
+    if (cell.type === "blank") {
       playSfx("ding");
-      setToast(
-        greedy
-          ? "刮出【平安空羽印】· 贪婪翻倍印落于空羽，有惊无险安全过关！"
-          : "刮出【平安空羽印】· 风平浪静，逃过一劫！"
-      );
-      return;
+      setToast(curState.mode === "turns" ? "谢谢惠顾～ 换人。" : "谢谢惠顾～ 再挑一格吧。");
+      return { text: "谢谢惠顾～", tone: "normal" };
     }
 
-    // 5. 痒刑羽印
+    // 4. 挨挠
     if (cell.type === "tickle") {
-      if (state.shields > 0) {
-        state.shields--;
-        playSfx("magic", "ding");
-        updateHUD();
-        setToast("免死护盾绽放金光！成功替你抵消了本枚【痒刑羽印】！", "gold");
-        return;
+      if (actor.passes > 0 && B.showModal && B.cardHTML) {
+        playSfx("ding");
+        const usePass = await B.showModal(
+          B.cardHTML({
+            icon: "shield",
+            tag: "免罚卡",
+            tagCls: "tag-reward",
+            title: "要用免罚卡吗？",
+            desc: "用了就不用挨这一下，卡也没了。",
+          }),
+          [
+            { text: "用免罚卡躲过去", cls: "btn-success", value: true },
+            { text: "不用，认了", cls: "btn-outline", value: false },
+          ]
+        );
+        if (state !== curState || curState.finished) return null;
+        if (usePass) {
+          actor.passes--;
+          playSfx("magic", "ding");
+          updateHUD();
+          const text = `${actor.name} 用免罚卡躲过了一轮！`;
+          setToast(text, "gold");
+          return { text, tone: "gold" };
+        }
       }
 
       playSfx("fail");
       vibrate([40, 35, 55]);
-      setToast(
-        greedy
-          ? "【贪婪反噬】刮出痒刑羽印！惩罚时长翻至 ×1.8 倍！"
-          : "刮出【痒刑羽印】！执行短平快速决挠痒！",
-        "danger"
-      );
+      setToast(`${actor.name} 刮到了「挨挠」！`, "danger");
 
-      if (B.executePunishment) {
-        const pRes = await B.executePunishment({
-          tier: state.tier,
-          minCruelty: greedy ? 2 : 1,
-          durMult: 0.5 * mult,
-          title: greedy ? "贪婪反噬 · 1.8 倍痒刑羽印" : "盲盒开奖 · 痒刑羽印速罚",
-          prefix: fromChain
-            ? "连锁波及 · 痒刑羽印"
-            : greedy
-            ? "贪婪反噬 · 1.8 倍痒刑"
-            : "刮出【痒刑羽印】",
-          victim: state.victim,
-          master: state.master,
-          autoSurrender: false,
-        });
-        if (pRes && pRes.result === "surrender") {
-          await triggerCardSurrender();
-        }
+      if (B.showAutoModal && B.cardHTML) {
+        const autoOk = await B.showAutoModal(
+          B.cardHTML({
+            icon: "punish",
+            tag: "挨挠",
+            tagCls: "tag-punish",
+            title: `${esc(actor.name)} 刮到了「挨挠」！`,
+          }),
+          1200
+        );
+        if (autoOk === false) return null;
       }
-      return;
+
+      if (state === curState && !curState.finished) {
+        await runScratchPunishment({
+          victim: actor.name,
+          master: other.name,
+          durMode: curState.durMode,
+          curState,
+        });
+      }
+      return { text: `${actor.name} 挠完了`, tone: "normal" };
     }
 
-    // 6. 真言唇印
+    // 5. 真心话
     if (cell.type === "truth") {
       playSfx("ding");
       vibrate([25, 30, 25]);
-      const q = B.pickInterrogation
-        ? B.pickInterrogation()
-        : "老实交代：刚才搓牌眯角的时候，心里最怕被挠哪个部位？";
+      const q = pickTruthQuestion();
 
       const btns = [
-        {
-          text: greedy ? "坦诚回答（并受 45 秒轻挠）" : "坦诚回答真心话",
-          cls: "btn-gold",
-          value: "answer",
-        },
-        { text: "羞耻拒答 · 改领痒刑速罚", cls: "btn-danger", value: "punish" },
+        { text: "答完了", cls: "btn-gold", value: "answer" },
+        { text: "不想答，改成挨挠", cls: "btn-danger", value: "tickle" },
       ];
-      if (state.shields > 0) {
+      if (actor.passes > 0) {
         btns.unshift({
-          text: `消耗免死护盾跳过（剩 ${state.shields}）`,
+          text: `用免罚卡跳过（剩 ${actor.passes}）`,
           cls: "btn-success",
-          value: "shield",
+          value: "pass",
         });
       }
 
       const choice = await B.showModal(
         B.cardHTML({
           icon: "interrogate",
-          tag: greedy ? "真言唇印 · 贪婪反噬" : "真言唇印 · 私密逼供",
+          tag: "真心话",
           tagCls: "tag-interrogate",
-          title: "刮出真言唇印！",
+          title: "真心话",
           desc:
-            `请 <b>${esc(state.victim)}</b> 直视 <b>${esc(state.master)}</b> 诚实回答以下问题：` +
-            `<div class="truth-quote-box">「${esc(q)}」</div>`,
-          sub: greedy
-            ? "因本枚押注了「贪婪翻倍印」，即便坦诚回答也须边接受 45 秒轻挠边回答！"
-            : "诚实回答由兑奖官点头认可即可过关；拒答则执行痒刑速罚！",
+            `${esc(actor.name)}，老实回答：` +
+            `<div class="truth-quote-box">${esc(q.text)}</div>`,
         }),
         btns
       );
 
-      if (choice === "shield") {
-        state.shields = Math.max(0, state.shields - 1);
-        playSfx("magic");
-        setToast("已消耗 1 枚免死护盾跳过真言唇印！", "gold");
-        return;
-      }
+      if (state !== curState || curState.finished) return null;
 
-      if (choice === "answer") {
-        if (greedy && B.runTimer) {
-          const tRes = await B.runTimer({
-            title: "贪婪真言 · 边挠 45 秒边坦白",
-            desc: `请 <b>${esc(state.master)}</b> 轻挠干扰 45 秒，<b>${esc(state.victim)}</b> 须如实回答：<br><b>「${esc(q)}」</b>`,
-            minutes: 0.75,
-            failAddsMinutes: 0.5,
-            icon: "interrogate",
-          });
-          if (tRes && tRes.result === "surrender") {
-            await triggerCardSurrender();
-          }
-        } else {
-          setToast("真言唇印坦诚过关 · 继续揭晓下一格金箔！", "gold");
-        }
-      } else if (B.executePunishment) {
-        const pRes = await B.executePunishment({
-          tier: state.tier,
-          minCruelty: greedy ? 2 : 1,
-          durMult: 0.5 * mult,
-          title: "拒答真言 · 痒刑速罚",
-          prefix: "拒答真言 · 痒刑速罚",
-          victim: state.victim,
-          master: state.master,
-          autoSurrender: false,
-        });
-        if (pRes && pRes.result === "surrender") {
-          await triggerCardSurrender();
-        }
-      }
-      return;
-    }
-
-    // 7. 赤金连爆印
-    if (cell.type === "burst") {
-      playSfx("danger");
-      vibrate([50, 40, 75]);
-
-      // 寻找 1 格未揭开的相邻格（若九宫格全开了则任选盘面 1 格未揭开格）
-      const adjHidden = state.cells.filter(
-        (other) =>
-          !other.revealed &&
-          other.idx !== cell.idx &&
-          Math.abs(other.r - cell.r) <= 1 &&
-          Math.abs(other.c - cell.c) <= 1
-      );
-      const anyHidden = state.cells.filter(
-        (other) => !other.revealed && other.idx !== cell.idx
-      );
-      const targetPool = adjHidden.length > 0 ? adjHidden : anyHidden;
-      const chainTarget = targetPool.length > 0 ? pick(targetPool) : null;
-
-      if (state.shields > 0) {
-        state.shields--;
+      if (choice === "pass") {
+        actor.passes = Math.max(0, actor.passes - 1);
+        playSfx("magic", "ding");
         updateHUD();
-        setToast(
-          chainTarget
-            ? "免死护盾挡下了连爆刑罚，但冲击波仍炸开了相邻一格金箔！"
-            : "免死护盾成功挡下赤金连爆印！",
-          "gold"
-        );
-      } else if (B.executePunishment) {
-        setToast("刮出【赤金连爆印】！速罚后将随机炸开相邻一格未刮金箔！", "danger");
-        const pRes = await B.executePunishment({
-          tier: state.tier,
-          minCruelty: greedy ? 2 : 1,
-          durMult: 0.45 * mult,
-          title: greedy ? "贪婪反噬 · 赤金连爆重击" : "赤金连爆印 · 震爆速罚",
-          prefix: greedy ? "贪婪反噬 · 赤金连爆" : "刮出【赤金连爆印】",
-          victim: state.victim,
-          master: state.master,
-          autoSurrender: false,
+        const text = `${actor.name} 用免罚卡跳过了真心话！`;
+        setToast(text, "gold");
+        return { text, tone: "gold" };
+      }
+
+      if (choice === "tickle") {
+        // 不想答 → 挨挠（时长取短档）
+        await runScratchPunishment({
+          victim: actor.name,
+          master: other.name,
+          durMode: "short",
+          curState,
         });
-        if (pRes && pRes.result === "surrender") {
-          await triggerCardSurrender();
-          return;
-        }
+        return { text: `${actor.name} 挠完了`, tone: "normal" };
       }
-
-      if (chainTarget && !chainTarget.revealed && !state.finished) {
-        await sleep(280);
-        playSfx("alarmBeep", "danger");
-        const r = chainTarget.el.getBoundingClientRect();
-        snapRevealCell(
-          chainTarget,
-          r.left + r.width / 2,
-          r.top + r.height / 2,
-          true
-        );
-      }
+      const text = `${actor.name} 答完了！`;
+      setToast(text, "gold");
+      return { text, tone: "gold" };
     }
+    return null;
   }
 
-  function triggerClairvoyancePeek() {
-    const hidden = state.cells.filter((c) => !c.revealed);
-    if (!hidden.length) {
-      setToast("刮出【透视金瞳印】· 盘面已无未刮暗格", "gold");
-      return;
-    }
-    // 优先透视皇冠或高危陷阱，让情报极具价值
-    const juicy = hidden.filter(
-      (c) => c.type === "crown" || c.type === "burst" || c.type === "tickle"
-    );
-    const target = pick(juicy.length ? juicy : hidden);
-    const meta = SEAL_TYPES[target.type];
-
-    const old = target.el.querySelector(".xray-ghost");
-    if (old) old.remove();
-
-    const ghost = document.createElement("div");
-    ghost.className = "xray-ghost";
-    ghost.innerHTML = `${meta.svg}<span>${esc(meta.name)}</span>`;
-    target.el.appendChild(ghost);
-
-    setToast(`【透视金瞳印】已显影一处暗格底印：「${meta.name}」（持续 3.2 秒，快记位置！）`, "gold");
-    setTimeout(() => {
-      if (ghost.parentNode) ghost.remove();
-    }, 3200);
-  }
-
-  /* ---------------- 胜利、换卡与认输 ---------------- */
+  /* ---------------- 胜利结算 ---------------- */
   function checkGrandVictory() {
-    if (!state || state.finished || state.crowns < 3) return false;
+    if (!state || state.finished) return false;
+    const winnerIdx = state.players.findIndex((p) => p.crowns >= 3);
+    if (winnerIdx < 0) return false;
+
     state.finished = true;
     playSfx("fanfare", "success");
 
-    const scratchedCount = state.cells.filter((c) => c.revealed).length;
+    const winner = state.players[winnerIdx];
+    const loser = state.players[1 - winnerIdx];
+    const desc =
+      state.mode === "turns"
+        ? `${esc(winner.name)} ${winner.crowns} 个皇冠，${esc(loser.name)} ${loser.crowns} 个。`
+        : `${esc(winner.name)} 集齐了 3 个皇冠！`;
+
     const B = Bio();
     if (B.showVictory) {
       B.showVictory({
-        title: "三冠加冕 · 盲盒大奖得主",
-        desc: `恭喜 <b>${esc(state.victim)}</b> 仅刮开 <b>${scratchedCount} / ${state.cells.length}</b> 格金箔便集齐 <b>3 顶金羽皇冠</b>，华丽通关！请 <b>${esc(state.master)}</b> 立即兑现盲盒犒赏！`,
+        title: `${winner.name} 赢了！`,
+        desc,
         winReward: state.winReward,
-        replayText: "再刮一张新卡",
+        replayText: "再来一张",
         lobbyHref: "../../index.html",
         onReplay: () => dealFreshCard(),
       });
@@ -996,43 +1079,30 @@
     return true;
   }
 
-  function checkCardExhausted() {
-    if (!state || state.finished) return;
-    const allOpen = state.cells.every((c) => c.revealed);
-    if (!allOpen || state.crowns >= 3) return;
-    // 理论上每张卡至少内置 3 顶皇冠，全刮开必定 >= 3 顶皇冠；此处做安全兜底
-    checkGrandVictory();
+  /* ---------------- HUD 渲染 ---------------- */
+  function renderPlayerRowHTML(player, isActive) {
+    const crownsStr = "♛".repeat(player.crowns) + "♡".repeat(Math.max(0, 3 - player.crowns));
+    const passText = player.passes > 0 ? ` · 免罚卡 ${player.passes}` : "";
+    return (
+      `<span class="crown-track player-pill${isActive ? " is-active" : ""}">` +
+      `<strong class="crown-text">${esc(player.name)} ${crownsStr}${passText}</strong>` +
+      `</span>`
+    );
   }
 
   function updateHUD() {
     if (!state) return;
-    $("#header-players").textContent = `${state.victim} · ${state.master}`;
-
-    // 三冠槽点亮动画
-    $$("#crown-track .crown-slot").forEach((slotEl) => {
-      const idx = Number(slotEl.dataset.slot);
-      slotEl.classList.toggle("lit", state.crowns >= idx);
-    });
-    $("#crown-count-text").textContent = `${state.crowns} / 3 皇冠`;
-
-    // 护盾胶囊
-    const shPill = $("#shield-pill");
-    $("#shield-count-text").textContent = `护盾 ${state.shields}`;
-    shPill.classList.toggle("has-shield", state.shields > 0);
-
-    // 贪婪翻倍印按钮与卡座光晕
-    const gBtn = $("#btn-greedy");
-    const armed = state.greedyArmed;
-    gBtn.classList.toggle("armed", armed);
-    gBtn.setAttribute("aria-pressed", armed ? "true" : "false");
-    $("#greedy-title").textContent = armed
-      ? "「贪婪翻倍印」已上膛！"
-      : "点亮「贪婪翻倍印」";
-    $("#greedy-sub").textContent = armed
-      ? "下一未刮新格：皇冠直算 2 顶 · 陷阱时长 ×1.8"
-      : "押注下一新格：皇冠算 2 顶 · 陷阱时长 ×1.8";
-    $("#greedy-badge").textContent = armed ? "已押注 ×2" : "未押注";
-    $("#sc-card-plaque").classList.toggle("greedy-aura", armed);
+    const hud = $("#sc-players-hud");
+    if (state.mode === "turns") {
+      hud.innerHTML =
+        renderPlayerRowHTML(state.players[0], state.turnIdx === 0) +
+        renderPlayerRowHTML(state.players[1], state.turnIdx === 1);
+      $("#sc-turn-text").textContent = `轮到 ${state.players[state.turnIdx].name} 刮`;
+    } else {
+      const soloPlayer = state.players[state.soloVictimIdx];
+      hud.innerHTML = renderPlayerRowHTML(soloPlayer, true);
+      $("#sc-turn-text").textContent = `${soloPlayer.name} 刮卡中`;
+    }
   }
 
   function setToast(msg, tone = "normal") {
@@ -1045,35 +1115,15 @@
     if (tone === "danger") box.classList.add("danger");
   }
 
-  function toggleGreedySeal() {
-    if (!state || state.finished || state.resolving) return;
-    state.greedyArmed = !state.greedyArmed;
-    playSfx(state.greedyArmed ? "magic" : "tick");
-    vibrate(16);
-    updateHUD();
-
-    const hasPeeking = state.cells.some((c) => c.started && !c.revealed);
-    if (state.greedyArmed) {
-      setToast(
-        hasPeeking
-          ? "已点亮【贪婪翻倍印】！（注：将作用于下一格尚未触碰的新盲盒格）"
-          : "已点亮【贪婪翻倍印】！请触碰任意未刮金箔落印：皇冠 ×2，陷阱时长 ×1.8！",
-        "gold"
-      );
-    } else {
-      setToast("已收起贪婪翻倍印，恢复稳健刮卡模式");
-    }
-  }
-
+  /* ---------------- 开局与页面切换 ---------------- */
   function dealFreshCard() {
+    if (state) state.finished = true;
+    if (Bio().closeModal) Bio().closeModal();
     state = createCardState();
     buildCardDOM();
     updateHUD();
-    setToast(
-      state.greedyArmed
-        ? "新卡发牌完毕 · 首枚【贪婪翻倍印】已预装就绪，落指即押注！"
-        : "按住金箔轻擦 20% 可「搓牌眯角」偷瞄花色；擦开 52% 自动揭晓！"
-    );
+    const curName = state.players[state.mode === "solo" ? state.soloVictimIdx : state.turnIdx].name;
+    setToast(`轮到 ${curName}，挑一格刮开吧`);
     playSfx("ding");
   }
 
@@ -1083,35 +1133,19 @@
 
     $("#screen-setup").classList.remove("active");
     $("#screen-game").classList.add("active");
+    showPauseButton();
     dealFreshCard();
   }
 
   function returnToSetup() {
+    if (state) state.finished = true;
+    hidePauseButton();
+    if (Bio().closeModal) Bio().closeModal();
     document.body.classList.remove("tier-ambient-1", "tier-ambient-2");
     document.body.classList.add("tier-ambient-0");
     $("#screen-game").classList.remove("active");
     $("#screen-setup").classList.add("active");
     loadSettingsToUI();
-  }
-
-  async function handleSurrender() {
-    if (!state || state.resolving || state.finished) return;
-    const B = Bio();
-    const ok = await B.showModal(
-      B.cardHTML({
-        icon: "warn",
-        tag: "弃卡认输确认",
-        tagCls: "tag-danger",
-        title: "不敢再刮 · 确定认输？",
-        desc: `当前已收集 <b>${state.crowns} / 3</b> 顶金羽皇冠。一旦弃卡投降，将立即揭晓并执行保密的<b>【认输终极惩罚】</b>！`,
-      }),
-      [
-        { text: "再搏一格！", cls: "btn-outline", value: false },
-        { text: "手软认输 · 领终极罚", cls: "btn-danger", value: true },
-      ]
-    );
-    if (!ok) return;
-    await triggerCardSurrender();
   }
 
   function bindEvents() {
@@ -1123,68 +1157,49 @@
     $("#btn-sound").addEventListener("click", onToggleSound);
     $("#btn-setup-sound").addEventListener("click", onToggleSound);
 
-    ["#input-victim", "#input-master", "#input-win-reward", "#input-ultimate"].forEach((sel) => {
+    ["#input-victim", "#input-master", "#input-win-reward"].forEach((sel) => {
       $(sel).addEventListener("input", () => {
         persistSettings();
-        refreshSetupSummary();
+        refreshSoloVictimLabels();
       });
     });
 
-    ["#input-massager", "#input-spank", "#input-greedy-default"].forEach((sel) => {
-      $(sel).addEventListener("change", () => {
-        playSfx("tick");
-        persistSettings();
-        refreshSetupSummary();
-      });
-    });
-
-    $$("#size-grid .opt-card").forEach((btn) => {
+    $$("#relation-chips .relation-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         playSfx("tick");
-        selectSizeCard(btn.dataset.size, true);
+        selectRelationChip(btn.dataset.rel, true);
       });
     });
 
-    $$("#density-grid .opt-card").forEach((btn) => {
+    $$("#mode-grid .mode-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         playSfx("tick");
-        selectDensityCard(btn.dataset.density, true);
+        selectModeChip(btn.dataset.mode, true);
       });
     });
 
-    $("#btn-toggle-secret").addEventListener("click", () => {
-      const btn = $("#btn-toggle-secret");
-      const ta = $("#input-ultimate");
-      const masked = ta.classList.toggle("secret-masked");
-      btn.setAttribute("aria-pressed", masked ? "true" : "false");
-      btn.textContent = masked ? "已遮蔽（点击显形）" : "遮蔽防偷看";
-      playSfx("tick");
+    $$("#solo-victim-grid .solo-victim-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("tick");
+        selectSoloVictim(btn.dataset.idx, true);
+      });
+    });
+
+    $$("#count-grid .count-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("tick");
+        selectCountChip(btn.dataset.count, true);
+      });
+    });
+
+    $$("#dur-grid .dur-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("tick");
+        selectDurChip(btn.dataset.dur, true);
+      });
     });
 
     $("#btn-start").addEventListener("click", startGame);
-    $("#btn-greedy").addEventListener("click", toggleGreedySeal);
-
-    $("#btn-new-card").addEventListener("click", async () => {
-      if (!state || state.resolving) return;
-      const anyTouched = state.cells.some((c) => c.started || c.revealed);
-      if (anyTouched && !state.finished) {
-        const ok = await Bio().showModal(
-          Bio().cardHTML({
-            icon: "mystery",
-            tag: "更换新盲盒卡",
-            tagCls: "tag-gamble",
-            title: "作废当前卡面换新卡？",
-            desc: "当前卡面已刮出的皇冠与护盾将随旧卡清零，重新发一张全新鎏金盲盒卡。",
-          }),
-          [
-            { text: "继续刮当前卡", cls: "btn-outline", value: false },
-            { text: "换一张新卡", cls: "btn-gold", value: true },
-          ]
-        );
-        if (!ok) return;
-      }
-      dealFreshCard();
-    });
 
     $("#btn-edit-setup").addEventListener("click", async () => {
       if (state && state.resolving) return;
@@ -1193,22 +1208,20 @@
         const ok = await Bio().showModal(
           Bio().cardHTML({
             icon: "portal",
-            tag: "返回陈设厅",
+            tag: "刮刮乐",
             tagCls: "tag-challenge",
-            title: "返回修改卡面尺寸或陷阱密度？",
-            desc: "返回设置界面将结束当前正在刮的这张盲盒卡。",
+            title: "回到设置？",
+            desc: "这张卡的进度会清空。",
           }),
           [
-            { text: "留在卡桌", cls: "btn-outline", value: false },
-            { text: "返回设置页", cls: "btn-gold", value: true },
+            { text: "接着刮", cls: "btn-outline", value: false },
+            { text: "回设置", cls: "btn-gold", value: true },
           ]
         );
         if (!ok) return;
       }
       returnToSetup();
     });
-
-    $("#btn-surrender").addEventListener("click", handleSurrender);
   }
 
   function init() {
@@ -1216,6 +1229,14 @@
     loadSettingsToUI();
     bindEvents();
   }
+
+  // 导出题库与状态接口供自动化验收
+  window.ScratchCardGame = {
+    TRUTH_QUESTIONS,
+    CARD_RECIPES,
+    DUR_POOLS,
+    getState: () => state,
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

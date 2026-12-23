@@ -3,439 +3,285 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#09080d">
+<meta name="theme-color" content="#15110d">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>暗棋寻宝 · 双人秘境布阵 — 金羽秘境</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0910'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4af6a' stroke-width='1.5' stroke-opacity='.68'/%3E%3Ccircle cx='25' cy='25' r='9' fill='none' stroke='%23edd49b' stroke-width='3'/%3E%3Cpath d='M32 32L49 49M43 43L48 38M47 47L52 42' stroke='%23edd49b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>暗棋寻宝</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110d'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23cdac70' stroke-width='1.5' stroke-opacity='.7'/%3E%3Cpolygon points='32,14 48,28 32,50 16,28' fill='none' stroke='%23efe6d7' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 28H48' stroke='%23cdac70' stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../../shared/theme.css?v=1">
-<link rel="stylesheet" href="style.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../../shared/theme.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body class="tier-ambient-1">
+<body class="tier-ambient-0">
 
-<!-- 氛围背景层 -->
 <div id="bg-decor" aria-hidden="true">
   <canvas id="ambient-canvas"></canvas>
   <div class="ambient-vignette"></div>
   <div class="silk-grain"></div>
 </div>
 
-<!-- ========== 设置界面（沙龙陈设厅） ========== -->
+<!-- ========== 设置页 ========== -->
 <div id="screen-setup" class="screen active">
-  <div class="setup-shell">
+  <div class="setup-shell setup-single">
     <nav class="setup-topbar" aria-label="返回导航">
       <a class="btn-back-lobby" href="../../index.html">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        <span>← 沙龙总厅</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回大厅</span>
       </a>
       <div class="topbar-right">
-        <span class="edition-tag">EDITION VII · VELVET LOCKBOX DUEL</span>
-        <button id="btn-sound-setup" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
-          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <button id="btn-sound-setup" class="btn btn-icon btn-sound" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
       </div>
     </nav>
 
     <header class="hero-masthead">
-      <div class="hero-crest" aria-hidden="true">
-        <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="thLineL" x1="6" y1="26" x2="46" y2="26" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#d4af6a" stop-opacity="0"/>
-              <stop offset="1" stop-color="#d4af6a" stop-opacity="0.85"/>
-            </linearGradient>
-            <linearGradient id="thLineR" x1="94" y1="26" x2="134" y2="26" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#d4af6a" stop-opacity="0.85"/>
-              <stop offset="1" stop-color="#d4af6a" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="thGold" x1="50" y1="8" x2="90" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#fff6db"/>
-              <stop offset="0.52" stop-color="#d4af6a"/>
-              <stop offset="1" stop-color="#8c6727"/>
-            </linearGradient>
-          </defs>
-          <path d="M6 26H44" stroke="url(#thLineL)" stroke-width="1.1"/>
-          <path d="M96 26H134" stroke="url(#thLineR)" stroke-width="1.1"/>
-          <polygon points="70,6 91,26 70,46 49,26" stroke="url(#thGold)" stroke-width="1.4" fill="rgba(212,175,106,0.08)"/>
-          <circle cx="66" cy="22" r="5.2" stroke="#fff2cf" stroke-width="1.8"/>
-          <path d="M70 26L80 36M76 32L79 29M79 35L82 32" stroke="#fff2cf" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="44" cy="26" r="2.2" fill="#d4af6a"/>
-          <circle cx="96" cy="26" r="2.2" fill="#d4af6a"/>
-        </svg>
-      </div>
-      <div class="hero-eyebrow">LA PLUME D'OR · ATELIER MATRIX VII</div>
       <h1 class="game-title">暗棋寻宝</h1>
-      <p class="game-title-sub">双人秘境布阵</p>
-      <p class="subtitle">丝绒珠宝暗匣 · 亲手埋雷留挑衅密笺 · 冷暖微光罗盘步步试探</p>
+      <p class="subtitle">藏一个宝藏，埋几个坑，看谁找得快</p>
     </header>
 
-    <div class="setup-grid">
-      <main class="setup-main">
-        <!-- 01 对弈席位 -->
-        <section class="atelier-card">
-          <div class="card-head">
-            <span class="card-num">01</span>
-            <div>
-              <h2>对弈席位名帖</h2>
-              <p class="card-sub">单向闯关中由司刑者设套、受试者寻宝；双人互藏对决中双方各自设阵轮流开匣</p>
-            </div>
-          </div>
-          <div class="name-grid">
-            <div class="field-group">
-              <label for="input-victim">受试者 / 席位甲 <span class="label-note">闯关寻宝方</span></label>
-              <input type="text" id="input-victim" placeholder="默认：宝贝" maxlength="8" autocomplete="off">
-            </div>
-            <div class="field-group">
-              <label for="input-master">司刑者 / 席位乙 <span class="label-note">奇门设阵方</span></label>
-              <input type="text" id="input-master" placeholder="默认：主人" maxlength="8" autocomplete="off">
-            </div>
-          </div>
-        </section>
+    <main class="setup-main">
+      <!-- 规则直出（3 句原文） -->
+      <section class="atelier-card rules-intro-card rules-lead-card" aria-label="玩法说明">
+        <div class="rules-lead">
+          <p>一人偷偷藏 1 个宝藏和几个陷阱，另一人来翻格子，翻开的空格会告诉你离宝藏「烫 / 热 / 凉 / 冰」。</p>
+          <p>踩到陷阱，就按藏宝人留的纸条挨挠或回答真心话。</p>
+          <p id="rule-line-3">找到宝藏就换人藏，两轮下来用的步数少的人赢。</p>
+        </div>
+      </section>
 
-        <!-- 02 博弈赛制 -->
-        <section class="atelier-card">
-          <div class="card-head">
-            <span class="card-num">02</span>
-            <div>
-              <h2>秘境博弈赛制</h2>
-              <p class="card-sub">既可一方专职埋坑拷问，也可双方互埋阴招同台竞速</p>
-            </div>
+      <!-- 01 玩家与关系 -->
+      <section class="atelier-card">
+        <div class="card-head">
+          <span class="card-num">01</span>
+          <div class="card-head-body">
+            <h2>谁和谁玩</h2>
           </div>
-          <div class="preset-grid cols-2" id="mode-group" role="radiogroup" aria-label="博弈赛制">
-            <button type="button" class="preset-card active" data-mode="solo" role="radio" aria-checked="true">
-              <div class="preset-top">
-                <span class="preset-badge gold">单向猫鼠局</span>
-                <span class="preset-subcode">1 BOARD</span>
-              </div>
-              <strong>单向闯关：司刑者藏宝设套 → 受试者寻钥匙</strong>
-              <p>司刑者秘密藏入 3 把金钥匙与挑衅纸条陷阱，受试者赶在红心耗尽前寻齐钥匙即可获胜</p>
-            </button>
-            <button type="button" class="preset-card" data-mode="duel" role="radio" aria-checked="false">
-              <div class="preset-top">
-                <span class="preset-badge amethyst">熟人巅峰博弈</span>
-                <span class="preset-subcode">2 BOARDS</span>
-              </div>
-              <strong>双人互藏对决：各自布阵轮流挖，先集齐 3 把金钥匙者胜</strong>
-              <p>双方背屏各自为枕边人布下陷阱与坏心眼留书，轮流开匣，先集齐 3 钥或炸空对方红心者胜</p>
-            </button>
+        </div>
+        <div class="name-grid">
+          <div class="field-group">
+            <label for="input-victim">玩家 1 <span class="label-note">可留空</span></label>
+            <input type="text" id="input-victim" placeholder="玩家1" maxlength="10" autocomplete="off">
           </div>
-        </section>
-
-        <!-- 03 暗匣规模与红心耐受 -->
-        <section class="atelier-card">
-          <div class="card-head">
-            <span class="card-num">03</span>
-            <div>
-              <h2>暗匣阵列与耐受红心</h2>
-              <p class="card-sub">每踩中一座伴侣布下的陷阱扣除 1 颗红心，并当场拆阅挑衅密笺领受惩罚</p>
-            </div>
+          <div class="field-group">
+            <label for="input-master">玩家 2 <span class="label-note">可留空</span></label>
+            <input type="text" id="input-master" placeholder="玩家2" maxlength="10" autocomplete="off">
           </div>
-          <div class="dual-setting-row">
-            <div class="sub-setting-block">
-              <span class="sub-setting-label">丝绒暗匣阵列规模</span>
-              <div class="preset-grid cols-2" id="grid-size-group" role="radiogroup" aria-label="阵列规模">
-                <button type="button" class="preset-card" data-grid="4" role="radio" aria-checked="false">
-                  <div class="preset-top"><span class="preset-badge emerald">16 匣 · 5 陷阱</span></div>
-                  <strong>4×4 速战</strong>
-                  <p>短兵相接，每一步都紧贴钥匙或陷阱</p>
-                </button>
-                <button type="button" class="preset-card active" data-grid="5" role="radio" aria-checked="true">
-                  <div class="preset-top"><span class="preset-badge gold">25 匣 · 7 陷阱</span></div>
-                  <strong>5×5 经典</strong>
-                  <p>奇门纵深充足，最适合预判对方习惯设套</p>
-                </button>
-              </div>
-            </div>
-
-            <div class="sub-setting-block">
-              <span class="sub-setting-label">寻宝耐受红心上限</span>
-              <div class="preset-grid cols-2" id="hearts-group" role="radiogroup" aria-label="红心上限">
-                <button type="button" class="preset-card active" data-hearts="4" role="radio" aria-checked="true">
-                  <div class="preset-top"><span class="preset-badge ruby">4 HEARTS</span></div>
-                  <strong>4 颗红心</strong>
-                  <p>步步惊心，连踩 4 雷即力竭折戟</p>
-                </button>
-                <button type="button" class="preset-card" data-hearts="6" role="radio" aria-checked="false">
-                  <div class="preset-top"><span class="preset-badge amethyst">6 HEARTS</span></div>
-                  <strong>6 颗红心</strong>
-                  <p>从容耐受，可尽情拆阅更多坏心眼纸条</p>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 04 赏罚秘约 -->
-        <section class="atelier-card">
-          <div class="card-head">
-            <span class="card-num">04</span>
-            <div>
-              <h2>寻宝犒赏与终极密令</h2>
-              <p class="card-sub">赢家直接兑现通关犒赏；中途放弃认输则揭晓保密终极惩罚</p>
-            </div>
-          </div>
-          <div class="contract-fields">
-            <div class="field-group">
-              <label for="input-win-reward">寻宝获胜犒赏 <span class="label-note">集齐 3 把金钥匙兑现</span></label>
-              <input type="text" id="input-win-reward" value="对方请客大餐一顿" placeholder="默认：对方请客大餐一顿" maxlength="100">
-            </div>
-            <div class="field-group secret-field">
-              <div class="label-bar">
-                <label for="input-ultimate">认输终极惩罚 <span class="label-note">局内严格保密，认输后方揭晓</span></label>
-                <button type="button" id="btn-toggle-secret" class="btn-ghost-mini" aria-pressed="true">已遮蔽防偷看</button>
-              </div>
-              <textarea id="input-ultimate" class="secret-masked" rows="3" maxlength="300" placeholder="自定义认输后的终极惩罚密令…"></textarea>
-            </div>
-          </div>
-        </section>
-
-        <!-- 05 规约速览 -->
-        <details class="atelier-card rules-accordion">
-          <summary class="card-head accordion-summary">
-            <span class="card-num">05</span>
-            <div>
-              <h2>奇门布阵与冷暖罗盘法则</h2>
-              <p class="card-sub">展开查阅背屏藏宝写纸条、四大风味陷阱与零数字色温罗盘机制</p>
-            </div>
-            <span class="accordion-caret" aria-hidden="true"></span>
-          </summary>
-          <div class="rules-box">
-            <ul>
-              <li><b>第一幕 · 奇门秘密布阵</b>：设阵者在防偷看幕布后，于丝绒暗匣中亲手藏入 <b>3 把金钥匙</b>与 <b>5~7 座秘境陷阱</b>（支持「一键随机奇门布阵」后再随心微调位置）。</li>
-              <li><b>专属风味与挑衅密笺</b>：点选任意陷阱匣，可切换<b>轻羽陷阱、极刑重雷、羞耻拷问匣、足底专攻匣</b>四种风味，并亲手写下或一键点选<b>挑衅留书</b>——对方踩中时将原封不动弹出羞辱！</li>
-              <li><b>第二幕 · 零算术冷暖罗盘</b>：翻开平安空匣绝不显示枯燥数字，而是散发色温灵光——<b>暖金琥珀微光 + 竖琴和弦</b>代表周围八邻（横竖斜）仍藏有未寻获的金钥匙；<b>冷蓝星雾 + 冰晶清音</b>代表周围八邻空无一钥！</li>
-              <li><b>动态余温感应</b>：当某把金钥匙被成功取走后，原本仅靠它发暖的邻近空匣会自动褪为冷蓝微雾，助你精准判断附近是否还藏有第二把金钥匙！</li>
-            </ul>
-          </div>
-        </details>
-      </main>
-
-      <!-- 右侧沙龙概览 -->
-      <aside class="setup-aside">
-        <div class="salon-summary-card">
-          <div class="corner-ornament tl"></div>
-          <div class="corner-ornament tr"></div>
-          <div class="corner-ornament bl"></div>
-          <div class="corner-ornament br"></div>
-          <div class="summary-eyebrow">LOCKBOX DOSSIER</div>
-          <h3 class="summary-title">秘境暗匣概览</h3>
-          <div class="summary-roster">
-            <div class="roster-pill">
-              <span class="roster-role" id="sum-role-v">寻宝者</span>
-              <strong id="sum-victim">宝贝</strong>
-            </div>
-            <span class="roster-amp">&amp;</span>
-            <div class="roster-pill">
-              <span class="roster-role" id="sum-role-m">设阵者</span>
-              <strong id="sum-master">主人</strong>
-            </div>
-          </div>
-          <dl class="summary-metrics">
-            <div><dt>对弈模式</dt><dd id="sum-mode">单向闯关</dd></div>
-            <div><dt>阵列规模</dt><dd id="sum-grid">5×5 · 3钥 7陷阱</dd></div>
-            <div><dt>耐受红心</dt><dd id="sum-hearts">4 颗红心</dd></div>
-            <div><dt>通关犒赏</dt><dd id="sum-reward">对方请客大餐一顿</dd></div>
-          </dl>
-          <p class="summary-whisper">最危险的从来不是机关本身，而是那个最懂你翻牌习惯的枕边人。</p>
         </div>
 
-        <div class="setup-actions">
-          <button id="btn-start" class="btn btn-gold btn-big" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M11.6 11.6L21 21"/><path d="M17 17l3-3"/><path d="M19.5 19.5l2.5-2.5"/></svg>
-            <span>步入奇门布阵厅</span>
+        <div class="field-group relation-field">
+          <label>关系</label>
+          <div class="preset-grid cols-3 seg-cards" id="relation-group" role="radiogroup" aria-label="关系档位">
+            <button type="button" class="preset-card active" data-rel="stranger" role="radio" aria-checked="true">
+              <strong>初识</strong>
+            </button>
+            <button type="button" class="preset-card" data-rel="friend" role="radio" aria-checked="false">
+              <strong>熟人</strong>
+            </button>
+            <button type="button" class="preset-card" data-rel="couple" role="radio" aria-checked="false">
+              <strong>情侣</strong>
+            </button>
+          </div>
+          <p id="relation-hint" class="field-note">当前：初识 — 只抽大家都放心的内容。</p>
+        </div>
+      </section>
+
+      <!-- 02 怎么玩 -->
+      <section class="atelier-card">
+        <div class="card-head">
+          <span class="card-num">02</span>
+          <div class="card-head-body">
+            <h2>怎么玩</h2>
+          </div>
+        </div>
+        <div class="preset-grid cols-2" id="mode-group" role="radiogroup" aria-label="怎么玩">
+          <button type="button" class="preset-card active" data-mode="turns" role="radio" aria-checked="true">
+            <strong>轮流藏，比谁快</strong>
+            <p>一人先藏另一人找，找到后换人再藏一轮，用的步数少的人赢。</p>
+          </button>
+          <button type="button" class="preset-card" data-mode="solo" role="radio" aria-checked="false">
+            <strong>只让被挠方找</strong>
+            <p>只玩一轮，挠方来藏，被挠方在规定步数内找到就算赢。</p>
           </button>
         </div>
-      </aside>
-    </div>
+
+        <div id="solo-seeker-block" class="field-group sub-block" hidden>
+          <label>谁来找（被挠方）</label>
+          <div class="preset-grid cols-2" id="solo-seeker-group" role="radiogroup" aria-label="谁来找">
+            <button type="button" class="preset-card active" data-seeker="victim" role="radio" aria-checked="true">
+              <strong id="solo-seeker-p1">玩家1</strong>
+              <p>被挠方找宝，对方藏宝</p>
+            </button>
+            <button type="button" class="preset-card" data-seeker="master" role="radio" aria-checked="false">
+              <strong id="solo-seeker-p2">玩家2</strong>
+              <p>被挠方找宝，对方藏宝</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 棋盘 -->
+      <section class="atelier-card">
+        <div class="card-head">
+          <span class="card-num">03</span>
+          <div class="card-head-body">
+            <h2>棋盘</h2>
+          </div>
+        </div>
+        <div class="preset-grid cols-2" id="grid-size-group" role="radiogroup" aria-label="棋盘大小">
+          <button type="button" class="preset-card" data-grid="4" role="radio" aria-checked="false">
+            <strong>4×4 · 3 个陷阱</strong>
+            <p>16 格快节奏，单人模式 5 步内找到算赢</p>
+          </button>
+          <button type="button" class="preset-card active" data-grid="5" role="radio" aria-checked="true">
+            <strong>5×5 · 4 个陷阱</strong>
+            <p>25 格更耐猜，单人模式 7 步内找到算赢</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- 04 赢家奖励 -->
+      <section class="atelier-card">
+        <div class="card-head">
+          <span class="card-num">04</span>
+          <div class="card-head-body">
+            <h2>赢家奖励</h2>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="input-win-reward">奖励内容 <span class="label-note">选填，清空则不显示</span></label>
+          <input type="text" id="input-win-reward" value="被请客吃饭一次" placeholder="比如：输的人帮赢的人捏肩 5 分钟" maxlength="80" autocomplete="off">
+        </div>
+      </section>
+
+      <div class="setup-actions">
+        <button id="btn-start" class="btn btn-gold btn-primary btn-big" type="button">
+          <span>开始</span>
+        </button>
+      </div>
+    </main>
   </div>
 </div>
 
-<!-- ========== 游戏界面（双幕丝绒珠宝暗匣） ========== -->
+<!-- ========== 游戏页 ========== -->
 <div id="screen-game" class="screen">
   <header class="game-header">
     <div class="header-main">
       <div class="header-brand">
-        <a class="btn-back-lobby compact" href="../../index.html" title="返回沙龙总厅">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>沙龙总厅</span>
+        <a class="btn-back-lobby compact" href="../../index.html" title="返回大厅">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>返回大厅</span>
         </a>
-        <span class="brand-seal" aria-hidden="true">
-          <svg viewBox="0 0 28 28" fill="none">
-            <polygon points="14,2 26,14 14,26 2,14" stroke="#d4af6a" stroke-width="1.3"/>
-            <circle cx="11.5" cy="11.5" r="3.5" stroke="#edd49b" stroke-width="1.5"/>
-            <path d="M14 14L20 20M17.5 17.5L19.5 15.5" stroke="#edd49b" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </span>
         <div class="brand-text">
           <span class="header-title">暗棋寻宝</span>
-          <span id="header-players" class="header-players">宝贝 · 主人</span>
+          <span id="header-players" class="header-players">玩家1 · 玩家2</span>
         </div>
       </div>
 
       <div class="header-center-badges">
-        <span id="phase-badge" class="lux-badge">第一幕 · 奇门秘密布阵</span>
+        <span id="phase-badge" class="lux-badge">准备藏宝</span>
       </div>
 
       <div class="header-right">
-        <button id="btn-back-setup" class="btn btn-outline btn-small" type="button" title="返回陈设厅重设">重设</button>
-        <button id="btn-sound" class="btn btn-icon" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
-          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-        </button>
-        <button id="btn-surrender" class="btn btn-crimson-ghost" type="button" title="认输">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span class="surrender-text">认输</span>
+        <button id="btn-sound" class="btn btn-icon btn-sound" type="button" title="音效开关" aria-label="音效开关" data-sound="on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
       </div>
     </div>
   </header>
 
   <main class="treasure-stage">
-    <!-- ========== 防偷看丝绒交接幕布 ========== -->
+    <!-- ========== 传手机遮挡页 ========== -->
     <section id="privacy-curtain" class="privacy-curtain" hidden>
       <div class="curtain-card">
-        <div class="corner-ornament tl"></div>
-        <div class="corner-ornament tr"></div>
-        <div class="corner-ornament bl"></div>
-        <div class="corner-ornament br"></div>
-        <div class="curtain-wax-seal" aria-hidden="true">
-          <svg viewBox="0 0 56 56" fill="none">
-            <circle cx="28" cy="28" r="24" fill="rgba(196,54,86,0.22)" stroke="#e5c176" stroke-width="1.5"/>
-            <circle cx="28" cy="28" r="18" stroke="rgba(237,212,155,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
-            <path d="M28 16C23 16 19 20 19 25V28H17V39H39V28H37V25C37 20 33 16 28 16ZM23 25C23 22.2 25.2 20 28 20C30.8 20 33 22.2 33 25V28H23V25Z" fill="#edd49b"/>
-          </svg>
-        </div>
-        <span class="curtain-eyebrow" id="curtain-eyebrow">SECRET HANDOFF · 背屏交接</span>
-        <h2 class="curtain-title" id="curtain-title">请将屏幕交给设阵者</h2>
-        <p class="curtain-desc" id="curtain-desc">请确保对方已转过身去，绝不偷瞄你的金钥匙与挑衅纸条位置。</p>
-        <button type="button" id="btn-curtain-proceed" class="btn btn-gold btn-big">
-          <span>我已接过屏幕 · 开启秘密布阵</span>
+        <h2 class="curtain-title" id="curtain-title">把手机给 玩家1</h2>
+        <p class="curtain-desc" id="curtain-desc">玩家2 先转过去，别偷看哦。</p>
+        <button type="button" id="btn-curtain-proceed" class="btn btn-gold btn-primary btn-big">
+          <span>我是 玩家1，开始藏</span>
         </button>
       </div>
     </section>
 
-    <!-- ========== 第一幕：奇门秘密布阵工坊 ========== -->
+    <!-- ========== 藏宝界面 ========== -->
     <section id="phase-placement" class="placement-workspace" hidden>
       <div class="placement-left">
         <div class="workshop-banner">
           <div>
-            <span class="workshop-eyebrow" id="placement-eyebrow">SECRET LAYOUT</span>
-            <h2 class="workshop-title" id="placement-title">请秘密布置金钥匙与暗匣陷阱</h2>
+            <h2 class="workshop-title" id="placement-title">藏宝时间</h2>
+            <p class="card-sub" id="placement-guide">先点一格，把宝藏藏进去。</p>
           </div>
           <div class="workshop-quick-btns">
-            <button type="button" id="btn-random-layout" class="btn btn-outline btn-small">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-              <span>一键随机奇门布阵</span>
-            </button>
+            <button type="button" id="btn-random-layout" class="btn btn-outline btn-small">随机帮我放</button>
             <button type="button" id="btn-clear-layout" class="btn btn-outline btn-small">清空</button>
           </div>
         </div>
 
-        <!-- 布阵画笔切换栏 -->
-        <div class="brush-bar" role="tablist" aria-label="布阵道具画笔">
-          <button type="button" class="brush-pill active" id="brush-key" data-brush="key">
-            <span class="brush-dot key"></span>
-            <span>埋藏金钥匙</span>
-            <strong id="quota-keys">0 / 3</strong>
-          </button>
-          <button type="button" class="brush-pill" id="brush-trap" data-brush="trap">
-            <span class="brush-dot trap"></span>
-            <span>布置秘境陷阱</span>
-            <strong id="quota-traps">0 / 7</strong>
-          </button>
+        <div class="lockbox-frame">
+          <div id="placement-grid" class="lockbox-grid size-5" aria-label="藏宝棋盘"></div>
         </div>
 
-        <!-- 丝绒暗匣布阵棋盘 -->
-        <div class="lockbox-frame">
-          <div id="placement-grid" class="lockbox-grid size-5" aria-label="秘密布阵暗匣阵列"></div>
+        <div class="placement-cta-wrap">
+          <button type="button" id="btn-seal-board" class="btn btn-gold btn-primary btn-big btn-seal" disabled>
+            <span id="btn-seal-label">还差 1 个宝藏、4 个陷阱</span>
+          </button>
         </div>
       </div>
 
-      <!-- 右侧：陷阱风味定制与挑衅密笺工坊 -->
-      <aside class="placement-inspector">
+      <!-- 陷阱纸条编辑面板 -->
+      <aside id="trap-editor-panel" class="placement-inspector" hidden>
         <div class="inspector-card">
           <div class="inspector-head">
-            <span class="inspector-eyebrow">TRAP &amp; TAUNT ATELIER</span>
-            <h3 id="inspector-target-title">陷阱风味与挑衅留书</h3>
-            <p id="inspector-target-sub">点选棋盘上任意已放置的陷阱匣即可单独定制风味与密笺</p>
+            <h3>设置这个陷阱</h3>
+            <p>选一个陷阱类型，也可以留句话气气对方。</p>
           </div>
 
-          <!-- 4 种陷阱风味 -->
-          <div class="flavor-grid" id="flavor-grid">
-            <button type="button" class="flavor-chip active" data-flavor="feather">
-              <strong>轻羽陷阱</strong>
-              <small>温柔试探 · 短时轻挠</small>
+          <div class="flavor-grid" id="trap-type-group" role="radiogroup" aria-label="陷阱类型">
+            <button type="button" class="flavor-chip active" data-kind="tickle" role="radio" aria-checked="true">
+              <strong>挨挠</strong>
+              <small>踩到就转轮盘挨挠</small>
             </button>
-            <button type="button" class="flavor-chip" data-flavor="heavy">
-              <strong>极刑重雷</strong>
-              <small>残忍重器 · 时长加码</small>
-            </button>
-            <button type="button" class="flavor-chip" data-flavor="interrogate">
-              <strong>羞耻拷问匣</strong>
-              <small>边挠30秒 · 边答秘密</small>
-            </button>
-            <button type="button" class="flavor-chip" data-flavor="foot">
-              <strong>足底专攻匣</strong>
-              <small>露脚定姿 · 专攻脚心</small>
+            <button type="button" class="flavor-chip" data-kind="truth" role="radio" aria-checked="false">
+              <strong>真心话</strong>
+              <small>老实回答一个问题</small>
             </button>
           </div>
 
-          <!-- 挑衅纸条输入与一键预设 -->
           <div class="taunt-editor">
-            <label for="input-taunt-note">暗匣挑衅密笺 <span class="label-note">对方踩爆此匣时当场弹出</span></label>
-            <input type="text" id="input-taunt-note" maxlength="64" placeholder="写一句坏心眼挑衅，或点下方快捷词条…" autocomplete="off">
+            <label for="input-taunt-note">留张纸条 <span class="label-note">最多 30 字，可不写</span></label>
+            <input type="text" id="input-taunt-note" maxlength="30" placeholder="写句话气气 TA（可不写）" autocomplete="off">
             <div class="taunt-presets" id="taunt-presets"></div>
           </div>
 
-          <div class="inspector-trap-actions" id="inspector-trap-actions" hidden>
-            <button type="button" id="btn-remove-selected-trap" class="btn btn-crimson-ghost btn-small">移除此格陷阱</button>
+          <div class="inspector-trap-actions">
+            <button type="button" id="btn-remove-trap" class="btn btn-danger btn-small">拿掉这个陷阱</button>
+            <button type="button" id="btn-close-trap-editor" class="btn btn-primary btn-small">好了</button>
           </div>
         </div>
-
-        <button type="button" id="btn-seal-board" class="btn btn-gold btn-big btn-seal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span id="btn-seal-label">封印暗匣 · 移交寻宝</span>
-        </button>
       </aside>
     </section>
 
-    <!-- ========== 第二幕：冷暖罗盘寻宝舞台 ========== -->
+    <!-- ========== 找宝界面 ========== -->
     <section id="phase-hunt" class="hunt-workspace" hidden>
-      <!-- 顶部寻宝计分与双人态势牌 -->
-      <div class="hunt-hud" id="hunt-hud"></div>
+      <div class="hunt-hud solo-hud" id="hunt-hud"></div>
 
       <div class="hunt-body">
         <div class="hunt-board-col">
-          <div class="compass-legend-bar">
-            <div class="compass-legend-items">
-              <span class="legend-chip warm">
-                <span class="legend-aura warm"></span>
-                <span>暖金微光：八邻藏有金钥匙</span>
-              </span>
-              <span class="legend-chip cold">
-                <span class="legend-aura cold"></span>
-                <span>冷蓝薄雾：八邻空无一钥</span>
-              </span>
-            </div>
-
-            <div class="dig-mode-toggle" role="group" aria-label="开匣或标疑切换">
-              <button type="button" id="btn-mode-dig" class="mode-pill active">开匣寻宝</button>
-              <button type="button" id="btn-mode-mark" class="mode-pill">插旗标疑</button>
-            </div>
-          </div>
+          <p class="hunt-legend-line">
+            烫 = 就在旁边一圈 · 热 = 两圈内 · 凉 = 三圈 · 冰 = 更远
+          </p>
 
           <div class="lockbox-frame hunt-frame">
-            <div id="hunt-grid" class="lockbox-grid size-5" aria-label="丝绒寻宝暗匣阵列"></div>
+            <div id="hunt-grid" class="lockbox-grid size-5" aria-label="找宝棋盘"></div>
           </div>
 
           <div class="hunt-status-ticker" id="hunt-status-ticker">
-            <span class="ticker-spark"></span>
-            <span id="hunt-status-text">轻触任意鎏金暗匣开启寻宝；凭冷暖色温微光锁定 3 把金钥匙！</span>
+            <span id="hunt-status-text">点一格翻开，找找宝藏在哪儿。</span>
           </div>
         </div>
       </div>
@@ -443,17 +289,14 @@
   </main>
 </div>
 
-<!-- 通用典藏弹窗 -->
 <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
   <div id="modal" class="modal"></div>
 </div>
-
-<!-- 鎏金庆典花瓣画布 -->
 <canvas id="confetti-canvas"></canvas>
 
-<script src="../../shared/audio-fx.js?v=1"></script>
-<script src="../../shared/profile-store.js?v=1"></script>
-<script src="../../shared/biomech-engine.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="../../shared/audio-fx.js?v=2"></script>
+<script src="../../shared/profile-store.js?v=2"></script>
+<script src="../../shared/biomech-engine.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
