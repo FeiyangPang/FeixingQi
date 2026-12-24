@@ -52,6 +52,20 @@
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+  const fx = () => window.TKFX || null;
+  function burstOnEl(el, color) {
+    const k = fx();
+    if (!k || typeof k.burst !== "function") return;
+    if (el && typeof el.getBoundingClientRect === "function") {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        k.burst(r.left + r.width / 2, r.top + r.height / 2, color);
+        return;
+      }
+    }
+    k.burst(window.innerWidth / 2, window.innerHeight / 2, color);
+  }
+
   function setShown(el, show) {
     if (!el) return;
     el.hidden = !show;
@@ -270,6 +284,7 @@
     bannerTimer: 0,
     toastTimer: 0,
     undoTimer: 0,
+    breachVisualTimer: 0,
   };
 
   function getCurrentRound() {
@@ -568,8 +583,15 @@
       }
 
       numEl.textContent = steps[i];
+      numEl.classList.toggle("is-go", i === 3);
+      numEl.classList.remove("is-pop");
+      void numEl.offsetWidth;
+      numEl.classList.add("is-pop");
       if (i < 3) AudioFX.tick();
-      else AudioFX.ding();
+      else {
+        AudioFX.ding();
+        burstOnEl(numEl, ["#93e4ff", "#b7a3ff", "#ffffff"]);
+      }
 
       const dur = i < 3 ? 750 : 420;
       const tStart = performance.now();
@@ -628,6 +650,12 @@
     setShown($("#mic-undo-bar"), false);
     setShown($("#mic-meter-wrap"), Boolean(config.micEnabled && state.micConnected));
 
+    const chronoCard = $("#master-chrono-card");
+    if (chronoCard) {
+      clearTimeout(state.breachVisualTimer);
+      chronoCard.classList.remove("is-breach", "is-urgent", "has-laughs");
+    }
+
     renderPlayTarget();
     renderPlayClock();
 
@@ -643,6 +671,18 @@
     $("#cur-posture").textContent = `姿势：${round.posture}`;
     const leftRot = Math.max(1, Math.ceil(ROTATE_INTERVAL_SEC - state.comboElapsedSec));
     $("#rotate-countdown").textContent = `${leftRot} 秒后换`;
+
+    const chronoCard = $("#master-chrono-card");
+    if (chronoCard) {
+      chronoCard.classList.toggle("is-urgent", state.remainingSec > 0 && state.remainingSec <= 10);
+      chronoCard.classList.toggle("has-laughs", state.laughs > 0);
+    }
+    const rotFill = $("#rotate-hud-fill");
+    if (rotFill) {
+      const rotRatio = Math.max(0, Math.min(1, (ROTATE_INTERVAL_SEC - state.comboElapsedSec) / ROTATE_INTERVAL_SEC));
+      rotFill.style.width = `${(rotRatio * 100).toFixed(1)}%`;
+      rotFill.classList.toggle("is-soon", ROTATE_INTERVAL_SEC - state.comboElapsedSec <= 5);
+    }
   }
 
   function renderPlayClock() {
@@ -659,6 +699,18 @@
 
     const leftRot = Math.max(1, Math.ceil(ROTATE_INTERVAL_SEC - state.comboElapsedSec));
     $("#rotate-countdown").textContent = `${leftRot} 秒后换`;
+
+    const chronoCard = $("#master-chrono-card");
+    if (chronoCard) {
+      chronoCard.classList.toggle("is-urgent", state.remainingSec > 0 && state.remainingSec <= 10);
+      chronoCard.classList.toggle("has-laughs", state.laughs > 0);
+    }
+    const rotFill = $("#rotate-hud-fill");
+    if (rotFill) {
+      const rotRatio = Math.max(0, Math.min(1, (ROTATE_INTERVAL_SEC - state.comboElapsedSec) / ROTATE_INTERVAL_SEC));
+      rotFill.style.width = `${(rotRatio * 100).toFixed(1)}%`;
+      rotFill.classList.toggle("is-soon", ROTATE_INTERVAL_SEC - state.comboElapsedSec <= 5);
+    }
   }
 
   function rotateCombo(showBanner = true) {
@@ -669,6 +721,14 @@
     round.tool = next.tool;
     state.comboElapsedSec = 0;
     renderPlayTarget();
+
+    const targetCard = $(".laugh-target-card");
+    if (targetCard) {
+      targetCard.classList.remove("is-swapped");
+      void targetCard.offsetWidth;
+      targetCard.classList.add("is-swapped");
+    }
+    burstOnEl(targetCard, ["#93e4ff", "#b7a3ff", "#ffffff"]);
 
     if (showBanner) {
       AudioFX.ding();
@@ -708,11 +768,25 @@
     else AudioFX.danger();
     haptic([40, 30, 60]);
 
-    // 计时区轻微抖动
+    // 计时区轻微抖动 + TKFX 玫瑰爆裂与闪屏
     const card = $("#phase-play");
     card.classList.remove("panel-shake");
     void card.offsetWidth;
     card.classList.add("panel-shake");
+
+    const k = fx();
+    if (k) {
+      k.flash("rgba(255, 95, 143, 0.42)", 460);
+      k.shake(card, 7);
+    }
+    burstOnEl(source === "manual" ? $("#btn-manual-breach") : $("#master-chrono-card"), ["#ff5f8f", "#ff9fd0", "#ffffff"]);
+
+    const chronoCard = $("#master-chrono-card");
+    if (chronoCard) {
+      chronoCard.classList.add("is-breach");
+      clearTimeout(state.breachVisualTimer);
+      state.breachVisualTimer = setTimeout(() => chronoCard.classList.remove("is-breach"), 1500);
+    }
 
     const toast = $("#laugh-toast");
     toast.textContent =
@@ -773,7 +847,7 @@
     if (fill) {
       const pct = Math.max(0, Math.min(100, ((state.smoothDb - 14) / 76) * 100));
       fill.style.width = `${pct.toFixed(1)}%`;
-      fill.style.background = state.smoothDb >= MIC_THRESHOLD_DB ? "#ef5979" : "var(--gold-300)";
+      fill.classList.toggle("is-hot", state.smoothDb >= MIC_THRESHOLD_DB);
     }
 
     if (state.smoothDb >= MIC_THRESHOLD_DB) {
@@ -839,6 +913,9 @@
     round.elapsedSec = Math.min(MAX_TOTAL_SEC, Math.round(state.elapsedSec));
 
     AudioFX.success();
+    const k = fx();
+    if (k) k.flash("rgba(147, 228, 255, 0.35)", 520);
+    burstOnEl($("#master-chrono-card"), ["#93e4ff", "#b7a3ff", "#ff9fd0", "#ffffff"]);
     const isDuelRound1 = config.gameMode === "turns" && state.roundIdx === 0;
     const nextRound = isDuelRound1 ? state.rounds[1] : null;
     const capNote = hitCap ? "<br>已经挠满 3 分钟了，这轮到此为止。" : "";
@@ -869,6 +946,11 @@
     AudioFX.fanfare();
     if (Biomech && typeof Biomech.launchConfetti === "function") {
       Biomech.launchConfetti();
+    }
+    const k = fx();
+    if (k) {
+      k.burst(window.innerWidth * 0.32, window.innerHeight * 0.36, ["#93e4ff", "#b7a3ff", "#ffffff"]);
+      k.burst(window.innerWidth * 0.68, window.innerHeight * 0.36, ["#ff9fd0", "#93e4ff", "#ffffff"]);
     }
 
     let title = "";
@@ -1106,6 +1188,8 @@
       round.part = combo.part;
       round.tool = combo.tool;
       renderPrepCard();
+      const box = $(".prep-info-box");
+      if (box) { box.classList.remove("is-swapped"); void box.offsetWidth; box.classList.add("is-swapped"); }
     });
 
     $("#btn-reroll-first-combo").addEventListener("click", () => {
@@ -1116,6 +1200,8 @@
       round.part = combo.part;
       round.tool = combo.tool;
       renderPrepCard();
+      const box = $(".prep-info-box");
+      if (box) { box.classList.remove("is-swapped"); void box.offsetWidth; box.classList.add("is-swapped"); }
     });
 
     $("#btn-prep-start").addEventListener("click", () => {

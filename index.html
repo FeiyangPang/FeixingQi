@@ -10,15 +10,40 @@
 <meta name="description" content="TK · 破冰 · 升温 · 双人趣味小游戏合集">
 <title>TK · 双人趣味小游戏合集</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f8ff'/%3E%3Cstop offset='.55' stop-color='%239fe6ff'/%3E%3Cstop offset='1' stop-color='%23b8a6ff'/%3E%3C/linearGradient%3E%3Crect width='64' height='64' rx='15' fill='%2305060a'/%3E%3Cg fill='url(%23g)' transform='translate(13.5 22) scale(1)'%3E%3Cpath d='M0 0H17V2.6H9.8V20H7.2V2.6H0Z'/%3E%3Cpath d='M21 0H23.6V20H21Z'/%3E%3Cpath d='M23.6 9.3L33.1 0H36.8L23.6 12.9Z'/%3E%3Cpath d='M27.5 9.3L37 20H33.5L25.8 11Z'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="lobby.css?v=3">
+<script>
+/* boot sequence: once per session, never under reduced motion or deep links */
+(function () {
+  try {
+    var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!rm && !location.hash && !sessionStorage.getItem("tk_boot_v1")) document.documentElement.classList.add("tk-boot");
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="lobby.css?v=4">
 </head>
 <body class="lobby">
 
 <!-- living background: canvas starfield + perspective floor (lobby.js), static aura + grain (css) -->
 <div class="bg-aura" aria-hidden="true"></div>
+<div class="bg-aurora" id="bg-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
 <canvas id="bg-field" class="bg-field" aria-hidden="true"></canvas>
+<div class="bg-beam" aria-hidden="true"><i></i></div>
 <div class="bg-grain" aria-hidden="true"></div>
 <div class="hud-frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+
+<!-- title screen boot (shown once per session; lobby.js runs it) -->
+<div id="boot" class="boot" aria-hidden="true">
+  <div class="boot-hud"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <span class="boot-scan"></span>
+  <div class="boot-core">
+    <span class="boot-halo"></span>
+    <span class="boot-mark"><span class="g1"></span><span class="g2"></span></span>
+    <span class="boot-line"></span>
+    <p class="boot-status"><span class="mono">SYS</span>系统就绪</p>
+    <p class="boot-cue">点击开始</p>
+    <span class="boot-bar"><i></i></span>
+  </div>
+</div>
 
 <div class="shell">
   <header class="topbar" data-in style="--d:0">
@@ -34,7 +59,7 @@
       <button id="btn-open-profile" class="settings-trigger" type="button" aria-haspopup="dialog">
         <span class="dot" aria-hidden="true"></span>
         <span class="k">玩家设置</span>
-        <span class="s" id="profile-summary">玩家1 · 玩家2 · 初识</span>
+        <span class="s" id="profile-summary"><span class="nm">玩家1</span><span class="x" aria-hidden="true"></span><span class="nm">玩家2</span><span class="rel">初识</span></span>
       </button>
     </div>
   </header>
@@ -42,7 +67,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <p class="eyebrow" data-in style="--d:1"><span class="beacon" aria-hidden="true"></span>Two-player party games</p>
     <h1 id="hero-title">
-      <span class="h1-a" data-in style="--d:2">破冰<i aria-hidden="true"> · </i><span class="sr-sep">，</span>升温</span>
+      <span class="h1-a" data-in style="--d:2" data-text="破冰 · 升温">破冰<i aria-hidden="true"> · </i><span class="sr-sep">，</span>升温</span>
       <span class="h1-b" data-in style="--d:3">双人趣味小游戏合集</span>
     </h1>
     <p class="sub" data-in style="--d:4">初次见面不尴尬，老朋友也有新花样。</p>
@@ -73,8 +98,12 @@
   <footer class="foot" data-in style="--d:12">
     <span class="foot-mark" aria-hidden="true"></span>
     <p><span>喊停就停，玩得开心最要紧。</span><span>名字和设置只存在这台设备上。</span></p>
+    <p class="foot-hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd><span>选择</span><i></i><kbd>Enter</kbd><span>开始</span></p>
   </footer>
 </div>
+
+<!-- launch transition into a game -->
+<div id="launch" class="launch" aria-hidden="true"><i class="streaks"></i><i class="core"></i><i class="veil"></i></div>
 
 <!-- ============ intro sheet: pick a game → read 3 lines → start ============ -->
 <div id="intro-sheet" class="sheet-wrap" aria-hidden="true">
@@ -191,6 +220,6 @@
 <script src="shared/audio-fx.js?v=2"></script>
 <script src="shared/profile-store.js?v=2"></script>
 <script src="games-manifest.js?v=3"></script>
-<script src="lobby.js?v=3"></script>
+<script src="lobby.js?v=4"></script>
 </body>
 </html>

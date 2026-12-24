@@ -357,67 +357,119 @@
     }
   }
 
-  /* ---------------- 刮箔涂层绘制与金粉粒子引擎 ---------------- */
+  /* ---------------- 全息铬银刮箔绘制与粒子引擎 ---------------- */
   function paintChampagneFoil(canvas, indexNum) {
     canvas.width = FOIL_RES;
     canvas.height = FOIL_RES;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.globalCompositeOperation = "source-over";
 
-    // 1. 多层香槟金属折光渐变
+    // 每格轻微折射相位偏移，整张卡呈现流动的金属全息光泽
+    const phase = (((indexNum - 1) % 3) * 0.07 + Math.floor((indexNum - 1) / 3) * 0.05) % 0.24;
+
+    // 1. 拉丝钛银铬金属底色渐变（完全不透明，确保刮擦擦除检测精准）
     const grad = ctx.createLinearGradient(0, 0, FOIL_RES, FOIL_RES);
-    grad.addColorStop(0.0, "#7f5b1f");
-    grad.addColorStop(0.22, "#cea555");
-    grad.addColorStop(0.42, "#f7e2a6");
-    grad.addColorStop(0.52, "#fff7dc");
-    grad.addColorStop(0.68, "#cfa453");
-    grad.addColorStop(0.86, "#8c6624");
-    grad.addColorStop(1.0, "#d8b469");
+    grad.addColorStop(0.0, "#1c2336");
+    grad.addColorStop(0.18 + phase * 0.3, "#495875");
+    grad.addColorStop(0.36 + phase * 0.3, "#b9d3e8");
+    grad.addColorStop(0.49 + phase * 0.25, "#eef8ff");
+    grad.addColorStop(0.64 + phase * 0.2, "#8ca3c7");
+    grad.addColorStop(0.84, "#313c57");
+    grad.addColorStop(1.0, "#6f86ab");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 2. 金属拉丝横纹
+    // 2. 斜向全息棱镜折光带（冰蓝 / 紫罗兰 / 霓粉）
+    const holo = ctx.createLinearGradient(FOIL_RES * 0.05, FOIL_RES * 0.95, FOIL_RES * 0.95, FOIL_RES * 0.05);
+    holo.addColorStop(0.0, "rgba(147, 228, 255, 0.22)");
+    holo.addColorStop(0.28 + phase * 0.4, "rgba(183, 163, 255, 0.28)");
+    holo.addColorStop(0.5 + phase * 0.35, "rgba(255, 255, 255, 0.36)");
+    holo.addColorStop(0.68 + phase * 0.25, "rgba(255, 159, 208, 0.24)");
+    holo.addColorStop(1.0, "rgba(147, 228, 255, 0.28)");
+    ctx.fillStyle = holo;
+    ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
+
+    // 3. 金属拉丝横纹 + 微光折射纹
     for (let y = 0; y < FOIL_RES; y += 2) {
       ctx.fillStyle =
         y % 4 === 0
-          ? "rgba(255, 250, 232, 0.085)"
-          : "rgba(58, 36, 8, 0.095)";
+          ? "rgba(232, 247, 255, 0.095)"
+          : "rgba(9, 13, 26, 0.135)";
       ctx.fillRect(0, y, FOIL_RES, 1);
     }
 
-    // 3. 斜向高光扫带
-    const sheen = ctx.createLinearGradient(0, FOIL_RES * 0.15, FOIL_RES, FOIL_RES * 0.85);
-    sheen.addColorStop(0.35, "rgba(255, 255, 255, 0)");
-    sheen.addColorStop(0.5, "rgba(255, 252, 240, 0.24)");
-    sheen.addColorStop(0.65, "rgba(255, 255, 255, 0)");
+    // 4. 对角高光扫带
+    const sheen = ctx.createLinearGradient(0, FOIL_RES * 0.12, FOIL_RES, FOIL_RES * 0.88);
+    sheen.addColorStop(0.32, "rgba(255, 255, 255, 0)");
+    sheen.addColorStop(0.46, "rgba(147, 228, 255, 0.2)");
+    sheen.addColorStop(0.52, "rgba(255, 255, 255, 0.34)");
+    sheen.addColorStop(0.58, "rgba(183, 163, 255, 0.18)");
+    sheen.addColorStop(0.7, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 4. 压印内边框与序号
-    ctx.strokeStyle = "rgba(86, 56, 14, 0.36)";
+    // 5. 蚀刻内边框与四角 HUD 准星折角
+    ctx.strokeStyle = "rgba(10, 15, 30, 0.44)";
     ctx.lineWidth = 2;
-    ctx.strokeRect(11, 11, FOIL_RES - 22, FOIL_RES - 22);
+    ctx.strokeRect(10, 10, FOIL_RES - 20, FOIL_RES - 20);
 
-    ctx.strokeStyle = "rgba(255, 250, 234, 0.42)";
+    ctx.strokeStyle = "rgba(218, 245, 255, 0.46)";
     ctx.lineWidth = 1;
-    ctx.strokeRect(13, 13, FOIL_RES - 26, FOIL_RES - 26);
+    ctx.strokeRect(12, 12, FOIL_RES - 24, FOIL_RES - 24);
 
+    const m = 16;
+    const arm = 12;
+    ctx.strokeStyle = "rgba(235, 248, 255, 0.72)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
+    ctx.moveTo(FOIL_RES - m - arm, m); ctx.lineTo(FOIL_RES - m, m); ctx.lineTo(FOIL_RES - m, m + arm);
+    ctx.moveTo(m, FOIL_RES - m - arm); ctx.lineTo(m, FOIL_RES - m); ctx.lineTo(m + arm, FOIL_RES - m);
+    ctx.moveTo(FOIL_RES - m - arm, FOIL_RES - m); ctx.lineTo(FOIL_RES - m, FOIL_RES - m); ctx.lineTo(FOIL_RES - m, FOIL_RES - m - arm);
+    ctx.stroke();
+
+    // 6. 中心精密菱形徽记与等宽坐标编号
     const cx = FOIL_RES / 2;
     const cy = FOIL_RES / 2;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = "rgba(84, 54, 12, 0.35)";
-    ctx.lineWidth = 1.8;
+
+    // 外圈柔光菱形
+    ctx.strokeStyle = "rgba(147, 228, 255, 0.42)";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(0, -28);
-    ctx.lineTo(28, 0);
-    ctx.lineTo(0, 28);
-    ctx.lineTo(-28, 0);
+    ctx.moveTo(0, -34);
+    ctx.lineTo(34, 0);
+    ctx.lineTo(0, 34);
+    ctx.lineTo(-34, 0);
     ctx.closePath();
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(78, 50, 12, 0.38)";
-    ctx.font = "600 18px 'Cormorant Garamond', Georgia, serif";
+    // 内圈蚀刻深底 + 冰蓝铬白描边菱形
+    ctx.fillStyle = "rgba(7, 11, 22, 0.62)";
+    ctx.strokeStyle = "rgba(180, 238, 255, 0.88)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(25, 0);
+    ctx.lineTo(0, 25);
+    ctx.lineTo(-25, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 四向极细刻度线
+    ctx.strokeStyle = "rgba(183, 163, 255, 0.75)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -40); ctx.lineTo(0, -35);
+    ctx.moveTo(0, 35); ctx.lineTo(0, 40);
+    ctx.moveTo(-40, 0); ctx.lineTo(-35, 0);
+    ctx.moveTo(35, 0); ctx.lineTo(40, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4fbff";
+    ctx.font = "700 17px 'SF Mono', ui-monospace, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(indexNum).padStart(2, "0"), 0, 1);
@@ -463,6 +515,7 @@
   }
 
   function spawnGoldSparks(clientX, clientY, count = 5, palette = "gold") {
+    if (window.TKFX && typeof window.TKFX.reduced === "function" && window.TKFX.reduced()) return;
     const plaque = $("#sc-card-plaque");
     const spCanvas = $("#spark-canvas");
     if (!plaque || !spCanvas) return;
@@ -477,8 +530,12 @@
     const ly = clientY - rect.top;
     const colors =
       palette === "ruby"
-        ? ["#ff8aa3", "#ffbe78", "#ff5c7c", "#fff0d2"]
-        : ["#fff6d6", "#f5d380", "#d4af6a", "#ffe7a8"];
+        ? ["#ff9fd0", "#ff5f8f", "#ffd6eb", "#b7a3ff"]
+        : palette === "violet"
+          ? ["#b7a3ff", "#dcd2ff", "#93e4ff", "#ffffff"]
+          : palette === "shield"
+            ? ["#9ff0d6", "#93e4ff", "#e6fff7", "#ffffff"]
+            : ["#ffffff", "#93e4ff", "#c9f3ff", "#b7a3ff", "#ff9fd0"];
 
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -771,9 +828,28 @@
     cell.el.classList.add("revealed");
 
     const rect = cell.el.getBoundingClientRect();
-    const cx = clientX || rect.left + rect.width / 2;
-    const cy = clientY || rect.top + rect.height / 2;
-    spawnGoldSparks(cx, cy, 20, cell.type === "tickle" ? "ruby" : "gold");
+    const cellCx = rect.left + rect.width / 2;
+    const cellCy = rect.top + rect.height / 2;
+    const cx = clientX || cellCx;
+    const cy = clientY || cellCy;
+    const sparkPalette =
+      cell.type === "tickle" ? "ruby" : cell.type === "truth" ? "violet" : cell.type === "pass" ? "shield" : "gold";
+    spawnGoldSparks(cx, cy, cell.type === "blank" ? 12 : 24, sparkPalette);
+
+    if (window.TKFX) {
+      if (cell.type === "crown") {
+        window.TKFX.burst(cellCx, cellCy, ["#93e4ff", "#ffffff", "#b7a3ff", "#c9f3ff"]);
+        window.TKFX.flash("rgba(147,228,255,0.34)", 340);
+      } else if (cell.type === "pass") {
+        window.TKFX.burst(cellCx, cellCy, ["#9ff0d6", "#93e4ff", "#ffffff"]);
+      } else if (cell.type === "tickle") {
+        window.TKFX.flash("rgba(255,95,143,0.46)", 440);
+        window.TKFX.shake($("#sc-card-plaque"), 8);
+        window.TKFX.burst(cellCx, cellCy, ["#ff9fd0", "#ff5f8f", "#ffffff"]);
+      } else if (cell.type === "truth") {
+        window.TKFX.burst(cellCx, cellCy, ["#b7a3ff", "#dcd2ff", "#93e4ff", "#ffffff"]);
+      }
+    }
 
     try {
       const outcome = await resolveSealEffect(cell, curState);
@@ -1081,11 +1157,18 @@
 
   /* ---------------- HUD 渲染 ---------------- */
   function renderPlayerRowHTML(player, isActive) {
-    const crownsStr = "♛".repeat(player.crowns) + "♡".repeat(Math.max(0, 3 - player.crowns));
-    const passText = player.passes > 0 ? ` · 免罚卡 ${player.passes}` : "";
+    let pipsHTML = "";
+    for (let i = 0; i < 3; i++) {
+      pipsHTML += i < player.crowns
+        ? `<span class="crown-pip is-lit">♛</span>`
+        : `<span class="crown-pip">♡</span>`;
+    }
+    const passHTML = player.passes > 0
+      ? `<span class="crown-pass"> · 免罚卡 ${player.passes}</span>`
+      : "";
     return (
-      `<span class="crown-track player-pill${isActive ? " is-active" : ""}">` +
-      `<strong class="crown-text">${esc(player.name)} ${crownsStr}${passText}</strong>` +
+      `<span class="crown-track player-pill${isActive ? " is-active active-turn" : ""}">` +
+      `<strong class="crown-text"><span class="crown-name">${esc(player.name)}</span> <span class="crown-pips">${pipsHTML}</span>${passHTML}</strong>` +
       `</span>`
     );
   }
@@ -1093,6 +1176,7 @@
   function updateHUD() {
     if (!state) return;
     const hud = $("#sc-players-hud");
+    hud.classList.toggle("solo-hud", state.mode === "solo");
     if (state.mode === "turns") {
       hud.innerHTML =
         renderPlayerRowHTML(state.players[0], state.turnIdx === 0) +

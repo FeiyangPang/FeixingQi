@@ -125,13 +125,13 @@
 
   /* ---------------- 矢量图标 ---------------- */
   const ICONS = {
-    treasure: `<svg viewBox="0 0 32 32" fill="none"><polygon points="16,5 27,13 16,27 5,13" fill="rgba(237,212,155,0.22)" stroke="#f2d48f" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 13H27M16 5L12 13L16 27L20 13L16 5Z" stroke="#fff2cf" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
-    tickle: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="rgba(210,90,95,0.3)" stroke="#f39ca0" stroke-width="1.3"/></svg>`,
-    truth: `<svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5C7 6.8 8.3 5.5 10 5.5H22C23.7 5.5 25 6.8 25 8.5V18.5C25 20.2 23.7 21.5 22 21.5H14L9 26V21.5H10C8.3 21.5 7 20.2 7 18.5V8.5Z" fill="rgba(226,164,71,0.22)" stroke="#f2c97d" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 11.5C14 10.3 14.9 9.5 16 9.5C17.1 9.5 18 10.3 18 11.3C18 12.4 16.8 12.8 16.2 13.5C16 13.8 16 14.2 16 14.7" stroke="#fff2cf" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="17.5" r="1.1" fill="#fff2cf"/></svg>`,
-    hintHot: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(232,88,62,0.26)" stroke="#ff7a59" stroke-width="1.7"/><circle cx="16" cy="16" r="4.2" fill="#ff9676"/></svg>`,
-    hintWarm: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(236,154,66,0.22)" stroke="#f5ad58" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="16" cy="16" r="3.6" fill="#ffca80"/></svg>`,
-    hintCool: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(104,174,238,0.18)" stroke="#7cc0f8" stroke-width="1.4"/><path d="M16 9V23M9 16H23" stroke="#aad7ff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    hintCold: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(54,102,188,0.24)" stroke="#5b8ce0" stroke-width="1.4"/><path d="M16 8.5V23.5M8.5 16H23.5M11 11L21 21M21 11L11 21" stroke="#8cb6f8" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    treasure: `<svg viewBox="0 0 32 32" fill="none"><polygon points="16,4.5 27,13 16,27.5 5,13" fill="rgba(147,228,255,0.22)" stroke="#93e4ff" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 13H27M16 4.5L11.5 13L16 27.5L20.5 13L16 4.5Z" stroke="#eef9ff" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+    tickle: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="rgba(255,95,143,0.28)" stroke="#ff9fd0" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    truth: `<svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5C7 6.8 8.3 5.5 10 5.5H22C23.7 5.5 25 6.8 25 8.5V18.5C25 20.2 23.7 21.5 22 21.5H14L9 26V21.5H10C8.3 21.5 7 20.2 7 18.5V8.5Z" fill="rgba(183,163,255,0.22)" stroke="#b7a3ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 11.5C14 10.3 14.9 9.5 16 9.5C17.1 9.5 18 10.3 18 11.3C18 12.4 16.8 12.8 16.2 13.5C16 13.8 16 14.2 16 14.7" stroke="#f2edff" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="17.5" r="1.15" fill="#f2edff"/></svg>`,
+    hintHot: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" fill="rgba(255,95,143,0.22)" stroke="#ff5f8f" stroke-width="1.6"/><circle cx="16" cy="16" r="5.5" stroke="#ff9fd0" stroke-width="1.2" stroke-opacity="0.85"/><circle cx="16" cy="16" r="2.4" fill="#ffe4f0"/></svg>`,
+    hintWarm: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(183,163,255,0.2)" stroke="#b7a3ff" stroke-width="1.5" stroke-dasharray="3.2 2.2"/><circle cx="16" cy="16" r="3.6" fill="#dfd5ff"/></svg>`,
+    hintCool: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(94,234,212,0.16)" stroke="#5eead4" stroke-width="1.4"/><path d="M16 9V23M9 16H23" stroke="#93e4ff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    hintCold: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(96,165,250,0.2)" stroke="#60a5fa" stroke-width="1.4"/><path d="M16 8.5V23.5M8.5 16H23.5M11 11L21 21M21 11L11 21" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round"/></svg>`,
   };
 
   /* ---------------- 配置与对局状态 ---------------- */
@@ -154,9 +154,19 @@
     roundIdx: 0,         // 0 或 1
     rounds: [],          // [{ trapperRole, seekerRole, trapperName, seekerName, board, steps, trapsHit }]
     selectedTrapCoord: null,
+    lastOpenedCoord: null,
     curtainNext: null,
     usedQuestionIds: new Set(),
   };
+
+  function getHuntCellPoint(r, c) {
+    const el = $(`#hunt-grid .casket[data-r="${r}"][data-c="${c}"]`);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
 
   const rand = (n) => Math.floor(Math.random() * n);
   const pick = (arr) => arr[rand(arr.length)];
@@ -709,6 +719,7 @@
     const round = getCurrentRound();
     if (!round) return;
 
+    state.lastOpenedCoord = null;
     setShown($("#privacy-curtain"), false);
     setShown($("#phase-placement"), false);
     setShown($("#phase-hunt"), true);
@@ -763,7 +774,11 @@
             `<span class="casket-coord">${cell.coord}</span>` +
             `</button>`;
         } else {
-          let cls = "casket opened";
+          const isJust =
+            state.lastOpenedCoord &&
+            state.lastOpenedCoord.r === r &&
+            state.lastOpenedCoord.c === c;
+          let cls = "casket opened" + (isJust ? " just-opened" : "");
           let ico = "";
           let lbl = "";
 
@@ -830,8 +845,10 @@
 
     AudioFX.ensure();
     const sid = state.sessionId;
+    const fxPt = getHuntCellPoint(r, c);
     state.busy = true;
     cell.opened = true;
+    state.lastOpenedCoord = { r, c };
     round.steps++;
 
     if (cell.type === "treasure") {
@@ -839,6 +856,10 @@
       haptic([30, 25, 60]);
       renderHuntHUD();
       renderHuntGrid(false);
+      if (window.TKFX) {
+        window.TKFX.burst(fxPt.x, fxPt.y, ["#93e4ff", "#ffffff", "#b7a3ff", "#c9f3ff"]);
+        window.TKFX.flash("rgba(147, 228, 255, 0.52)", 520);
+      }
       setHuntStatus(`找到了！${round.seekerName} 在 ${cell.coord} 找到了宝藏！`);
 
       const isDuelRound1 = config.gameMode === "turns" && state.roundIdx === 0;
@@ -895,6 +916,11 @@
       haptic([45, 30, 70]);
       renderHuntHUD();
       renderHuntGrid(false);
+      if (window.TKFX) {
+        window.TKFX.burst(fxPt.x, fxPt.y, ["#ff5f8f", "#ff9fd0", "#b7a3ff", "#ffffff"]);
+        window.TKFX.flash("rgba(255, 95, 143, 0.48)", 440);
+        window.TKFX.shake($("#hunt-grid")?.closest(".hunt-frame") || $("#phase-hunt"), 8);
+      }
       setHuntStatus(`踩到 ${cell.coord} 的陷阱了！`);
 
       await handleTrapTrigger(round, cell, sid);
@@ -909,6 +935,9 @@
     haptic(12);
     renderHuntHUD();
     renderHuntGrid(false);
+    if (hint.word === "烫" && window.TKFX) {
+      window.TKFX.flash("rgba(255, 95, 143, 0.2)", 260);
+    }
     setHuntStatus(hint.msg);
     state.busy = false;
   }

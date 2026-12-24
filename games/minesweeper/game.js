@@ -86,6 +86,14 @@
   const Audio = () => (LP().AudioFX || {});
   const Store = () => (LP().ProfileStore || {});
   const Bio = () => (LP().Biomech || {});
+  const FX = () => window.TKFX || {};
+
+  function cellCenter(cell) {
+    if (!cell || !cell.el) return null;
+    const rect = cell.el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return null;
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
 
   function playSfx(method, fallback = "tick") {
     const a = Audio();
@@ -638,6 +646,10 @@
     $("#mob-safe-stat").textContent = `已翻开 ${state.revealedSafe}/${state.totalSafe}`;
 
     const strip = $("#debuff-strip");
+    const boardFrame = $("#board-frame");
+    if (boardFrame) {
+      boardFrame.classList.toggle("is-massager-active", Boolean(state.massagerActive));
+    }
     if (state.massagerActive) {
       const whoPrefix = isTurns ? `（${esc(state.players[state.massagerTargetIdx])}）` : "";
       strip.innerHTML =
@@ -743,6 +755,9 @@
     playSfx("tick");
     vibrate(14);
     renderCell(cell);
+    if (cell.flagged && cell.el) {
+      cell.el.classList.add("flag");
+    }
     updateHUD();
     setToast(cell.flagged ? "插好旗了" : "拔掉旗了");
   }
@@ -785,6 +800,7 @@
     try {
       let hitMine = null;
       let safeOpenedBatch = 0;
+      let oasisOrigin = null;
 
       for (const startCell of targetCells) {
         if (startCell.revealed || startCell.flagged) continue;
@@ -800,6 +816,8 @@
           break;
         }
 
+        if (!oasisOrigin) oasisOrigin = startCell;
+
         // BFS 展开空白区（只翻安全格）
         const queue = [startCell];
         const visited = new Set([`${startCell.r},${startCell.c}`]);
@@ -813,6 +831,11 @@
           safeOpenedBatch++;
           didAction = true;
           renderCell(cur);
+          if (cur.el) {
+            const dist = Math.hypot(cur.r - startCell.r, cur.c - startCell.c);
+            cur.el.style.setProperty("--rev-delay", `${Math.min(130, Math.round(dist * 18))}ms`);
+            cur.el.classList.add("reveal");
+          }
 
           if (cur.adjMines === 0) {
             for (const nb of neighbors(cur.r, cur.c)) {
@@ -827,6 +850,12 @@
       }
 
       if (safeOpenedBatch > 0) {
+        if (safeOpenedBatch >= 5 && oasisOrigin) {
+          const pt = cellCenter(oasisOrigin);
+          if (pt && typeof FX().burst === "function") {
+            FX().burst(pt.x, pt.y, ["#93e4ff", "#c9f3ff", "#b7a3ff"]);
+          }
+        }
         playSfx(safeOpenedBatch >= 4 ? "ding" : "step");
         await onSafeTilesCleared(safeOpenedBatch);
       }
@@ -912,7 +941,25 @@
     const masterName = curState.players[otherIdx];
 
     renderCell(cell);
+    if (cell.el) cell.el.classList.add("just-hit");
     triggerBlastFlash();
+    const hitPt = cellCenter(cell);
+    const fx = FX();
+    if (hitPt && typeof fx.burst === "function") {
+      fx.burst(
+        hitPt.x,
+        hitPt.y,
+        cell.mineType === "massager"
+          ? ["#ff9fd0", "#b7a3ff", "#ff5f8f", "#ffffff"]
+          : ["#ff5f8f", "#ff9fd0", "#ffffff"]
+      );
+    }
+    if (typeof fx.shake === "function") {
+      fx.shake($("#board-frame"), cell.mineType === "massager" ? 9 : 7);
+    }
+    if (typeof fx.flash === "function") {
+      fx.flash("rgba(255, 95, 143, 0.42)", 420);
+    }
     playSfx("danger");
     vibrate([55, 40, 85]);
     updateHUD();
@@ -1007,6 +1054,20 @@
     }
 
     playSfx("fanfare", "success");
+    const fx = FX();
+    const frameEl = $("#board-frame");
+    const fRect = frameEl ? frameEl.getBoundingClientRect() : null;
+    const cx = fRect && fRect.width ? fRect.left + fRect.width / 2 : window.innerWidth / 2;
+    const cy = fRect && fRect.height ? fRect.top + fRect.height / 2 : window.innerHeight / 2;
+    if (typeof fx.flash === "function") {
+      fx.flash("rgba(147, 228, 255, 0.36)", 520);
+    }
+    if (typeof fx.burst === "function") {
+      const palette = ["#93e4ff", "#b7a3ff", "#ff9fd0", "#ffffff"];
+      fx.burst(cx, cy, palette);
+      setTimeout(() => fx.burst(cx - 110, cy - 60, palette), 180);
+      setTimeout(() => fx.burst(cx + 110, cy - 50, palette), 340);
+    }
     const B = Bio();
     if (B.showVictory) {
       B.showVictory({
@@ -1062,6 +1123,11 @@
     revBtn.setAttribute("aria-pressed", mode === "reveal" ? "true" : "false");
     flgBtn.classList.toggle("active", mode === "flag");
     flgBtn.setAttribute("aria-pressed", mode === "flag" ? "true" : "false");
+    const boardFrame = $("#board-frame");
+    if (boardFrame) {
+      boardFrame.classList.toggle("mode-reveal", mode === "reveal");
+      boardFrame.classList.toggle("mode-flag", mode === "flag");
+    }
   }
 
   async function showQuickHelpModal() {
