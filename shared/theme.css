@@ -61,9 +61,9 @@
   --bg-3: #10131d;
   --bg-4: #161a28;
   --ink: #eef2f8;
-  --ink-2: rgba(226, 233, 245, 0.76);
-  --ink-3: rgba(222, 230, 242, 0.54);
-  --ink-4: rgba(222, 230, 242, 0.3);
+  --ink-2: rgba(230, 237, 248, 0.82);
+  --ink-3: rgba(216, 228, 246, 0.66);
+  --ink-4: rgba(204, 218, 242, 0.48);
   --ice: #93e4ff;
   --ice-rgb: 147, 228, 255;
   --ice-hi: #c9f3ff;
@@ -121,7 +121,7 @@
   --r-2: 10px;
   --r-3: 16px;
   --r-pill: 999px;
-  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-snap: cubic-bezier(0.3, 1.4, 0.5, 1);
   --shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95);
@@ -237,7 +237,7 @@ body.tier-ambient-2 {
   background-attachment: fixed;
 }
 
-/* film: scanlines + grain + vignette, above the fx canvas, below content */
+/* film: clean vignette + subtle scanlines (no muddy feTurbulence grain) */
 body::after {
   content: "";
   position: fixed;
@@ -245,15 +245,15 @@ body::after {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
-    var(--scan),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: auto, auto, 180px;
+    radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.52) 100%),
+    var(--scan);
 }
 
-::selection { background: rgba(147, 228, 255, 0.3); color: #fff; }
-:focus-visible { outline: 1.5px solid rgba(147, 228, 255, 0.9); outline-offset: 3px; }
-a { color: inherit; }
+::selection { background: rgba(147, 228, 255, 0.32); color: #fff; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+a { color: inherit; text-underline-offset: 0.22em; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 img, svg { max-width: 100%; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -640,27 +640,15 @@ img, svg { max-width: 100%; }
 .hero-masthead {
   position: relative;
   text-align: center;
-  padding: 56px 0 44px;
-}
-.hero-masthead::before {
-  content: "TK · PARTY PROTOCOL";
-  display: block;
-  margin-bottom: 14px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
-  color: var(--ice);
-  opacity: 0.85;
-  text-shadow: 0 0 12px rgba(147, 228, 255, 0.6);
+  padding: 40px 0 36px;
 }
 .hero-masthead::after {
   content: "";
   display: block;
-  width: min(280px, 60%);
+  width: min(260px, 56%);
   height: 1px;
-  margin: 26px auto 0;
-  background: linear-gradient(90deg, transparent, rgba(147, 228, 255, 0.6), rgba(183, 163, 255, 0.6), transparent);
+  margin: 22px auto 0;
+  background: linear-gradient(90deg, transparent, rgba(147, 228, 255, 0.55), rgba(183, 163, 255, 0.55), transparent);
 }
 .hero-crest { display: none; }
 .hero-eyebrow {
@@ -2070,18 +2058,19 @@ body.shake { animation: bodyShake 0.42s ease; }
   animation: tkHoloOn 0.34s var(--ease) both;
 }
 .pause-card::before {
-  content: "SYSTEM PAUSED";
+  content: "暂停中";
   display: block;
   margin-bottom: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.4em;
-  text-indent: 0.4em;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
   color: var(--ice);
-  text-shadow: 0 0 10px rgba(147, 228, 255, 0.7);
-  animation: tkBlink 1.6s steps(2, jump-none) infinite;
+  text-shadow: 0 0 10px rgba(147, 228, 255, 0.55);
+  animation: tkBlink 1.8s ease-in-out infinite;
 }
-.pause-card.is-confirm::before { content: "CONFIRM END"; color: var(--rose); text-shadow: 0 0 10px rgba(255, 95, 143, 0.7); }
+.pause-card.is-confirm::before { content: "确认结束"; color: var(--rose); text-shadow: 0 0 10px rgba(255, 95, 143, 0.6); }
 @keyframes tkBlink { 50% { opacity: 0.35; } }
 .pause-card::after {
   content: "";

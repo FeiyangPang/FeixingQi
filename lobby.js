@@ -626,6 +626,7 @@
   function openIntro(slug) {
     var g = GAMES.filter(function (x) { return x.slug === slug; })[0];
     if (!g) return;
+    $("#intro-sheet").setAttribute("data-slug", g.slug);
     $("#intro-art").innerHTML = window.renderLaPlumeGameArt ? window.renderLaPlumeGameArt(g, "i") : g.art;
     $("#intro-num").textContent = g.n;
     $("#intro-title").textContent = g.title;
