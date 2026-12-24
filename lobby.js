@@ -1,6 +1,7 @@
 "use strict";
 /* ==========================================================================
- *  金羽 lobby — game list, intro sheet, shared player settings.
+ *  TK lobby — game list, intro sheet, shared player settings,
+ *  living background (canvas starfield + perspective floor) and card tilt.
  *  Depends on: shared/profile-store.js (LaPlume.ProfileStore),
  *              shared/audio-fx.js (optional), games-manifest.js
  * ========================================================================== */
@@ -26,7 +27,7 @@
     { name: "手指", cruelty: 1 }, { name: "羽毛", cruelty: 1 }, { name: "毛刷", cruelty: 2 },
     { name: "气垫梳", cruelty: 3 }, { name: "撸猫手套", cruelty: 3 }, { name: "电动牙刷", cruelty: 3 },
   ];
-  var ARROW = '<svg viewBox="0 0 28 12" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M0 6h26M21 1l5 5-5 5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/></svg>';
   var X_ICON = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg>';
 
   function esc(s) {
@@ -115,15 +116,17 @@
   function renderList() {
     var list = $("#games-list");
     if (!list) return;
+    var total = ("0" + GAMES.length).slice(-2);
     list.innerHTML = GAMES.map(function (g, i) {
-      return '<li class="row-g" data-in style="--d:' + (i + 6) + '">' +
-        '<a href="' + esc(g.path) + '" data-slug="' + esc(g.slug) + '" aria-label="' + esc(g.title + "：" + g.line) + '">' +
-          '<span class="num" aria-hidden="true">' + esc(g.n) + "</span>" +
-          '<div class="t"><h3>' + esc(g.title) + '</h3><p class="line">' + esc(g.line) + '</p><p class="meta">' + esc(g.meta) + "</p></div>" +
-          '<div class="thumb">' + (window.renderLaPlumeGameArt ? window.renderLaPlumeGameArt(g, "l") : g.art) + "</div>" +
-          '<span class="go" aria-hidden="true">' + ARROW + "</span>" +
+      return '<li class="card' + (i === 0 ? " is-wide" : "") + '" data-in style="--d:' + (i + 7) + '">' +
+        '<a class="card-a" href="' + esc(g.path) + '" data-slug="' + esc(g.slug) + '" aria-label="' + esc(g.title + "：" + g.line) + '">' +
+          '<span class="card-glow" aria-hidden="true"></span><span class="card-edge" aria-hidden="true"></span>' +
+          '<div class="card-hud" aria-hidden="true"><span class="num">' + esc(g.n) + "<em> / " + total + '</em></span><span class="bar"></span><span class="meta">' + esc(g.meta) + "</span></div>" +
+          '<div class="card-art" aria-hidden="true">' + (window.renderLaPlumeGameArt ? window.renderLaPlumeGameArt(g, "l") : g.art) + "</div>" +
+          '<div class="card-t"><h3>' + esc(g.title) + '</h3><p class="line">' + esc(g.line) + '</p><span class="card-go" aria-hidden="true">' + ARROW + "</span></div>" +
         "</a></li>";
     }).join("");
+    bindTilt(list);
     $$("a[data-slug]", list).forEach(function (a) {
       a.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
@@ -133,9 +136,164 @@
     });
   }
 
+  /* ---------------- motion helpers ---------------- */
+  var mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var mqFine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
+
+  /* card tilt + cursor light (desktop pointers only) */
+  function bindTilt(root) {
+    $$(".card-a", root).forEach(function (a) {
+      var raf = 0, ev = null;
+      function apply() {
+        raf = 0;
+        if (!ev) return;
+        var r = a.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+        a.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        a.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        if (!mqReduce.matches) {
+          var k = a.parentNode.classList.contains("is-wide") ? 3.2 : 5;
+          a.style.setProperty("--rx", ((0.5 - y) * k).toFixed(2) + "deg");
+          a.style.setProperty("--ry", ((x - 0.5) * k * 1.2).toFixed(2) + "deg");
+        }
+      }
+      a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && mqFine.matches) a.classList.add("is-tilting"); });
+      a.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse" || !mqFine.matches) return;
+        ev = e;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+      a.addEventListener("pointerleave", function () {
+        ev = null;
+        a.classList.remove("is-tilting");
+        a.style.setProperty("--rx", "0deg");
+        a.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  /* living background: drifting starfield above a perspective floor grid.
+     ~200 dots + ~40 lines per frame at <=30fps, capped DPR, paused when hidden
+     or while a sheet is open; a single still frame under reduced motion. */
+  var Field = (function () {
+    var cv = null, ctx = null, W = 0, H = 0, DPR = 1, stars = [], running = false, paused = false;
+    var last = 0, t0 = 0, raf = 0, px = 0, py = 0, tx = 0, ty = 0;
+    var FRAME = 1000 / 30;
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function seed() {
+      var n = Math.round(Math.min(220, Math.max(70, (W * H) / 8000)));
+      stars = [];
+      for (var i = 0; i < n; i++) {
+        var z = Math.pow(Math.random(), 1.6);
+        stars.push({ x: Math.random(), y: Math.random() * 0.78, z: z, r: 0.35 + z * 1.05, ph: rand(0, 6.28), sp: rand(0.4, 1.2), hue: Math.random() < 0.18 ? 1 : 0 });
+      }
+    }
+    function resize() {
+      if (!cv) return;
+      DPR = Math.min(window.devicePixelRatio || 1, W > 900 ? 1.5 : 1.25);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      seed();
+      draw(performance.now());
+    }
+    function draw(now) {
+      var t = (now - t0) / 1000;
+      px += (tx - px) * 0.06; py += (ty - py) * 0.06;
+      ctx.clearRect(0, 0, W, H);
+      var mobile = W < 680;
+      var hz = H * (mobile ? 0.7 : 0.64) + py * 10;
+      var fade = Math.max(0.35, 1 - (window.scrollY || 0) / (H * 1.2));
+
+      /* stars */
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var x = ((s.x - t * 0.0016 * (0.3 + s.z)) % 1 + 1) % 1 * W + px * 26 * s.z;
+        var y = s.y * H + py * 16 * s.z;
+        if (y > hz - 2) continue;
+        var a = (0.25 + 0.55 * s.z) * (0.65 + 0.35 * Math.sin(t * s.sp + s.ph)) * Math.min(1, (hz - y) / 80);
+        ctx.fillStyle = s.hue ? "rgba(190,175,255," + a.toFixed(3) + ")" : "rgba(210,236,255," + a.toFixed(3) + ")";
+        ctx.fillRect(x, y, s.r, s.r);
+      }
+
+      /* horizon hairline */
+      var hg = ctx.createLinearGradient(0, 0, W, 0);
+      hg.addColorStop(0, "rgba(147,228,255,0)");
+      hg.addColorStop(0.3, "rgba(147,228,255," + (0.22 * fade).toFixed(3) + ")");
+      hg.addColorStop(0.5, "rgba(200,190,255," + (0.34 * fade).toFixed(3) + ")");
+      hg.addColorStop(0.7, "rgba(147,228,255," + (0.22 * fade).toFixed(3) + ")");
+      hg.addColorStop(1, "rgba(147,228,255,0)");
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, hz, W, 1);
+
+      /* floor grid */
+      var vx = W / 2 - px * 60, floorH = H - hz;
+      var g = ctx.createLinearGradient(0, hz, 0, H);
+      g.addColorStop(0, "rgba(170,215,255,0)");
+      g.addColorStop(0.35, "rgba(170,215,255," + (0.09 * fade).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(170,215,255," + (0.2 * fade).toFixed(3) + ")");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      var cols = mobile ? 9 : 14, spread = W * (mobile ? 2.4 : 1.7);
+      for (var c = -cols; c <= cols; c++) {
+        var xb = vx + (c / cols) * spread;
+        ctx.moveTo(vx + (xb - vx) * 0.02, hz + 1);
+        ctx.lineTo(xb, H);
+      }
+      var rows = mobile ? 10 : 14, ph = (t * 0.06) % 1;
+      for (var r = 0; r < rows; r++) {
+        var d = (r + ph) / rows;
+        var yy = hz + floorH * Math.pow(d, 2.4);
+        ctx.moveTo(0, Math.round(yy) + 0.5);
+        ctx.lineTo(W, Math.round(yy) + 0.5);
+      }
+      ctx.stroke();
+    }
+    function loop(now) {
+      raf = 0;
+      if (!running || paused) return;
+      raf = requestAnimationFrame(loop);
+      if (now - last < FRAME) return;
+      last = now;
+      draw(now);
+    }
+    function start() {
+      if (running || mqReduce.matches) return;
+      running = true;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function init() {
+      cv = $("#bg-field");
+      if (!cv || !cv.getContext) return;
+      ctx = cv.getContext("2d", { alpha: true });
+      if (!ctx) return;
+      t0 = performance.now();
+      resize();
+      var rt = 0;
+      window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+      window.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        tx = (e.clientX / W) * 2 - 1; ty = (e.clientY / H) * 2 - 1;
+      }, { passive: true });
+      window.addEventListener("scroll", function () { if (!running) draw(performance.now()); }, { passive: true });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+      var onMq = function () { if (mqReduce.matches) { stop(); draw(performance.now()); } else start(); };
+      if (mqReduce.addEventListener) mqReduce.addEventListener("change", onMq);
+      requestAnimationFrame(function () { cv.classList.add("on"); });
+      start();
+    }
+    function pause(on) {
+      paused = !!on;
+      if (!paused && running && !raf) raf = requestAnimationFrame(loop);
+    }
+    return { init: init, pause: pause };
+  })();
+
   /* ---------------- sheets ---------------- */
   var lastFocus = null;
-  function lock(on) { document.body.classList.toggle("is-locked", on); }
+  function lock(on) { document.body.classList.toggle("is-locked", on); Field.pause(on); }
   function openSheet(el, focusSel) {
     lastFocus = document.activeElement;
     el.classList.add("open");
@@ -338,10 +496,7 @@
 
   /* ---------------- boot ---------------- */
   function boot() {
-    var mark = $("#brand-mark");
-    if (mark && ART.mark) mark.innerHTML = ART.mark;
-    var hero = $("#hero-feather");
-    if (hero && ART.hero) hero.innerHTML = ART.hero;
+    try { Field.init(); } catch (e) {}
     renderList();
     bindSheets();
     var p = loadProfile();

@@ -3,67 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15110d">
+<meta name="theme-color" content="#05060a">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>金羽</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110d'/%3E%3Cpath d='M45 12c-11 2-20 11-24 22l-6 16 2 1 6-11c4 1 9 0 13-3-3-1-5-3-5-3s6-1 10-5c-3-1-4-2-4-2s7-4 8-15z' fill='none' stroke='%23efe6d7' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="shared/theme.css?v=2">
-<link rel="stylesheet" href="lobby.css?v=2">
+<meta name="description" content="TK · 破冰 · 升温 · 双人趣味小游戏合集">
+<title>TK · 双人趣味小游戏合集</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f8ff'/%3E%3Cstop offset='.55' stop-color='%239fe6ff'/%3E%3Cstop offset='1' stop-color='%23b8a6ff'/%3E%3C/linearGradient%3E%3Crect width='64' height='64' rx='15' fill='%2305060a'/%3E%3Cg fill='url(%23g)' transform='translate(13.5 22) scale(1)'%3E%3Cpath d='M0 0H17V2.6H9.8V20H7.2V2.6H0Z'/%3E%3Cpath d='M21 0H23.6V20H21Z'/%3E%3Cpath d='M23.6 9.3L33.1 0H36.8L23.6 12.9Z'/%3E%3Cpath d='M27.5 9.3L37 20H33.5L25.8 11Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="lobby.css?v=3">
 </head>
 <body class="lobby">
 
-<div class="lobby-shell">
-  <header class="lobby-head">
-    <div class="topbar" data-in style="--d:0">
-      <a class="brand" href="./" aria-label="金羽">
-        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
-        <span class="brand-cn">金羽</span>
-      </a>
-      <div class="top-actions">
-        <button id="btn-lobby-sound" class="btn-icon btn-sound" type="button" aria-label="音效开关" data-sound="on">
-          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
-        </button>
-        <button id="btn-open-profile" class="settings-trigger" type="button" aria-haspopup="dialog">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="k">玩家设置</span>
-          <span class="s" id="profile-summary">玩家1 · 玩家2 · 初识</span>
-        </button>
-      </div>
-    </div>
+<!-- living background: canvas starfield + perspective floor (lobby.js), static aura + grain (css) -->
+<div class="bg-aura" aria-hidden="true"></div>
+<canvas id="bg-field" class="bg-field" aria-hidden="true"></canvas>
+<div class="bg-grain" aria-hidden="true"></div>
+<div class="hud-frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
 
-    <section class="hero">
-      <figure class="hero-fig" aria-hidden="true" data-in style="--d:1"><div class="float"><div class="rot" id="hero-feather"></div></div></figure>
-      <h1 data-in style="--d:2">金羽</h1>
-      <p class="en" data-in style="--d:3">La Plume d'Or</p>
-      <p class="lede" data-in style="--d:4"><span>五个小游戏，</span><br><span>替你们定好谁挠谁、</span><span>挠哪里、挠多久。</span></p>
-    </section>
+<div class="shell">
+  <header class="topbar" data-in style="--d:0">
+    <a class="brand" href="./" aria-label="TK 首页">
+      <span class="tk-mark" aria-hidden="true"></span>
+      <span class="brand-sub" aria-hidden="true">Party Games</span>
+    </a>
+    <div class="top-actions">
+      <button id="btn-lobby-sound" class="btn-icon btn-sound" type="button" aria-label="音效开关" data-sound="on">
+        <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+      </button>
+      <button id="btn-open-profile" class="settings-trigger" type="button" aria-haspopup="dialog">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="k">玩家设置</span>
+        <span class="s" id="profile-summary">玩家1 · 玩家2 · 初识</span>
+      </button>
+    </div>
   </header>
 
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="eyebrow" data-in style="--d:1"><span class="beacon" aria-hidden="true"></span>Two-player party games</p>
+    <h1 id="hero-title">
+      <span class="h1-a" data-in style="--d:2">破冰<i aria-hidden="true"> · </i><span class="sr-sep">，</span>升温</span>
+      <span class="h1-b" data-in style="--d:3">双人趣味小游戏合集</span>
+    </h1>
+    <p class="sub" data-in style="--d:4">初次见面不尴尬，老朋友也有新花样。</p>
+    <dl class="spec" data-in style="--d:5">
+      <div><dt>游戏</dt><dd><b>05</b> 款</dd></div>
+      <div><dt>玩家</dt><dd><b>2</b> 人</dd></div>
+      <div><dt>数据</dt><dd>只存本机</dd></div>
+    </dl>
+  </section>
+
   <main id="games" class="games">
-    <div class="index-row" data-in style="--d:5">
-      <h2>今晚玩哪个</h2>
-      <span class="c">共五款</span>
+    <div class="sec-head" data-in style="--d:6">
+      <h2>选一个开始</h2>
+      <span class="ruler" aria-hidden="true"></span>
+      <span class="c" aria-hidden="true">05 / Games</span>
     </div>
-    <ul id="games-list" class="list" aria-label="游戏列表">
+    <ul id="games-list" class="grid" aria-label="游戏列表">
       <noscript>
-        <li class="row-g"><a href="games/feixingqi/index.html"><span class="num">01</span><div class="t"><h3>飞行棋</h3></div></a></li>
-        <li class="row-g"><a href="games/minesweeper/index.html"><span class="num">02</span><div class="t"><h3>扫雷</h3></div></a></li>
-        <li class="row-g"><a href="games/scratch-card/index.html"><span class="num">03</span><div class="t"><h3>刮刮乐</h3></div></a></li>
-        <li class="row-g"><a href="games/treasure-hunt/index.html"><span class="num">04</span><div class="t"><h3>暗棋寻宝</h3></div></a></li>
-        <li class="row-g"><a href="games/laugh-meter/index.html"><span class="num">05</span><div class="t"><h3>憋笑挑战</h3></div></a></li>
+        <li class="card"><a class="card-a" href="games/feixingqi/index.html"><div class="card-t"><h3>飞行棋</h3></div></a></li>
+        <li class="card"><a class="card-a" href="games/minesweeper/index.html"><div class="card-t"><h3>扫雷</h3></div></a></li>
+        <li class="card"><a class="card-a" href="games/scratch-card/index.html"><div class="card-t"><h3>刮刮乐</h3></div></a></li>
+        <li class="card"><a class="card-a" href="games/treasure-hunt/index.html"><div class="card-t"><h3>暗棋寻宝</h3></div></a></li>
+        <li class="card"><a class="card-a" href="games/laugh-meter/index.html"><div class="card-t"><h3>憋笑挑战</h3></div></a></li>
       </noscript>
     </ul>
   </main>
 
-  <footer class="foot">
-    <span>喊停就停，玩得开心最要紧。</span><i aria-hidden="true">·</i><span>名字和设置只存在这台设备上。</span>
+  <footer class="foot" data-in style="--d:12">
+    <span class="foot-mark" aria-hidden="true"></span>
+    <p><span>喊停就停，玩得开心最要紧。</span><span>名字和设置只存在这台设备上。</span></p>
   </footer>
 </div>
 
@@ -72,9 +81,11 @@
   <div class="sheet-scrim" data-close-intro></div>
   <section class="sheet intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <button class="sheet-close" type="button" data-close-intro aria-label="关闭">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
     </button>
-    <div class="intro-art" id="intro-art"></div>
+    <div class="intro-stage" aria-hidden="true">
+      <div class="intro-art" id="intro-art"></div>
+    </div>
     <div class="intro-head">
       <span class="num" id="intro-num">01</span>
       <h2 id="intro-title">飞行棋</h2>
@@ -82,7 +93,7 @@
     <p class="intro-meta" id="intro-meta">两人 · 约 20 分钟</p>
     <ol class="intro-rules" id="intro-rules"></ol>
     <div class="intro-actions">
-      <a class="btn btn-primary btn-big" id="intro-start" href="#">开始</a>
+      <a class="btn btn-primary btn-big" id="intro-start" href="#"><span>开始</span></a>
       <button class="btn btn-quiet" type="button" data-close-intro>换一个看看</button>
     </div>
   </section>
@@ -93,10 +104,11 @@
   <div class="sheet-scrim" data-close-profile></div>
   <section class="sheet profile" role="dialog" aria-modal="true" aria-labelledby="profile-title">
     <header class="profile-head">
+      <p class="kicker" aria-hidden="true">Players</p>
       <h2 id="profile-title">玩家设置</h2>
       <p class="sub">所有游戏共用这一份，改完自动保存。</p>
       <button class="sheet-close" type="button" data-close-profile aria-label="关闭">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
     </header>
 
@@ -151,24 +163,24 @@
       <section class="p-sec toggles">
         <label class="lux-toggle">
           <input type="checkbox" id="prof-massager">
-          <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-copy"><strong>脚心按摩仪</strong><span>手边有按摩仪再打开。</span></span>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
         </label>
         <label class="lux-toggle" id="row-spank">
           <input type="checkbox" id="prof-spank">
-          <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-copy"><strong>打脚心</strong><span>只在情侣模式出现，拍打几下代替挠。</span></span>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
         </label>
         <label class="lux-toggle">
           <input type="checkbox" id="prof-sound">
-          <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-copy"><strong>音效</strong><span>骰子、轮盘和倒计时的声音。</span></span>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
         </label>
       </section>
     </div>
 
     <footer class="profile-foot">
-      <button class="btn btn-primary btn-big" type="button" data-close-profile>好了</button>
+      <button class="btn btn-primary btn-big" type="button" data-close-profile><span>好了</span></button>
       <p class="safe">任何时候喊停，游戏马上暂停。</p>
     </footer>
   </section>
@@ -178,7 +190,7 @@
 
 <script src="shared/audio-fx.js?v=2"></script>
 <script src="shared/profile-store.js?v=2"></script>
-<script src="games-manifest.js?v=2"></script>
-<script src="lobby.js?v=2"></script>
+<script src="games-manifest.js?v=3"></script>
+<script src="lobby.js?v=3"></script>
 </body>
 </html>
