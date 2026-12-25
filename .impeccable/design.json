@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T09:26:00Z",
+  "title": "Design System: TK — Risograph Game Folio",
+  "extensions": {
+    "colorMeta": {
+      "cotton-paper": {
+        "role": "neutral",
+        "displayName": "Cotton Paper",
+        "canonical": "#f7efe7",
+        "tonalRamp": [
+          "#27221d",
+          "#453d35",
+          "#695f55",
+          "#918579",
+          "#b8aca0",
+          "#d8cec3",
+          "#f7efe7",
+          "#fbf7f2"
+        ]
+      },
+      "cotton-card": {
+        "role": "neutral",
+        "displayName": "Cotton Card",
+        "canonical": "#faf4ed",
+        "tonalRamp": [
+          "#28231e",
+          "#463f37",
+          "#6a6157",
+          "#93887d",
+          "#bbb0a4",
+          "#dcd3c8",
+          "#f2eae0",
+          "#faf4ed"
+        ]
+      },
+      "cotton-deep": {
+        "role": "neutral",
+        "displayName": "Cotton Deep",
+        "canonical": "#ede4d8",
+        "tonalRamp": [
+          "#26211a",
+          "#433b30",
+          "#665b4d",
+          "#8d806f",
+          "#b4a694",
+          "#d4c8b8",
+          "#ede4d8",
+          "#f8f3ec"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#242426",
+          "#424246",
+          "#66666b",
+          "#8e8e94",
+          "#b5b5ba",
+          "#d6d6da",
+          "#eeeeef",
+          "#ffffff"
+        ]
+      },
+      "carbon-ink": {
+        "role": "neutral",
+        "displayName": "Carbon Ink",
+        "canonical": "#15161c",
+        "tonalRamp": [
+          "#15161c",
+          "#2b2d37",
+          "#484a56",
+          "#6a6c78",
+          "#91939e",
+          "#b9bac2",
+          "#dcdde2",
+          "#f2f3f5"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#383942",
+        "tonalRamp": [
+          "#1c1d22",
+          "#383942",
+          "#555762",
+          "#767883",
+          "#9b9ca6",
+          "#c0c1c8",
+          "#dfe0e4",
+          "#f3f3f5"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#57575e",
+        "tonalRamp": [
+          "#1f1f23",
+          "#3a3a40",
+          "#57575e",
+          "#787880",
+          "#9c9ca3",
+          "#c1c1c7",
+          "#e0e0e4",
+          "#f4f4f6"
+        ]
+      },
+      "electric-cobalt": {
+        "role": "secondary",
+        "displayName": "Electric Cobalt",
+        "canonical": "#193cd6",
+        "tonalRamp": [
+          "#0c1646",
+          "#112478",
+          "#1530ab",
+          "#193cd6",
+          "#4564e8",
+          "#7c94f2",
+          "#bcc9fa",
+          "#edf0fe"
+        ]
+      },
+      "cobalt-deep": {
+        "role": "secondary",
+        "displayName": "Cobalt Deep",
+        "canonical": "#132fa8",
+        "tonalRamp": [
+          "#0a133d",
+          "#0e1f6b",
+          "#132fa8",
+          "#2344cc",
+          "#506de0",
+          "#859bec",
+          "#c1cdf8",
+          "#eef2fe"
+        ]
+      },
+      "fluorescent-coral": {
+        "role": "primary",
+        "displayName": "Fluorescent Coral",
+        "canonical": "#f24c3d",
+        "tonalRamp": [
+          "#42120e",
+          "#761f18",
+          "#aa2b20",
+          "#d63a2c",
+          "#f24c3d",
+          "#f77d72",
+          "#fbb7b0",
+          "#feeceb"
+        ]
+      },
+      "coral-deep": {
+        "role": "primary",
+        "displayName": "Coral Deep",
+        "canonical": "#d63a2c",
+        "tonalRamp": [
+          "#3d100c",
+          "#6e1b14",
+          "#a3281d",
+          "#d63a2c",
+          "#ec5f52",
+          "#f58e85",
+          "#fac2bc",
+          "#fef0ee"
+        ]
+      },
+      "chartreuse-lime": {
+        "role": "tertiary",
+        "displayName": "Chartreuse Lime",
+        "canonical": "#c8e832",
+        "tonalRamp": [
+          "#242c08",
+          "#42520e",
+          "#678016",
+          "#8fb21d",
+          "#b5d627",
+          "#c8e832",
+          "#e2f485",
+          "#f6fcd4"
+        ]
+      },
+      "emerald-spot": {
+        "role": "tertiary",
+        "displayName": "Emerald Spot",
+        "canonical": "#178459",
+        "tonalRamp": [
+          "#092b1d",
+          "#0e4931",
+          "#136846",
+          "#178459",
+          "#37a377",
+          "#6ec29f",
+          "#b0e0cb",
+          "#e8f8f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Self-hosted variable Noto Sans SC (900 lobby hero, 800 game mastheads) for primary landing statement (破冰 · 升温) and per-game setup mastheads."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Modal titles, pause-sheet headings, and intro briefing headers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Setup card headings, drawer title, featured plate title, and gameplay header title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Three-line rule briefings, roulette task copy, and player-settings guidance."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Stamp buttons, segmented selectors, chamfered player-kit controls, and form labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Self-hosted variable Victor Mono (100–700) for indices, tabular timers, mine counts, brand metadata, and colophon specs."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stamp-plate-rest",
+        "value": "drop-shadow(0 6px 12px rgba(21, 22, 28, 0.14)) drop-shadow(0 1px 2px rgba(21, 22, 28, 0.09))",
+        "purpose": "Contour-following filter elevation on scalloped die-cut .stamp-card plates across desktop and mobile."
+      },
+      {
+        "name": "stamp-plate-hover",
+        "value": "drop-shadow(2px 3px 0 rgba(25, 60, 214, 0.16)) drop-shadow(0 12px 20px rgba(21, 22, 28, 0.18))",
+        "purpose": "Hovered scalloped plate elevation pairing a subtle 16%-opacity cobalt overprint shift with deeper contour paper shadow."
+      },
+      {
+        "name": "stamp-cta",
+        "value": "0 8px 18px -6px rgba(21, 22, 28, 0.28)",
+        "purpose": "Resting soft paper elevation for fluorescent-coral primary stamp buttons (.btn-primary, .btn-gold)."
+      },
+      {
+        "name": "stamp-cta-hover",
+        "value": "0 12px 24px -8px rgba(21, 22, 28, 0.34)",
+        "purpose": "Hovered soft paper lift for fluorescent-coral primary stamp buttons."
+      },
+      {
+        "name": "stamp-secondary",
+        "value": "0 6px 16px -6px rgba(21, 22, 28, 0.24)",
+        "purpose": "Resting soft lift for electric-cobalt secondary buttons and compact in-game controls."
+      },
+      {
+        "name": "stamp-pause",
+        "value": "0 6px 16px -6px rgba(21, 22, 28, 0.3)",
+        "purpose": "Resting soft elevation under the fixed top-right fluorescent-coral 暂停 safety valve."
+      },
+      {
+        "name": "panel-card",
+        "value": "0 10px 26px -14px rgba(21, 22, 28, 0.18)",
+        "purpose": "Shared setup cards (.atelier-card) and .tk-panel containers across all five games."
+      },
+      {
+        "name": "sheet-modal",
+        "value": "0 28px 64px -18px rgba(21, 22, 28, 0.42)",
+        "purpose": "Intro briefing sheet, player-settings drawer, and pause dialog elevation."
+      },
+      {
+        "name": "toast-float",
+        "value": "0 14px 32px -12px rgba(21, 22, 28, 0.45)",
+        "purpose": "Floating carbon-ink confirmation toast near the bottom edge."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-folio",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Primary exponential ease-out (--ease) for die-cut card lifts, drawer slides, modal reveals, and toggle thumbs."
+      },
+      {
+        "name": "ease-io",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Symmetric transition curve (--ease-io) for board state and progress shifts."
+      },
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.3, 1.3, 0.5, 1)",
+        "purpose": "Playful overshoot (--ease-snap) for roulette result banners, flag pops, and reward confirmations."
+      },
+      {
+        "name": "duration-press",
+        "value": "180ms",
+        "purpose": "Tactile button hover, press compression, and segmented tab switches."
+      },
+      {
+        "name": "duration-plate",
+        "value": "280ms",
+        "purpose": "Die-cut scalloped plate lift and overprint filter shift transitions."
+      },
+      {
+        "name": "duration-sheet",
+        "value": "420ms",
+        "purpose": "Intro briefing modal and settings drawer slide/settle timing."
+      },
+      {
+        "name": "cursor-physics",
+        "value": "spring(stiffness: 0.16, damping: 0.68)",
+        "purpose": "Damped registration crosshair reticle and 260ms cobalt-coral halftone trail in shared/tk-cursor.js."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "440px"
+      },
+      {
+        "name": "md",
+        "value": "640px"
+      },
+      {
+        "name": "wheels",
+        "value": "720px"
+      },
+      {
+        "name": "folio",
+        "value": "900px"
+      },
+      {
+        "name": "tablet",
+        "value": "959px"
+      },
+      {
+        "name": "max",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Coral Stamp Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Fluorescent-coral primary commitment stamp with inset white press-crop brackets and soft paper elevation.",
+      "html": "<button type=\"button\" class=\"ds-btn-coral\"><span class=\"ds-cta-corners\" aria-hidden=\"true\"></span><svg class=\"ds-ico\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 3.5l7 4.5-7 4.5V3.5z\" fill=\"currentColor\"/></svg><span>开始游戏</span></button>",
+      "css": ".ds-btn-coral { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border: 1.5px solid var(--coral-deep, #d63a2c); border-radius: var(--r-2, 10px); background: var(--coral, #f24c3d); color: #ffffff; font-family: var(--sans, 'Noto Sans SC', sans-serif); font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-indent: 0.16em; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(21, 22, 28, 0.28); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.25s ease; } .ds-btn-coral .ds-ico { width: 15px; height: 15px; flex-shrink: 0; } .ds-cta-corners { position: absolute; inset: 6px; pointer-events: none; opacity: 0.85; background: linear-gradient(#fff, #fff) 0 0 / 8px 1px no-repeat, linear-gradient(#fff, #fff) 0 0 / 1px 8px no-repeat, linear-gradient(#fff, #fff) 100% 0 / 8px 1px no-repeat, linear-gradient(#fff, #fff) 100% 0 / 1px 8px no-repeat, linear-gradient(#fff, #fff) 0 100% / 8px 1px no-repeat, linear-gradient(#fff, #fff) 0 100% / 1px 8px no-repeat, linear-gradient(#fff, #fff) 100% 100% / 8px 1px no-repeat, linear-gradient(#fff, #fff) 100% 100% / 1px 8px no-repeat; } .ds-btn-coral:hover { background: var(--coral-deep, #d63a2c); transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(21, 22, 28, 0.34); } .ds-btn-coral:active { transform: translateY(1px) scale(0.98); box-shadow: 0 4px 10px -4px rgba(21, 22, 28, 0.22); } .ds-btn-coral:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Cobalt Action Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Electric-cobalt structural button with deep cobalt ink border and soft paper elevation.",
+      "html": "<button type=\"button\" class=\"ds-btn-cobalt\"><svg class=\"ds-ico\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 8.5l3.5 3.5 7.5-7.5\"/></svg><span>确认配置</span></button>",
+      "css": ".ds-btn-cobalt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--cobalt-deep, #132fa8); border-radius: var(--r-2, 10px); background: var(--cobalt, #193cd6); color: #ffffff; font-family: var(--sans, 'Noto Sans SC', sans-serif); font-size: 14.5px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(21, 22, 28, 0.24); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease; } .ds-btn-cobalt .ds-ico { width: 16px; height: 16px; flex-shrink: 0; } .ds-btn-cobalt:hover { background: var(--cobalt-deep, #132fa8); transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(21, 22, 28, 0.3); } .ds-btn-cobalt:active { transform: translateY(1px) scale(0.98); box-shadow: 0 3px 8px -4px rgba(21, 22, 28, 0.2); } .ds-btn-cobalt:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 3px; }"
+    },
+    {
+      "name": "Perforated Game Plate Card",
+      "kind": "card",
+      "refersTo": "card-plate",
+      "description": "True scalloped mask-image die-cut postage-stamp game plate with contour-following drop-shadow and diagonal spot-ink corner tabs.",
+      "html": "<button type=\"button\" class=\"ds-plate-card\"><span class=\"ds-plate-paper\"><span class=\"ds-corner-tl\" aria-hidden=\"true\"></span><span class=\"ds-corner-br\" aria-hidden=\"true\"></span><span class=\"ds-plate-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#15161c\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"15\" fill=\"#f24c3d\"/><path d=\"M32 9v8M32 47v8M9 32h8M47 32h8M16 16l6 6M42 42l6 6M48 16l-6 6M22 42l-6 6\" stroke=\"#193cd6\" stroke-width=\"2.6\"/><circle cx=\"27\" cy=\"27\" r=\"3\" fill=\"#c8e832\" stroke=\"none\"/></svg></span><span class=\"ds-plate-title\"><span class=\"ds-plate-num\">02</span> 扫雷</span><span class=\"ds-plate-sub\">排雷对决 · 步步为营</span></span></button>",
+      "css": ".ds-plate-card { position: relative; display: block; width: 228px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 6px 12px rgba(21, 22, 28, 0.14)) drop-shadow(0 1px 2px rgba(21, 22, 28, 0.09)); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), filter 0.28s cubic-bezier(0.16, 1, 0.3, 1); } .ds-plate-paper { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 186px; padding: 20px 18px 16px; border-radius: 10px; background: var(--paper-card, #faf4ed); color: var(--ink, #15161c); font-family: var(--sans, 'Noto Sans SC', sans-serif); text-align: center; overflow: hidden; -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), radial-gradient(circle at 100% 50%, transparent 3.8px, #000 4.4px), radial-gradient(circle at 0 50%, transparent 3.8px, #000 4.4px); -webkit-mask-position: 0 0, 100% 100%, 0 6px, 0 6px; -webkit-mask-size: 32px 32px, 32px 32px, 100% 15px, 100% 15px; -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y; -webkit-mask-composite: source-over, source-over, source-in; mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), radial-gradient(circle at 100% 50%, transparent 3.8px, #000 4.4px), radial-gradient(circle at 0 50%, transparent 3.8px, #000 4.4px); mask-position: 0 0, 100% 100%, 0 6px, 0 6px; mask-size: 32px 32px, 32px 32px, 100% 15px, 100% 15px; mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y; mask-composite: add, add, intersect; } .ds-corner-tl { position: absolute; top: 0; left: 0; width: 30px; height: 30px; background: linear-gradient(135deg, var(--lime, #c8e832) 50%, transparent 51%); pointer-events: none; } .ds-corner-br { position: absolute; bottom: 0; right: 0; width: 30px; height: 30px; background: linear-gradient(315deg, var(--coral, #f24c3d) 50%, transparent 51%); pointer-events: none; } .ds-plate-art { width: 64px; height: 64px; display: grid; place-items: center; margin-bottom: 4px; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-plate-art svg { width: 58px; height: 58px; } .ds-plate-title { font-size: 18px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; color: var(--ink, #15161c); } .ds-plate-num { font-family: var(--mono, 'Victor Mono', monospace); color: var(--cobalt, #193cd6); font-variant-numeric: tabular-nums; } .ds-plate-sub { font-size: 12.5px; font-weight: 500; color: var(--ink-2, #383942); } .ds-plate-card:hover { transform: translate(-1.5px, -2.5px); filter: drop-shadow(2px 3px 1px rgba(25, 60, 214, 0.16)) drop-shadow(0 12px 20px rgba(21, 22, 28, 0.18)); } .ds-plate-card:hover .ds-plate-art { transform: translateY(-3px) scale(1.06); } .ds-plate-card:active { transform: translateY(0) scale(0.98); } .ds-plate-card:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 4px; border-radius: 10px; }"
+    },
+    {
+      "name": "1:1 Player Kit Control",
+      "kind": "nav",
+      "refersTo": "nav-player-kit",
+      "description": "Header audio toggle paired with the 45-degree chamfered two-tier player roster and 玩家设置 kit box.",
+      "html": "<div class=\"ds-kit-cluster\"><button type=\"button\" class=\"ds-sound-btn\" aria-label=\"音效开关\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 4.5L5.8 9H2.5v6h3.3l5.2 4.5V4.5z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.8 8.6a5 5 0 0 1 0 6.8\"/><path d=\"M19.8 6a8.8 8.8 0 0 1 0 12\"/></svg></button><button type=\"button\" class=\"ds-player-kit\" aria-haspopup=\"dialog\"><span class=\"ds-kit-main\">玩家1 · 玩家2 · 初识</span><span class=\"ds-kit-tab\">玩家设置</span></button></div>",
+      "css": ".ds-kit-cluster { display: inline-flex; align-items: flex-start; gap: 10px; font-family: var(--sans, 'Noto Sans SC', sans-serif); } .ds-sound-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.7px solid var(--ink, #15161c); border-radius: 8px; background: var(--paper-card, #faf4ed); color: var(--ink, #15161c); cursor: pointer; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease; } .ds-sound-btn svg { width: 20px; height: 20px; } .ds-sound-btn:hover { background: var(--lime, #c8e832); transform: translateY(-1px); } .ds-sound-btn:active { transform: translateY(1px) scale(0.96); } .ds-sound-btn:focus-visible, .ds-player-kit:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 3px; border-radius: 6px; } .ds-player-kit { display: flex; flex-direction: column; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; } .ds-kit-main { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1.7px solid var(--ink, #15161c); border-radius: 7px 0 0 7px; background: linear-gradient(225deg, var(--paper, #f7efe7) 0 6px, var(--ink, #15161c) 6px 7.5px, transparent 7.5px) top right / 12px 12px no-repeat, var(--paper-card, #faf4ed); color: var(--ink, #15161c); font-size: 14.5px; font-weight: 700; white-space: nowrap; transition: background-color 0.22s ease, border-color 0.22s ease; } .ds-kit-tab { min-height: 28px; display: inline-flex; align-items: center; padding: 0 12px; margin-top: -1.7px; border: 1.7px solid var(--ink, #15161c); border-radius: 0 0 7px 7px; background: var(--paper-card, #faf4ed); color: var(--ink-2, #383942); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease; } .ds-player-kit:hover .ds-kit-main { background-color: #fffbf6; border-color: var(--cobalt, #193cd6); } .ds-player-kit:hover .ds-kit-tab { background: var(--cobalt, #193cd6); border-color: var(--cobalt, #193cd6); color: #ffffff; } .ds-player-kit:active .ds-kit-main { transform: translateY(1px); }"
+    },
+    {
+      "name": "Relationship Segmented Control",
+      "kind": "chip",
+      "refersTo": "control-segmented",
+      "description": "Three-tier consent selector switching between cobalt for 初识/熟人 and fluorescent coral for 情侣.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"关系\"><button type=\"button\" class=\"ds-seg-btn\" role=\"radio\" aria-checked=\"true\">初识</button><button type=\"button\" class=\"ds-seg-btn\" role=\"radio\" aria-checked=\"false\">熟人</button><button type=\"button\" class=\"ds-seg-btn ds-seg-couple\" role=\"radio\" aria-checked=\"false\">情侣</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 4px; padding: 4px; border: 1.5px solid var(--ink, #15161c); border-radius: 12px; background: var(--paper-deep, #ede4d8); font-family: var(--sans, 'Noto Sans SC', sans-serif); } .ds-seg-btn { min-width: 78px; min-height: 44px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 8px; background: transparent; color: var(--ink-2, #383942); font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease; } .ds-seg-btn:hover:not([aria-checked=\"true\"]) { color: var(--ink, #15161c); background: rgba(250, 244, 237, 0.7); } .ds-seg-btn[aria-checked=\"true\"] { background: var(--cobalt, #193cd6); border-color: var(--ink, #15161c); color: #ffffff; } .ds-seg-couple[aria-checked=\"true\"] { background: var(--coral, #f24c3d); } .ds-seg-btn:active { transform: scale(0.97); } .ds-seg-btn:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Zero-Penalty Pause Stamp",
+      "kind": "custom",
+      "refersTo": "button-pause",
+      "description": "Always-reachable fixed top-right coral safety valve that freezes active timers and opens the cotton pause sheet with zero penalty.",
+      "html": "<button type=\"button\" class=\"ds-pause-stamp\" aria-label=\"随时暂停\"><svg class=\"ds-pause-ico\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"2.5\" width=\"3\" height=\"11\" rx=\"0.6\"/><rect x=\"9.5\" y=\"2.5\" width=\"3\" height=\"11\" rx=\"0.6\"/></svg><span>暂停</span></button>",
+      "css": ".ds-pause-stamp { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 16px 0 14px; border: 1.5px solid var(--coral-deep, #d63a2c); border-radius: 10px; background: var(--coral, #f24c3d); color: #ffffff; font-family: var(--sans, 'Noto Sans SC', sans-serif); font-size: 14.5px; font-weight: 700; letter-spacing: 0.12em; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(21, 22, 28, 0.3); transition: background-color 0.2s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease; } .ds-pause-ico { width: 14px; height: 14px; flex-shrink: 0; } .ds-pause-stamp:hover { background: var(--coral-deep, #d63a2c); transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(21, 22, 28, 0.36); } .ds-pause-stamp:active { transform: translateY(1px) scale(0.97); box-shadow: 0 3px 8px -2px rgba(21, 22, 28, 0.22); } .ds-pause-stamp:focus-visible { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 3px; }"
+    },
+    {
+      "name": "Risograph Toggle Switch",
+      "kind": "input",
+      "refersTo": "input-toggle",
+      "description": "Tactile boolean switch that floods chartreuse lime with a solid carbon thumb when enabled.",
+      "html": "<label class=\"ds-toggle\"><input class=\"ds-toggle-input\" type=\"checkbox\" checked><span class=\"ds-toggle-copy\"><strong>音效</strong><span>骰子、轮盘和倒计时的声音。</span></span><span class=\"ds-toggle-track\" aria-hidden=\"true\"><span class=\"ds-toggle-thumb\"></span></span></label>",
+      "css": ".ds-toggle { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-width: 260px; min-height: 58px; padding: 10px 14px; border: 1.5px solid var(--ink, #15161c); border-radius: 12px; background: var(--paper-card, #faf4ed); font-family: var(--sans, 'Noto Sans SC', sans-serif); cursor: pointer; } .ds-toggle-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .ds-toggle-copy { display: flex; flex-direction: column; gap: 2px; } .ds-toggle-copy strong { font-size: 15px; font-weight: 700; color: var(--ink, #15161c); } .ds-toggle-copy span { font-size: 13px; color: var(--ink-3, #57575e); } .ds-toggle-track { position: relative; width: 50px; height: 30px; border: 1.5px solid var(--ink, #15161c); border-radius: 999px; background: var(--paper-deep, #ede4d8); transition: background-color 0.25s ease; } .ds-toggle-thumb { position: absolute; top: 2.5px; left: 3px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink, #15161c); background: #ffffff; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease; } .ds-toggle:hover .ds-toggle-track { border-color: var(--cobalt, #193cd6); } .ds-toggle-input:checked + .ds-toggle-copy + .ds-toggle-track { background: var(--lime, #c8e832); } .ds-toggle-input:checked + .ds-toggle-copy + .ds-toggle-track .ds-toggle-thumb { transform: translateX(19px); background: var(--ink, #15161c); } .ds-toggle-input:active + .ds-toggle-copy + .ds-toggle-track .ds-toggle-thumb { transform: scale(0.92); } .ds-toggle-input:checked:active + .ds-toggle-copy + .ds-toggle-track .ds-toggle-thumb { transform: translateX(19px) scale(0.92); } .ds-toggle-input:focus-visible + .ds-toggle-copy + .ds-toggle-track { outline: 2.5px solid var(--cobalt, #193cd6); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Collector's Risograph Game Folio",
+    "overview": "TK rejects both the near-black neon glass bento lobby of party-app clichés and sterile SaaS form chrome. Instead, the interface opens like an indie museum-shop collector's Risograph print folio: a warm, uncoated cotton sheet bound by hairline printer registration marks, printed in high-saturation overprint spot inks (fluorescent coral, electric cobalt, chartreuse lime, and carbon ink) with true scalloped die-cut tabletop game plates and stippled halftone screening.\n\nEvery screen honors the physical-digital tabletop contract—two adults sharing one laptop or phone screen in person. Controls feel inked and die-cut rather than glazed or glowing: crisp 1.5px–2px carbon borders hold geometry, flat spot-ink fills communicate state instantly across warm evening light, primary coral stamps carry inner white press-crop brackets over soft paper elevation, and tactile halftone cursor physics leave brief cobalt-and-coral misregistered ink trails on pointer movement and registration-ring stamps on click or tap.\n\nAcross desktop and mobile, the system balances theatrical print craft with zero-friction playability. Desktop renders the full proportional 1344:756 press sheet with outer calibration chrome (9-step grayscale strip, 8-step vertical CMYK+spot bars, and double-ring corner bullseyes) and a split hero-to-plate spread; narrow viewports shed outer press-sheet chrome completely while preserving true scalloped die-cut cards, the chamfered glanceable player-kit control, bottom-docked rule sheets, and an always-reachable zero-penalty pause stamp.",
+    "keyCharacteristics": [
+      "Uncoated cotton stock (#f7efe7) paired with unified cotton-card surfaces (#faf4ed) and repeating physical paper grain replaces dark glass and cold white grounds.",
+      "Overprint spot-ink hierarchy: fluorescent coral (#f24c3d) commits and pauses, electric cobalt (#193cd6) structures and selects, chartreuse lime (#c8e832) signals tactile hover and active toggles.",
+      "True scalloped mask-image die-cut game plates with contour-following drop-shadow elevation across both desktop and mobile, diagonal spot-ink corner tabs, and stippled radial halftone screening (featured-halftone.png).",
+      "Fully self-hosted bilingual variable typography pairing variable Noto Sans SC (400–900) with variable Victor Mono (100–700) for indices, timers, and print colophons across the lobby and all five games.",
+      "Geometric overprint TK emblem (diagonal carbon-black and cobalt clip-path split) paired with a 45° chamfered two-tier player-kit control that stays glanceable on mobile.",
+      "Interactive Risograph pointer canvas (shared/tk-cursor.js) adding duotone halftone trails, damped registration reticles, and click ink-ring bursts without obstructing controls."
+    ],
+    "rules": [
+      {
+        "name": "The Uncoated Cotton Ground Rule",
+        "body": "Every screen rests on unified warm uncoated cotton paper (#f7efe7) paired with unified cotton-card surfaces (#faf4ed) and repeating physical grain (paper-texture.png), shifting only a breath warmer across relationship tiers (#f6ede2 for 熟人, #f7ebe4 for 情侣)—never stark pure white canvases or dark neon backdrops.",
+        "section": "colors"
+      },
+      {
+        "name": "The Overprint Spot-Ink Rule",
+        "body": "Fluorescent coral (#f24c3d) is reserved for commitment, safety, and intense states (开始, 暂停, 情侣 active state, mine or penalty triggers); electric cobalt (#193cd6) carries structure, indices, focus rings, and active selections; chartreuse lime (#c8e832) acts strictly as a tactile hover or checked highlight and must always carry carbon ink (#15161c), never white text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Press-Sheet Chrome Restraint Rule",
+        "body": "Printer registration targets (double-ring corner bullseyes and crop marks), the top 9-step grayscale density strip, and left/right 8-step vertical CMYK+spot calibration bars stay confined to the outer margin of the desktop 16:9 folio sheet (pointer-events: none) and disappear at 900px and below so portrait touch layouts devote full width to die-cut playable plates, the glanceable player-kit control, and 44px+ touch targets.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tactile Stamp Elevation Rule",
+        "body": "Communicate elevation once through contour-following drop-shadow filters on scalloped die-cut plates (drop-shadow(0 6px 12px rgba(21, 22, 28, 0.14))) and crisp inked outlines paired with soft diffused paper shadows (0 8px 18px -6px rgba(21, 22, 28, 0.28) on primary stamps and 0 28px 64px -18px rgba(21, 22, 28, 0.42) on dialogs)—never hard 0-blur block drop shadows, one-sided accent bars, glowing zero-offset halos, or dark frosted glass cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do ground every view on unified cotton-paper (#f7efe7) with paper-texture.png grain and reserve unified cotton-card (#faf4ed) for raised plates, drawers, and panels.",
+      "Do pair chartreuse-lime (#c8e832) backgrounds exclusively with carbon-ink (#15161c) text and icons to maintain maximum print contrast.",
+      "Do load self-hosted variable Noto Sans SC (400 900) for Chinese display/UI copy and self-hosted variable Victor Mono (100 700) with tabular lining figures (font-variant-numeric: tabular-nums) for indices, timers, mine counts, and colophon specs.",
+      "Do build lobby game plates with true scalloped mask-image die-cut edges on .stamp-paper and contour-following filter: drop-shadow on .stamp-card across both desktop and mobile, using featured-halftone.png for authentic stippled halftone screening.",
+      "Do keep 44px minimum hit targets, 2.5px electric-cobalt (#193cd6) :focus-visible rings with 3px offset, the glanceable chamfered player-kit-box, and complete motion shutdown under prefers-reduced-motion: reduce.",
+      "Do draw the TK brand mark and every UI icon as crisp geometric inline SVGs, equip primary coral stamps with inner white press-crop brackets and soft paper elevation, and keep the zero-penalty coral 暂停 stamp fixed at top-right during active play.",
+      "Do drop outer press-sheet calibration bars and registration marks at 900px and below, docking modals and drawers as 20px top-rounded bottom sheets at 640px and below."
+    ],
+    "donts": [
+      "Don't reintroduce dark obsidian backgrounds, neon cyan/violet glows, gradient chrome text, or frosted dark glass cards from v1.",
+      "Don't place white or muted gray text on chartreuse-lime (#c8e832) or small body copy in fluorescent-coral (#f24c3d) over cotton paper (use coral-deep #d63a2c or carbon-ink #15161c for legible small text).",
+      "Don't add kickers or uppercase eyebrow tags above headings, one-sided thick accent stripes on rounded boxes, or hard 0-blur block drop shadows (box-shadow: 0 5px 0 #15161c) anywhere in the system.",
+      "Don't fall back to platform system display faces like Microsoft YaHei, use Unicode emojis or system glyphs as interface icons, or set multi-line Chinese body prose in Victor Mono.",
+      "Don't strip scalloped perforations back to plain rectangular borders on mobile, hide the current player-kit summary at 900px, allow horizontal overflow, or let press-sheet margin chrome intercept pointer input."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "1c53e2a5da27651c9e7912207c76d5afac694429fcdc86a01f08d17243bd32d7"
+  }
+}

@@ -1,0 +1,14 @@
+# Impeccable runtime & scratch artifacts (keep config.json, design.json, and surfaces/ committed)
+.impeccable/build/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/reference/
+.impeccable/review/
+.impeccable/config.local.json
+.impeccable/decision-payload.json
+.impeccable/comp-approval-payload.json
+.impeccable/surface-brief-body.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

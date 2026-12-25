@@ -37,20 +37,11 @@ const {
 } = Biomech;
 
 const TOKEN_SVG = `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="tkTokenRing" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#93e4ff"/>
-      <stop offset="100%" stop-color="#b7a3ff"/>
-    </linearGradient>
-    <radialGradient id="tkTokenCore" cx="50%" cy="38%" r="60%">
-      <stop offset="0%" stop-color="#1d2f52"/>
-      <stop offset="100%" stop-color="#070b16"/>
-    </radialGradient>
-  </defs>
-  <circle cx="24" cy="24" r="20" fill="url(#tkTokenRing)"/>
-  <circle cx="24" cy="24" r="16.5" fill="url(#tkTokenCore)" stroke="#93e4ff" stroke-opacity="0.7" stroke-width="1"/>
-  <path d="M31 14.5C26 15.2 21.5 19.6 19.8 25.4L17.4 33L18.8 33.6L21.3 28.3C23.5 28.7 26 28 27.8 26.2C26.4 25.8 25.4 24.8 25.4 24.8C25.4 24.8 28.3 24.2 30 22.1C28.8 21.7 28 21.1 28 21.1C28 21.1 30.8 18.8 31 14.5Z" fill="#eef6ff"/>
+  <circle cx="24" cy="24" r="21" fill="#15161c"/>
+  <circle cx="24" cy="24" r="18.5" fill="#c8e832"/>
+  <circle cx="24" cy="24" r="14.8" fill="#193cd6" stroke="#15161c" stroke-width="1.6"/>
+  <circle cx="35.5" cy="12.5" r="3.4" fill="#f24c3d" stroke="#15161c" stroke-width="1.2"/>
+  <path d="M31 14.5C26 15.2 21.5 19.6 19.8 25.4L17.4 33L18.8 33.6L21.3 28.3C23.5 28.7 26 28 27.8 26.2C26.4 25.8 25.4 24.8 25.4 24.8C25.4 24.8 28.3 24.2 30 22.1C28.8 21.7 28 21.1 28 21.1C28 21.1 30.8 18.8 31 14.5Z" fill="#ffffff"/>
 </svg>`;
 
 function fxTileBurst(pos, color) {
@@ -530,15 +521,15 @@ let TOTAL = 54;
 let GOAL = 53;
 
 const CELL_META = {
-  start:     { icon: "start",     label: "起点",   swatch: "#93e4ff", brief: "本层起点，安全无事件。" },
-  punish:    { icon: "punish",    label: "惩罚",   swatch: "#ff5f8f", brief: "转轮盘抽姿势、部位、工具、时长，挠方照着挠，时间到就停。" },
-  challenge: { icon: "challenge", label: "挑战",   swatch: "#b7a3ff", brief: "边被挠边完成一件小事（比如不许笑），做到就过；没做到，再挨一轮挠。" },
-  truth:     { icon: "truth",     label: "真心话", swatch: "#78d9ff", brief: "老实回答一个问题。不想答也行，那就挨一轮挠。" },
-  minigame:  { icon: "minigame",  label: "小游戏", swatch: "#df8bff", brief: "两个人比一局，谁输谁挨挠——挠方输了也一样要被挠。" },
-  reward:    { icon: "reward",    label: "奖励",   swatch: "#7af5ce", brief: "可能是免罚卡、重抽卡、多走 2 格，或者歇一会儿。" },
-  reverse:   { icon: "reverse",   label: "反杀",   swatch: "#ff9fd0", brief: "第 2 层开始才有，这一轮换被挠方来挠挠方。" },
-  stairs:    { icon: "stairs",    label: "楼梯",   swatch: "#93e4ff", brief: "走到中间的楼梯就上一层，越往上时间越长、工具越狠。" },
-  goal:      { icon: "goal",      label: "终点",   swatch: "#c9f3ff", brief: "顶层终点要刚好走到，多出来的步数往回退。" },
+  start:     { icon: "start",     label: "起点",   swatch: "#193cd6", brief: "本层起点，安全无事件。" },
+  punish:    { icon: "punish",    label: "惩罚",   swatch: "#f24c3d", brief: "转轮盘抽姿势、部位、工具、时长，挠方照着挠，时间到就停。" },
+  challenge: { icon: "challenge", label: "挑战",   swatch: "#193cd6", brief: "边被挠边完成一件小事（比如不许笑），做到就过；没做到，再挨一轮挠。" },
+  truth:     { icon: "truth",     label: "真心话", swatch: "#c8e832", brief: "老实回答一个问题。不想答也行，那就挨一轮挠。" },
+  minigame:  { icon: "minigame",  label: "小游戏", swatch: "#132fa8", brief: "两个人比一局，谁输谁挨挠——挠方输了也一样要被挠。" },
+  reward:    { icon: "reward",    label: "奖励",   swatch: "#178459", brief: "可能是免罚卡、重抽卡、多走 2 格，或者歇一会儿。" },
+  reverse:   { icon: "reverse",   label: "反杀",   swatch: "#d63a2c", brief: "第 2 层开始才有，这一轮换被挠方来挠挠方。" },
+  stairs:    { icon: "stairs",    label: "楼梯",   swatch: "#193cd6", brief: "走到中间的楼梯就上一层，越往上时间越长、工具越狠。" },
+  goal:      { icon: "goal",      label: "终点",   swatch: "#f24c3d", brief: "顶层终点要刚好走到，多出来的步数往回退。" },
 };
 
 let board = [];
@@ -1044,7 +1035,7 @@ async function handlePunish(tier) {
   document.body.classList.add("shake");
   setTimeout(() => document.body.classList.remove("shake"), 480);
   if (window.TKFX) {
-    window.TKFX.flash("rgba(255,95,143,0.34)", 380);
+    window.TKFX.flash("rgba(242,76,61,0.22)", 380);
     window.TKFX.shake(document.querySelector(".board-frame"), 7);
   }
   await punishFlow({ tier });
@@ -1306,7 +1297,7 @@ async function handleReverse(tier) {
   const A = victimName();
   const B = masterName();
   AudioFX.fanfare();
-  if (window.TKFX) window.TKFX.flash("rgba(255,159,208,0.4)", 460);
+  if (window.TKFX) window.TKFX.flash("rgba(200,232,50,0.34)", 460);
   const go = await showModal(
     cardHTML({
       icon: "reverse",
@@ -1338,8 +1329,8 @@ async function handleReverse(tier) {
 async function doWin() {
   state.over = true;
   if (window.TKFX) {
-    fxTileBurst(state.pos, ["#93e4ff", "#b7a3ff", "#ff9fd0", "#ffffff"]);
-    window.TKFX.flash("rgba(183,163,255,0.56)", 680);
+    fxTileBurst(state.pos, ["#193cd6", "#f24c3d", "#c8e832", "#15161c"]);
+    window.TKFX.flash("rgba(25,60,214,0.22)", 680);
   }
   Biomech.unmountPauseButton();
   const rewardText = String(settings.winReward || "").trim();
@@ -1562,7 +1553,7 @@ async function rollDice(forcedRoll = null) {
   }
   if (window.TKFX && window.TKFX.burst && dice) {
     const r = dice.getBoundingClientRect();
-    window.TKFX.burst(r.left + r.width / 2, r.top + r.height / 2, ["#93e4ff", "#b7a3ff", "#ffffff"]);
+    window.TKFX.burst(r.left + r.width / 2, r.top + r.height / 2, ["#193cd6", "#f24c3d", "#c8e832", "#15161c"]);
   }
   return n;
 }
@@ -1616,8 +1607,8 @@ async function moveSteps(steps) {
     setTimeout(() => cellEl.classList.remove("land-flash"), 700);
   }
   const landed = board[state.pos];
-  const sw = landed && CELL_META[landed.type] ? CELL_META[landed.type].swatch : "#93e4ff";
-  fxTileBurst(state.pos, [sw, "#93e4ff", "#ffffff"]);
+  const sw = landed && CELL_META[landed.type] ? CELL_META[landed.type].swatch : "#193cd6";
+  fxTileBurst(state.pos, [sw, "#193cd6", "#c8e832"]);
   await sleep(260);
   return false;
 }
@@ -1627,8 +1618,8 @@ async function enterNextLayer() {
   const isFinal = nextLayer === state.layers - 1;
   AudioFX.magic();
   if (window.TKFX) {
-    fxTileBurst(state.pos, ["#93e4ff", "#b7a3ff", "#ffffff"]);
-    window.TKFX.flash(isFinal ? "rgba(255,159,208,0.48)" : "rgba(147,228,255,0.48)", 560);
+    fxTileBurst(state.pos, ["#193cd6", "#f24c3d", "#c8e832"]);
+    window.TKFX.flash(isFinal ? "rgba(242,76,61,0.24)" : "rgba(25,60,214,0.2)", 560);
   }
   await sleep(320);
   await showAutoModal(

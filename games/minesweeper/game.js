@@ -853,7 +853,7 @@
         if (safeOpenedBatch >= 5 && oasisOrigin) {
           const pt = cellCenter(oasisOrigin);
           if (pt && typeof FX().burst === "function") {
-            FX().burst(pt.x, pt.y, ["#93e4ff", "#c9f3ff", "#b7a3ff"]);
+            FX().burst(pt.x, pt.y, ["#193cd6", "#178459", "#c8e832"]);
           }
         }
         playSfx(safeOpenedBatch >= 4 ? "ding" : "step");
@@ -950,15 +950,15 @@
         hitPt.x,
         hitPt.y,
         cell.mineType === "massager"
-          ? ["#ff9fd0", "#b7a3ff", "#ff5f8f", "#ffffff"]
-          : ["#ff5f8f", "#ff9fd0", "#ffffff"]
+          ? ["#f24c3d", "#193cd6", "#c8e832", "#15161c"]
+          : ["#f24c3d", "#132fa8", "#15161c"]
       );
     }
     if (typeof fx.shake === "function") {
       fx.shake($("#board-frame"), cell.mineType === "massager" ? 9 : 7);
     }
     if (typeof fx.flash === "function") {
-      fx.flash("rgba(255, 95, 143, 0.42)", 420);
+      fx.flash("rgba(242, 76, 61, 0.22)", 420);
     }
     playSfx("danger");
     vibrate([55, 40, 85]);
@@ -1060,10 +1060,10 @@
     const cx = fRect && fRect.width ? fRect.left + fRect.width / 2 : window.innerWidth / 2;
     const cy = fRect && fRect.height ? fRect.top + fRect.height / 2 : window.innerHeight / 2;
     if (typeof fx.flash === "function") {
-      fx.flash("rgba(147, 228, 255, 0.36)", 520);
+      fx.flash("rgba(200, 232, 50, 0.28)", 520);
     }
     if (typeof fx.burst === "function") {
-      const palette = ["#93e4ff", "#b7a3ff", "#ff9fd0", "#ffffff"];
+      const palette = ["#193cd6", "#f24c3d", "#c8e832", "#178459"];
       fx.burst(cx, cy, palette);
       setTimeout(() => fx.burst(cx - 110, cy - 60, palette), 180);
       setTimeout(() => fx.burst(cx + 110, cy - 50, palette), 340);

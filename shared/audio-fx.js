@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================================
- *  LA PLUME D'OR · 金羽秘境 — Shared WebAudio Foley & Haptic Engine
+ *  TK v2 — Shared WebAudio Foley & Haptic Engine
  *  Exports: window.LaPlume.AudioFX, window.LaPlume.haptic
  * ========================================================================== */
 (function () {

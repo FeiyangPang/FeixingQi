@@ -357,70 +357,81 @@
     }
   }
 
-  /* ---------------- 全息铬银刮箔绘制与粒子引擎 ---------------- */
+  /* ---------------- Risograph 银霜钴蓝刮箔绘制与粒子引擎 ---------------- */
   function paintChampagneFoil(canvas, indexNum) {
     canvas.width = FOIL_RES;
     canvas.height = FOIL_RES;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.globalCompositeOperation = "source-over";
 
-    // 每格轻微折射相位偏移，整张卡呈现流动的金属全息光泽
-    const phase = (((indexNum - 1) % 3) * 0.07 + Math.floor((indexNum - 1) / 3) * 0.05) % 0.24;
+    // 每格轻微光泽相位偏移，整张卡呈现实物银霜油墨印刷质感
+    const phase = (((indexNum - 1) % 3) * 0.06 + Math.floor((indexNum - 1) / 3) * 0.04) % 0.2;
 
-    // 1. 拉丝钛银铬金属底色渐变（完全不透明，确保刮擦擦除检测精准）
+    // 1. 实体暖银霜纸基渐变（100% 不透明，确保刮擦擦除占比检测精准）
     const grad = ctx.createLinearGradient(0, 0, FOIL_RES, FOIL_RES);
-    grad.addColorStop(0.0, "#1c2336");
-    grad.addColorStop(0.18 + phase * 0.3, "#495875");
-    grad.addColorStop(0.36 + phase * 0.3, "#b9d3e8");
-    grad.addColorStop(0.49 + phase * 0.25, "#eef8ff");
-    grad.addColorStop(0.64 + phase * 0.2, "#8ca3c7");
-    grad.addColorStop(0.84, "#313c57");
-    grad.addColorStop(1.0, "#6f86ab");
+    grad.addColorStop(0.0, "#dcd3c7");
+    grad.addColorStop(0.24 + phase * 0.3, "#ebe3d8");
+    grad.addColorStop(0.48 + phase * 0.25, "#f7f1e8");
+    grad.addColorStop(0.72 + phase * 0.2, "#ded5c8");
+    grad.addColorStop(1.0, "#cfc5b7");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 2. 斜向全息棱镜折光带（冰蓝 / 紫罗兰 / 霓粉）
-    const holo = ctx.createLinearGradient(FOIL_RES * 0.05, FOIL_RES * 0.95, FOIL_RES * 0.95, FOIL_RES * 0.05);
-    holo.addColorStop(0.0, "rgba(147, 228, 255, 0.22)");
-    holo.addColorStop(0.28 + phase * 0.4, "rgba(183, 163, 255, 0.28)");
-    holo.addColorStop(0.5 + phase * 0.35, "rgba(255, 255, 255, 0.36)");
-    holo.addColorStop(0.68 + phase * 0.25, "rgba(255, 159, 208, 0.24)");
-    holo.addColorStop(1.0, "rgba(147, 228, 255, 0.28)");
-    ctx.fillStyle = holo;
-    ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
+    // 2. Risograph 钴蓝 + 珊瑚红双色斜纹叠印带
+    ctx.save();
+    for (let d = -FOIL_RES; d < FOIL_RES * 2; d += 20) {
+      ctx.fillStyle = "rgba(25, 60, 214, 0.11)";
+      ctx.beginPath();
+      ctx.moveTo(d, 0);
+      ctx.lineTo(d + 7, 0);
+      ctx.lineTo(d + 7 - FOIL_RES, FOIL_RES);
+      ctx.lineTo(d - FOIL_RES, FOIL_RES);
+      ctx.closePath();
+      ctx.fill();
 
-    // 3. 金属拉丝横纹 + 微光折射纹
-    for (let y = 0; y < FOIL_RES; y += 2) {
-      ctx.fillStyle =
-        y % 4 === 0
-          ? "rgba(232, 247, 255, 0.095)"
-          : "rgba(9, 13, 26, 0.135)";
-      ctx.fillRect(0, y, FOIL_RES, 1);
+      ctx.fillStyle = "rgba(242, 76, 61, 0.095)";
+      ctx.beginPath();
+      ctx.moveTo(d + 9, 0);
+      ctx.lineTo(d + 13, 0);
+      ctx.lineTo(d + 13 - FOIL_RES, FOIL_RES);
+      ctx.lineTo(d + 9 - FOIL_RES, FOIL_RES);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. 细腻半色调油墨网点 + 柔和银白斜光
+    ctx.fillStyle = "rgba(21, 22, 28, 0.055)";
+    for (let y = 6; y < FOIL_RES; y += 10) {
+      const offsetX = (y / 10) % 2 === 0 ? 0 : 5;
+      for (let x = 6 + offsetX; x < FOIL_RES; x += 10) {
+        ctx.fillRect(x, y, 1.4, 1.4);
+      }
     }
 
-    // 4. 对角高光扫带
-    const sheen = ctx.createLinearGradient(0, FOIL_RES * 0.12, FOIL_RES, FOIL_RES * 0.88);
-    sheen.addColorStop(0.32, "rgba(255, 255, 255, 0)");
-    sheen.addColorStop(0.46, "rgba(147, 228, 255, 0.2)");
-    sheen.addColorStop(0.52, "rgba(255, 255, 255, 0.34)");
-    sheen.addColorStop(0.58, "rgba(183, 163, 255, 0.18)");
-    sheen.addColorStop(0.7, "rgba(255, 255, 255, 0)");
+    const sheen = ctx.createLinearGradient(0, FOIL_RES * 0.1, FOIL_RES, FOIL_RES * 0.9);
+    sheen.addColorStop(0.28, "rgba(255, 253, 248, 0)");
+    sheen.addColorStop(0.48, "rgba(255, 253, 248, 0.36)");
+    sheen.addColorStop(0.68, "rgba(255, 253, 248, 0)");
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, FOIL_RES, FOIL_RES);
 
-    // 5. 蚀刻内边框与四角 HUD 准星折角
-    ctx.strokeStyle = "rgba(10, 15, 30, 0.44)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(10, 10, FOIL_RES - 20, FOIL_RES - 20);
+    // 4. 印刷套准内框（炭黑细线 + 钴蓝虚线 + 四角套准裁切线）
+    ctx.strokeStyle = "rgba(21, 22, 28, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(8, 8, FOIL_RES - 16, FOIL_RES - 16);
 
-    ctx.strokeStyle = "rgba(218, 245, 255, 0.46)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(12, 12, FOIL_RES - 24, FOIL_RES - 24);
+    ctx.save();
+    ctx.strokeStyle = "rgba(25, 60, 214, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(13, 13, FOIL_RES - 26, FOIL_RES - 26);
+    ctx.restore();
 
     const m = 16;
-    const arm = 12;
-    ctx.strokeStyle = "rgba(235, 248, 255, 0.72)";
-    ctx.lineWidth = 1.6;
+    const arm = 10;
+    ctx.strokeStyle = "#15161c";
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
     ctx.moveTo(FOIL_RES - m - arm, m); ctx.lineTo(FOIL_RES - m, m); ctx.lineTo(FOIL_RES - m, m + arm);
@@ -428,48 +439,59 @@
     ctx.moveTo(FOIL_RES - m - arm, FOIL_RES - m); ctx.lineTo(FOIL_RES - m, FOIL_RES - m); ctx.lineTo(FOIL_RES - m, FOIL_RES - m - arm);
     ctx.stroke();
 
-    // 6. 中心精密菱形徽记与等宽坐标编号
+    // 5. 中心 Risograph 钴蓝菱形票印 + 珊瑚红轻微错版叠影 + 编号
     const cx = FOIL_RES / 2;
     const cy = FOIL_RES / 2;
     ctx.save();
     ctx.translate(cx, cy);
 
-    // 外圈柔光菱形
-    ctx.strokeStyle = "rgba(147, 228, 255, 0.42)";
-    ctx.lineWidth = 1.2;
+    // 外圈钴蓝套准细菱形
+    ctx.strokeStyle = "rgba(25, 60, 214, 0.55)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(0, -34);
-    ctx.lineTo(34, 0);
-    ctx.lineTo(0, 34);
-    ctx.lineTo(-34, 0);
+    ctx.moveTo(0, -37);
+    ctx.lineTo(37, 0);
+    ctx.lineTo(0, 37);
+    ctx.lineTo(-37, 0);
     ctx.closePath();
     ctx.stroke();
 
-    // 内圈蚀刻深底 + 冰蓝铬白描边菱形
-    ctx.fillStyle = "rgba(7, 11, 22, 0.62)";
-    ctx.strokeStyle = "rgba(180, 238, 255, 0.88)";
-    ctx.lineWidth = 1.8;
+    // 珊瑚红套印错版阴影菱形
+    ctx.fillStyle = "rgba(242, 76, 61, 0.34)";
     ctx.beginPath();
-    ctx.moveTo(0, -25);
-    ctx.lineTo(25, 0);
-    ctx.lineTo(0, 25);
-    ctx.lineTo(-25, 0);
+    ctx.moveTo(3, -25);
+    ctx.lineTo(31, 3);
+    ctx.lineTo(3, 31);
+    ctx.lineTo(-25, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // 实体钴蓝主菱形 + 炭黑描边
+    ctx.fillStyle = "#193cd6";
+    ctx.strokeStyle = "#15161c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.lineTo(28, 0);
+    ctx.lineTo(0, 28);
+    ctx.lineTo(-28, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 四向极细刻度线
-    ctx.strokeStyle = "rgba(183, 163, 255, 0.75)";
-    ctx.lineWidth = 1.3;
+    // 四向套准刻度线（炭黑 + 珊瑚红）
+    ctx.strokeStyle = "#15161c";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, -40); ctx.lineTo(0, -35);
-    ctx.moveTo(0, 35); ctx.lineTo(0, 40);
-    ctx.moveTo(-40, 0); ctx.lineTo(-35, 0);
-    ctx.moveTo(35, 0); ctx.lineTo(40, 0);
+    ctx.moveTo(0, -45); ctx.lineTo(0, -38);
+    ctx.moveTo(0, 38); ctx.lineTo(0, 45);
+    ctx.moveTo(-45, 0); ctx.lineTo(-38, 0);
+    ctx.moveTo(38, 0); ctx.lineTo(45, 0);
     ctx.stroke();
 
-    ctx.fillStyle = "#f4fbff";
-    ctx.font = "700 17px 'SF Mono', ui-monospace, Consolas, monospace";
+    // 实体钴蓝底上的纯白等宽编号
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 20px 'Victor Mono', ui-monospace, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(indexNum).padStart(2, "0"), 0, 1);
@@ -530,12 +552,12 @@
     const ly = clientY - rect.top;
     const colors =
       palette === "ruby"
-        ? ["#ff9fd0", "#ff5f8f", "#ffd6eb", "#b7a3ff"]
+        ? ["#f24c3d", "#d63a2c", "#15161c", "#193cd6"]
         : palette === "violet"
-          ? ["#b7a3ff", "#dcd2ff", "#93e4ff", "#ffffff"]
+          ? ["#193cd6", "#132fa8", "#c8e832", "#15161c"]
           : palette === "shield"
-            ? ["#9ff0d6", "#93e4ff", "#e6fff7", "#ffffff"]
-            : ["#ffffff", "#93e4ff", "#c9f3ff", "#b7a3ff", "#ff9fd0"];
+            ? ["#178459", "#c8e832", "#193cd6", "#15161c"]
+            : ["#193cd6", "#f24c3d", "#c8e832", "#15161c", "#d6cab9"];
 
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -838,16 +860,16 @@
 
     if (window.TKFX) {
       if (cell.type === "crown") {
-        window.TKFX.burst(cellCx, cellCy, ["#93e4ff", "#ffffff", "#b7a3ff", "#c9f3ff"]);
-        window.TKFX.flash("rgba(147,228,255,0.34)", 340);
+        window.TKFX.burst(cellCx, cellCy, ["#c8e832", "#193cd6", "#f24c3d", "#15161c"]);
+        window.TKFX.flash("rgba(200, 232, 50, 0.28)", 320);
       } else if (cell.type === "pass") {
-        window.TKFX.burst(cellCx, cellCy, ["#9ff0d6", "#93e4ff", "#ffffff"]);
+        window.TKFX.burst(cellCx, cellCy, ["#178459", "#c8e832", "#193cd6", "#15161c"]);
       } else if (cell.type === "tickle") {
-        window.TKFX.flash("rgba(255,95,143,0.46)", 440);
+        window.TKFX.flash("rgba(242, 76, 61, 0.24)", 400);
         window.TKFX.shake($("#sc-card-plaque"), 8);
-        window.TKFX.burst(cellCx, cellCy, ["#ff9fd0", "#ff5f8f", "#ffffff"]);
+        window.TKFX.burst(cellCx, cellCy, ["#f24c3d", "#d63a2c", "#15161c", "#c8e832"]);
       } else if (cell.type === "truth") {
-        window.TKFX.burst(cellCx, cellCy, ["#b7a3ff", "#dcd2ff", "#93e4ff", "#ffffff"]);
+        window.TKFX.burst(cellCx, cellCy, ["#193cd6", "#132fa8", "#c8e832", "#15161c"]);
       }
     }
 

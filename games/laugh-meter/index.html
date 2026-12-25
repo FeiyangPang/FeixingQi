@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#05060a">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f7efe7">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>憋笑挑战 · TK</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%2393e4ff' stroke-width='1.5' stroke-opacity='.7'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='%23eef2f8' stroke-width='2.2'/%3E%3Cpath d='M32 24v10l6 4' fill='none' stroke='%23ff5f8f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='2.2' fill='%2393e4ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../../shared/theme.css?v=6">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f7efe7' stroke='%2315161c' stroke-width='3'/%3E%3Crect x='26' y='8' width='12' height='5' rx='2' fill='%2315161c'/%3E%3Ccircle cx='32' cy='35' r='17' fill='%23faf4ed' stroke='%2315161c' stroke-width='3'/%3E%3Cpath d='M32 24v11l7 4' fill='none' stroke='%23f24c3d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%23193cd6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../shared/theme.css?v=22">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body class="tier-ambient-0">
 
@@ -236,14 +236,12 @@
             <svg class="master-chrono-svg" viewBox="0 0 200 200" aria-hidden="true">
               <defs>
                 <linearGradient id="mc-grad-ice" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#c9f3ff"/>
-                  <stop offset="52%" stop-color="#93e4ff"/>
-                  <stop offset="100%" stop-color="#b7a3ff"/>
+                  <stop offset="0%" stop-color="#193cd6"/>
+                  <stop offset="100%" stop-color="#132fa8"/>
                 </linearGradient>
                 <linearGradient id="mc-grad-danger" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ff9fd0"/>
-                  <stop offset="55%" stop-color="#ff5f8f"/>
-                  <stop offset="100%" stop-color="#ff2d6b"/>
+                  <stop offset="0%" stop-color="#f24c3d"/>
+                  <stop offset="100%" stop-color="#d63a2c"/>
                 </linearGradient>
               </defs>
               <circle class="mc-reticle-outer" cx="100" cy="100" r="95"/>
@@ -280,10 +278,11 @@
           </div>
         </div>
 
-        <!-- 3. 细音量条（仅开麦显示） -->
+        <!-- 3. 细音量条与实时波形（仅开麦显示） -->
         <div id="mic-meter-wrap" class="mic-meter-wrap" hidden>
           <div class="mic-meter-track">
             <div id="mic-meter-fill" class="mic-meter-fill"></div>
+            <canvas id="mic-wave-canvas" class="mic-wave-canvas" aria-hidden="true"></canvas>
             <span class="mic-meter-mark" aria-hidden="true"></span>
           </div>
         </div>
@@ -305,8 +304,8 @@
 <script src="../../shared/audio-fx.js?v=5"></script>
 <script src="../../shared/profile-store.js?v=5"></script>
 <script src="../../shared/biomech-engine.js?v=5"></script>
-<script src="../../shared/tk-fx.js?v=5"></script>
-<script src="../../shared/tk-cursor.js?v=1"></script>
-<script src="game.js?v=5"></script>
+<script src="../../shared/tk-fx.js?v=21"></script>
+<script src="../../shared/tk-cursor.js?v=2"></script>
+<script src="game.js?v=21"></script>
 </body>
 </html>

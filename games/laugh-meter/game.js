@@ -590,7 +590,7 @@
       if (i < 3) AudioFX.tick();
       else {
         AudioFX.ding();
-        burstOnEl(numEl, ["#93e4ff", "#b7a3ff", "#ffffff"]);
+        burstOnEl(numEl, ["#193cd6", "#c8e832", "#f24c3d", "#15161c"]);
       }
 
       const dur = i < 3 ? 750 : 420;
@@ -658,6 +658,7 @@
 
     renderPlayTarget();
     renderPlayClock();
+    renderMicWave(false);
 
     cancelAnimationFrame(state.rafId);
     state.rafId = requestAnimationFrame(playLoop);
@@ -728,7 +729,7 @@
       void targetCard.offsetWidth;
       targetCard.classList.add("is-swapped");
     }
-    burstOnEl(targetCard, ["#93e4ff", "#b7a3ff", "#ffffff"]);
+    burstOnEl(targetCard, ["#193cd6", "#c8e832", "#15161c"]);
 
     if (showBanner) {
       AudioFX.ding();
@@ -776,10 +777,10 @@
 
     const k = fx();
     if (k) {
-      k.flash("rgba(255, 95, 143, 0.42)", 460);
+      k.flash("rgba(242, 76, 61, 0.24)", 420);
       k.shake(card, 7);
     }
-    burstOnEl(source === "manual" ? $("#btn-manual-breach") : $("#master-chrono-card"), ["#ff5f8f", "#ff9fd0", "#ffffff"]);
+    burstOnEl(source === "manual" ? $("#btn-manual-breach") : $("#master-chrono-card"), ["#f24c3d", "#d63a2c", "#15161c", "#c8e832"]);
 
     const chronoCard = $("#master-chrono-card");
     if (chronoCard) {
@@ -827,6 +828,61 @@
     renderPlayClock();
   }
 
+  function renderMicWave(isHot) {
+    const cv = $("#mic-wave-canvas");
+    if (!cv || !cv.getContext) return;
+    const rect = cv.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tw = Math.round(w * dpr);
+    const th = Math.round(h * dpr);
+    if (cv.width !== tw || cv.height !== th) {
+      cv.width = tw;
+      cv.height = th;
+    }
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle carbon-ink center rule
+    const mid = h / 2;
+    ctx.save();
+    ctx.strokeStyle = "rgba(21, 22, 28, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, mid);
+    ctx.lineTo(w, mid);
+    ctx.stroke();
+    ctx.restore();
+
+    const buf = state.timeData;
+    if (!buf || !buf.length) return;
+    ctx.strokeStyle = isHot ? "#f24c3d" : "#193cd6";
+    ctx.lineWidth = isHot ? 2.2 : 1.8;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const step = Math.max(1, Math.floor(buf.length / Math.max(48, Math.floor(w / 2))));
+    const gain = Math.max(1.8, Math.min(5.5, 0.16 / Math.max(0.012, state.noiseFloorRms)));
+    let started = false;
+    for (let i = 0; i < buf.length; i += step) {
+      const x = (i / (buf.length - 1)) * w;
+      const amp = Math.max(-1, Math.min(1, buf[i] * gain));
+      const y = Math.max(2, Math.min(h - 2, mid + amp * (mid - 2.5)));
+      if (!started) {
+        ctx.moveTo(x, y);
+        started = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+
   function sampleMic(dtSec) {
     if (!config.micEnabled || !state.micConnected || !state.analyser || !state.timeData) return;
     if (state.audioCtx && state.audioCtx.state === "suspended") {
@@ -842,15 +898,17 @@
     const ratio = Math.max(1, rms / Math.max(0.0025, state.noiseFloorRms));
     const targetDb = Math.min(96, Math.max(14, 18 + 24 * Math.log10(ratio) * 1.05));
     state.smoothDb += (targetDb - state.smoothDb) * (targetDb > state.smoothDb ? 0.36 : 0.16);
+    const isHot = state.smoothDb >= MIC_THRESHOLD_DB;
 
     const fill = $("#mic-meter-fill");
     if (fill) {
       const pct = Math.max(0, Math.min(100, ((state.smoothDb - 14) / 76) * 100));
       fill.style.width = `${pct.toFixed(1)}%`;
-      fill.classList.toggle("is-hot", state.smoothDb >= MIC_THRESHOLD_DB);
+      fill.classList.toggle("is-hot", isHot);
     }
+    renderMicWave(isHot);
 
-    if (state.smoothDb >= MIC_THRESHOLD_DB) {
+    if (isHot) {
       state.overThresholdMs += dtSec * 1000;
       if (state.overThresholdMs >= MIC_SUSTAIN_MS) {
         state.overThresholdMs = 0;
@@ -914,8 +972,8 @@
 
     AudioFX.success();
     const k = fx();
-    if (k) k.flash("rgba(147, 228, 255, 0.35)", 520);
-    burstOnEl($("#master-chrono-card"), ["#93e4ff", "#b7a3ff", "#ff9fd0", "#ffffff"]);
+    if (k) k.flash("rgba(25, 60, 214, 0.16)", 480);
+    burstOnEl($("#master-chrono-card"), ["#193cd6", "#c8e832", "#f24c3d", "#15161c"]);
     const isDuelRound1 = config.gameMode === "turns" && state.roundIdx === 0;
     const nextRound = isDuelRound1 ? state.rounds[1] : null;
     const capNote = hitCap ? "<br>已经挠满 3 分钟了，这轮到此为止。" : "";
@@ -949,23 +1007,39 @@
     }
     const k = fx();
     if (k) {
-      k.burst(window.innerWidth * 0.32, window.innerHeight * 0.36, ["#93e4ff", "#b7a3ff", "#ffffff"]);
-      k.burst(window.innerWidth * 0.68, window.innerHeight * 0.36, ["#ff9fd0", "#93e4ff", "#ffffff"]);
+      k.burst(window.innerWidth * 0.32, window.innerHeight * 0.36, ["#193cd6", "#c8e832", "#15161c"]);
+      k.burst(window.innerWidth * 0.68, window.innerHeight * 0.36, ["#f24c3d", "#193cd6", "#c8e832"]);
     }
 
     let title = "";
     let desc = "";
+    let scoreboardHtml = "";
     let hasWinner = true;
 
     if (config.gameMode === "solo") {
       const r0 = state.rounds[0];
-      if (r0.laughs <= 3) {
+      const victimWin = r0.laughs <= 3;
+      if (victimWin) {
         title = `${r0.victimName} 赢了！`;
         desc = `<b>${esc(r0.victimName)}</b> 只笑了 <b>${r0.laughs}</b> 次（一共撑了 ${fmtMMSS(r0.elapsedSec)}）。`;
       } else {
         title = `${r0.masterName} 赢了！`;
         desc = `<b>${esc(r0.victimName)}</b> 笑了 <b>${r0.laughs}</b> 次（超过 3 次）。`;
       }
+      scoreboardHtml =
+        `<div class="laugh-scoreboard" aria-label="本轮成绩">` +
+          `<div class="score-col${victimWin ? " is-winner" : ""}">` +
+            (victimWin ? `<span class="score-badge">达标</span>` : "") +
+            `<span class="score-player">${esc(r0.victimName)} 笑声</span>` +
+            `<div class="score-laughs">${r0.laughs}<small>/ 3 次</small></div>` +
+            `<span class="score-meta">不超过 3 次即胜</span>` +
+          `</div>` +
+          `<div class="score-col">` +
+            `<span class="score-player">本轮总时长</span>` +
+            `<div class="score-laughs">${fmtMMSS(r0.elapsedSec)}</div>` +
+            `<span class="score-meta">目标 ${fmtMMSS(config.durationSec)}</span>` +
+          `</div>` +
+        `</div>`;
     } else {
       const r0 = state.rounds[0];
       const r1 = state.rounds[1];
@@ -973,12 +1047,14 @@
       const p2Name = getPlayerName("master");
       const rP1 = r0.victimRole === "victim" ? r0 : r1;
       const rP2 = r0.victimRole === "master" ? r0 : r1;
+      const p1Win = rP1.laughs < rP2.laughs;
+      const p2Win = rP2.laughs < rP1.laughs;
 
       const scoreLine = `${esc(p1Name)} 笑了 ${rP1.laughs} 次 · ${esc(p2Name)} 笑了 ${rP2.laughs} 次`;
-      if (rP1.laughs < rP2.laughs) {
+      if (p1Win) {
         title = `${p1Name} 赢了！`;
         desc = scoreLine;
-      } else if (rP2.laughs < rP1.laughs) {
+      } else if (p2Win) {
         title = `${p2Name} 赢了！`;
         desc = scoreLine;
       } else {
@@ -986,6 +1062,21 @@
         title = "平局！";
         desc = `${scoreLine}<br>平局！都太能忍了。`;
       }
+      scoreboardHtml =
+        `<div class="laugh-scoreboard" aria-label="双方成绩对比">` +
+          `<div class="score-col${p1Win ? " is-winner" : ""}">` +
+            (p1Win ? `<span class="score-badge">胜出</span>` : "") +
+            `<span class="score-player">${esc(p1Name)}</span>` +
+            `<div class="score-laughs">${rP1.laughs}<small>次笑</small></div>` +
+            `<span class="score-meta">共撑 ${fmtMMSS(rP1.elapsedSec)}</span>` +
+          `</div>` +
+          `<div class="score-col${p2Win ? " is-winner" : ""}">` +
+            (p2Win ? `<span class="score-badge">胜出</span>` : "") +
+            `<span class="score-player">${esc(p2Name)}</span>` +
+            `<div class="score-laughs">${rP2.laughs}<small>次笑</small></div>` +
+            `<span class="score-meta">共撑 ${fmtMMSS(rP2.elapsedSec)}</span>` +
+          `</div>` +
+        `</div>`;
     }
 
     const reward = (config.winReward || "").trim();
@@ -1000,6 +1091,7 @@
         `<span class="modal-tag tag-reverse">本局结果</span>` +
         `<h2>${esc(title)}</h2>` +
         `<p class="modal-desc">${desc}</p>` +
+        scoreboardHtml +
         rewardHtml +
         `</div>`,
       [

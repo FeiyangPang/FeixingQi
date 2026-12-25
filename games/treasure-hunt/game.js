@@ -123,15 +123,15 @@
     { id: "N16", rel: ["couple"], text: "你笑起来最好看，来吧。" },
   ];
 
-  /* ---------------- 矢量图标 ---------------- */
+  /* ---------------- 矢量图标（currentColor 适配 Risograph 印墨） ---------------- */
   const ICONS = {
-    treasure: `<svg viewBox="0 0 32 32" fill="none"><polygon points="16,4.5 27,13 16,27.5 5,13" fill="rgba(147,228,255,0.22)" stroke="#93e4ff" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 13H27M16 4.5L11.5 13L16 27.5L20.5 13L16 4.5Z" stroke="#eef9ff" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
-    tickle: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="rgba(255,95,143,0.28)" stroke="#ff9fd0" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
-    truth: `<svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5C7 6.8 8.3 5.5 10 5.5H22C23.7 5.5 25 6.8 25 8.5V18.5C25 20.2 23.7 21.5 22 21.5H14L9 26V21.5H10C8.3 21.5 7 20.2 7 18.5V8.5Z" fill="rgba(183,163,255,0.22)" stroke="#b7a3ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 11.5C14 10.3 14.9 9.5 16 9.5C17.1 9.5 18 10.3 18 11.3C18 12.4 16.8 12.8 16.2 13.5C16 13.8 16 14.2 16 14.7" stroke="#f2edff" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="17.5" r="1.15" fill="#f2edff"/></svg>`,
-    hintHot: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" fill="rgba(255,95,143,0.22)" stroke="#ff5f8f" stroke-width="1.6"/><circle cx="16" cy="16" r="5.5" stroke="#ff9fd0" stroke-width="1.2" stroke-opacity="0.85"/><circle cx="16" cy="16" r="2.4" fill="#ffe4f0"/></svg>`,
-    hintWarm: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="rgba(183,163,255,0.2)" stroke="#b7a3ff" stroke-width="1.5" stroke-dasharray="3.2 2.2"/><circle cx="16" cy="16" r="3.6" fill="#dfd5ff"/></svg>`,
-    hintCool: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(94,234,212,0.16)" stroke="#5eead4" stroke-width="1.4"/><path d="M16 9V23M9 16H23" stroke="#93e4ff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    hintCold: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="rgba(96,165,250,0.2)" stroke="#60a5fa" stroke-width="1.4"/><path d="M16 8.5V23.5M8.5 16H23.5M11 11L21 21M21 11L11 21" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    treasure: `<svg viewBox="0 0 32 32" fill="none"><polygon points="16,4.5 27,13 16,27.5 5,13" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 13H27M16 4.5L11.5 13L16 27.5L20.5 13L16 4.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    tickle: `<svg viewBox="0 0 32 32" fill="none"><path d="M24 6C17.5 6.8 12.2 11.4 9.5 18.2L7 25L8.6 25.5L11 20.8C14 21 17.2 20 19.6 17.8C17.8 17.3 16.8 16.2 16.8 16.2C16.8 16.2 20.4 15.4 22.4 12.8C20.8 12.4 20 11.6 20 11.6C20 11.6 23.5 9.4 24 6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+    truth: `<svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5C7 6.8 8.3 5.5 10 5.5H22C23.7 5.5 25 6.8 25 8.5V18.5C25 20.2 23.7 21.5 22 21.5H14L9 26V21.5H10C8.3 21.5 7 20.2 7 18.5V8.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 11.5C14 10.3 14.9 9.5 16 9.5C17.1 9.5 18 10.3 18 11.3C18 12.4 16.8 12.8 16.2 13.5C16 13.8 16 14.2 16 14.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="17.6" r="1.25" fill="currentColor"/></svg>`,
+    hintHot: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><circle cx="16" cy="16" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.88"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>`,
+    hintWarm: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3.2 2.2"/><circle cx="16" cy="16" r="3.6" fill="currentColor"/></svg>`,
+    hintCool: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/><path d="M16 9V23M9 16H23" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+    hintCold: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="9" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7"/><path d="M16 8.5V23.5M8.5 16H23.5M11 11L21 21M21 11L11 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   };
 
   /* ---------------- 配置与对局状态 ---------------- */
@@ -857,8 +857,8 @@
       renderHuntHUD();
       renderHuntGrid(false);
       if (window.TKFX) {
-        window.TKFX.burst(fxPt.x, fxPt.y, ["#93e4ff", "#ffffff", "#b7a3ff", "#c9f3ff"]);
-        window.TKFX.flash("rgba(147, 228, 255, 0.52)", 520);
+        window.TKFX.burst(fxPt.x, fxPt.y, ["#193cd6", "#c8e832", "#f24c3d", "#15161c"]);
+        window.TKFX.flash("rgba(200, 232, 50, 0.34)", 460);
       }
       setHuntStatus(`找到了！${round.seekerName} 在 ${cell.coord} 找到了宝藏！`);
 
@@ -917,8 +917,8 @@
       renderHuntHUD();
       renderHuntGrid(false);
       if (window.TKFX) {
-        window.TKFX.burst(fxPt.x, fxPt.y, ["#ff5f8f", "#ff9fd0", "#b7a3ff", "#ffffff"]);
-        window.TKFX.flash("rgba(255, 95, 143, 0.48)", 440);
+        window.TKFX.burst(fxPt.x, fxPt.y, ["#f24c3d", "#15161c", "#193cd6", "#c8e832"]);
+        window.TKFX.flash("rgba(242, 76, 61, 0.34)", 420);
         window.TKFX.shake($("#hunt-grid")?.closest(".hunt-frame") || $("#phase-hunt"), 8);
       }
       setHuntStatus(`踩到 ${cell.coord} 的陷阱了！`);
@@ -936,7 +936,7 @@
     renderHuntHUD();
     renderHuntGrid(false);
     if (hint.word === "烫" && window.TKFX) {
-      window.TKFX.flash("rgba(255, 95, 143, 0.2)", 260);
+      window.TKFX.flash("rgba(242, 76, 61, 0.2)", 260);
     }
     setHuntStatus(hint.msg);
     state.busy = false;
